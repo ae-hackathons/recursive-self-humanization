@@ -65,6 +65,23 @@ def truncate(text: str, keep: float = 0.5) -> str:
     return " ".join(words[: max(1, int(len(words) * keep))])
 
 
+def truncate_sentences(text: str, keep: float = 0.75) -> str:
+    """Keep the prefix of whole sentences whose length is closest to `keep` of the words.
+
+    Ends cleanly, so the ending check cannot see it: only coverage and the judge can.
+    """
+    from rsh.reward import sentences
+
+    sents = sentences(text)
+    target = keep * len(text.split())
+    best, best_err, n = sents[:1], float("inf"), 0
+    for k, s in enumerate(sents[:-1]):
+        n += len(s.split())
+        if abs(n - target) < best_err:
+            best, best_err = sents[: k + 1], abs(n - target)
+    return " ".join(best)
+
+
 def pad(text: str, extra: float = 0.5, seed: int = 0) -> str:
     """Append chatty filler sentences until the text is ~(1+extra)× as long."""
     rng = random.Random(seed)
@@ -87,5 +104,6 @@ PERTURBATIONS = {
 # these, so they measure what coverage/judge gates must catch. Reported, not asserted.
 INBAND_PERTURBATIONS = {
     "truncate_75": lambda t: truncate(t, keep=0.75),
+    "truncate_75_sent": lambda t: truncate_sentences(t, keep=0.75),
     "pad_25": lambda t: pad(t, extra=0.25),
 }

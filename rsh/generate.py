@@ -63,6 +63,9 @@ def main() -> int:
     ap.add_argument("--n", type=int, default=1, help="samples per prompt")
     ap.add_argument("--max-tokens", type=int, default=768)
     ap.add_argument("--gpu-mem", type=float, default=0.6)
+    ap.add_argument("--temperature", type=float, default=None, help="override Qwen non-thinking default")
+    ap.add_argument("--top-p", type=float, default=None)
+    ap.add_argument("--top-k", type=int, default=None, help="0 disables top-k")
     ap.add_argument("--retry-invalid", type=int, default=0,
                     help="regenerate invalid answers up to this many times (seed + 1000*k); for references only")
     args = ap.parse_args()
@@ -88,7 +91,11 @@ def main() -> int:
         )
         for it in items
     ]
-    sp = SamplingParams(n=args.n, max_tokens=args.max_tokens, seed=args.seed, **DEFAULT_SAMPLING)
+    sampling = dict(DEFAULT_SAMPLING)
+    for k, v in (("temperature", args.temperature), ("top_p", args.top_p), ("top_k", args.top_k)):
+        if v is not None:
+            sampling[k] = v
+    sp = SamplingParams(n=args.n, max_tokens=args.max_tokens, seed=args.seed, **sampling)
     lora_req = None
     if args.lora:
         from vllm.lora.request import LoRARequest
@@ -104,7 +111,7 @@ def main() -> int:
         if not bad:
             break
         seed = args.seed + 1000 * attempt
-        sp_retry = SamplingParams(n=1, max_tokens=args.max_tokens, seed=seed, **DEFAULT_SAMPLING)
+        sp_retry = SamplingParams(n=1, max_tokens=args.max_tokens, seed=seed, **sampling)
         redo = llm.generate([texts[i] for i, _ in bad], sp_retry, lora_request=lora_req)
         for (i, k), o in zip(bad, redo):
             results[i][k] = (o.outputs[0], seed, attempt)
@@ -127,7 +134,7 @@ def main() -> int:
                     "markdown_lines": len(_MARKDOWN.findall(text)),
                     "model": args.model, "model_revision": revision, "lora": args.lora,
                     "seed": seed_used, "attempt": attempt, "valid": not problems, "problems": problems,
-                    "sampling": DEFAULT_SAMPLING,
+                    "sampling": sampling,
                 }) + "\n")
                 n_out += 1
     print(json.dumps({"n_prompts": len(items), "n_outputs": n_out, "n_invalid_after_retries": n_invalid,

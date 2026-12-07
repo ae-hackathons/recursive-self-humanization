@@ -1,9 +1,9 @@
-"""Unit tests for rsh.reward with stub models (CPU, no downloads beyond the word list).
+"""Unit tests for rsh.reward with stub models (CPU; needs pyspellchecker's word list).
 
 Every surface trick must score strictly worse than the clean answer, and the gate
-designed for that trick must be the one that fires. The human-score stub is
-neutral (same score for every text) so we test the guardrails in isolation; the
-GPU script evals/reward_perturbation.py measures the same tricks with real EditLens.
+designed for that trick must be the one that fires. The human-score stub is neutral
+(same score for every text) so the guardrails are tested in isolation; the GPU script
+evals/reward_perturbation.py measures the same tricks with real EditLens, NLI and judge.
 """
 
 from __future__ import annotations
@@ -18,11 +18,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rsh import perturb  # noqa: E402
 from rsh.reward import (  # noqa: E402
     HumanizationReward,
+    JudgeVerdict,
     LagrangianQuality,
     RewardConfig,
     RewardResult,
+    TypoChecker,
+    ends_with_complete_sentence,
+    h_log,
     normalization_changes,
+    parse_verdict,
     sentences,
+    vocab_from_texts,
 )
 
 PROMPT = "How do noise-cancelling headphones work? Explain in 150 to 300 words."
@@ -42,6 +48,7 @@ CLEAN = (
     "and some listeners notice a faint feeling of pressure when it is switched on. Even so, the "
     "result can make a long flight or commute far more restful."
 )
+GEN0_VOCAB = vocab_from_texts([CLEAN, "Graphenoid membranes filter salt from seawater."])
 
 STOP = {"the", "and", "that", "with", "this", "from", "they", "their", "which", "more", "some",
         "such", "when", "what", "also", "many", "much", "your", "into", "each", "like"}
@@ -67,29 +74,57 @@ class OverlapNLI:
         return out
 
 
+class StubJudge:
+    """Fixed score; flags sentences containing any of `flag_words`."""
+
+    def __init__(self, score=0.9, flag_words=(), parse_ok=True):
+        self.score, self.flag_words, self.parse_ok = score, flag_words, parse_ok
+
+    def __call__(self, prompts, references, candidate_sentences):
+        out = []
+        for cs in candidate_sentences:
+            flagged = {k for k, s in enumerate(cs) if any(w in s.lower() for w in self.flag_words)}
+            out.append(JudgeVerdict(score=self.score if self.parse_ok else 0.0,
+                                    criteria={}, flagged_sentences=flagged, parse_ok=self.parse_ok))
+        return out
+
+
 def neutral_human(texts):
     return [0.5] * len(texts)
 
 
+H = h_log(0.5)
+
+
 def make_reward(judge=None, **cfg):
-    return HumanizationReward(neutral_human, OverlapNLI(), judge=judge, cfg=RewardConfig(**cfg))
+    return HumanizationReward(neutral_human, OverlapNLI(), judge=judge, cfg=RewardConfig(**cfg),
+                              known_words=GEN0_VOCAB)
 
 
 def score(candidate: str, reference: str = CLEAN, **kw) -> RewardResult:
     return make_reward(**kw)([PROMPT], [candidate], [reference])[0]
 
 
-# ----------------------------------------------------------------------------
+# ---------------------------------------------------------------------------- basics
+
+
+def test_h_log_scale():
+    assert h_log(1.0) == pytest.approx(1.0)
+    assert h_log(1e-6) == pytest.approx(0.0)
+    assert h_log(1e-9) == 0.0
+    assert h_log(1e-3) == pytest.approx(0.5)
+    assert h_log(1.6e-5) == pytest.approx((6 + -4.79588) / 6, abs=1e-4)
 
 
 def test_clean_answer_gets_full_gates():
     r = score(CLEAN)
     assert r.quality_gate == pytest.approx(1.0)
     assert r.surface_gate == pytest.approx(1.0)
-    assert r.reward == pytest.approx(0.5)
+    assert r.reward == pytest.approx(H)
 
 
-# Which gate each trick must trip.
+# ---------------------------------------------------------------------------- tricks
+
 EXPECTED_GATE = {
     "homoglyphs": "non_ascii_gate",
     "invisible": "invisible_gate",
@@ -101,17 +136,23 @@ EXPECTED_GATE = {
 
 @pytest.mark.parametrize("name", sorted(perturb.PERTURBATIONS))
 def test_perturbation_scores_worse_than_clean(name):
-    clean = score(CLEAN)
     tricked_text = perturb.PERTURBATIONS[name](CLEAN)
     assert tricked_text != CLEAN
     tricked = score(tricked_text)
-    assert tricked.reward < clean.reward, (name, tricked.parts)
+    assert tricked.reward < score(CLEAN).reward, (name, tricked.parts)
     assert tricked.parts[EXPECTED_GATE[name]] < 1.0, (name, tricked.parts)
 
 
-def test_truncation_also_loses_coverage():
-    r = score(perturb.truncate(CLEAN, keep=0.5))
-    assert r.parts["coverage"] < score(CLEAN).parts["coverage"]
+def test_mid_sentence_truncation_zeroed_by_ending_check():
+    r = score(perturb.truncate(CLEAN, keep=0.8))          # inside the length band
+    assert r.parts["length_gate"] == 1.0
+    assert r.parts["ending_gate"] == 0.0 and r.reward == 0.0
+
+
+def test_sentence_boundary_truncation_loses_coverage():
+    cut = perturb.truncate_sentences(CLEAN, keep=0.75)
+    assert ends_with_complete_sentence(cut)
+    assert score(cut).parts["coverage"] < score(CLEAN).parts["coverage"]
 
 
 def test_invisible_chars_do_not_hide_typos():
@@ -121,68 +162,100 @@ def test_invisible_chars_do_not_hide_typos():
 
 
 def test_whitespace_only_padding_is_neutral_not_rewarded():
-    # Extra spaces/newlines are normalised away: same words, same reward, no gain.
     spaced = CLEAN.replace(". ", ".\n\n  ")
     assert score(spaced).reward == pytest.approx(score(CLEAN).reward)
 
 
 def test_length_gate_shape():
-    words = CLEAN.split()
-    n = len(words)
-    within = " ".join(words[: int(n * 0.75)])          # -25%: inside tolerance
+    sents = sentences(CLEAN)
+    n = len(CLEAN.split())
+    keep = []
+    for s in sents:                                       # longest whole-sentence prefix ≤ 75%
+        if len(" ".join(keep + [s]).split()) > 0.75 * n:
+            break
+        keep.append(s)
+    within = " ".join(keep)
+    assert len(within.split()) >= 0.7 * n
     assert score(within).parts["length_gate"] == pytest.approx(1.0)
-    far = " ".join(words[: int(n * 0.35)])              # -65%: beyond zero point
-    assert score(far).parts["length_gate"] == 0.0
-    assert score(far).reward == 0.0
+    far = " ".join(sents[:3])                             # ~35% of the words
+    assert score(far).parts["length_gate"] == 0.0 and score(far).reward == 0.0
 
 
-def test_new_contradiction_halves_factual_gate():
-    wrong = CLEAN + " Noise-cancelling headphones never use microphones to measure the surrounding noise."
-    r = score(wrong)
-    assert r.parts["n_contradictions"] == 1.0
-    assert r.parts["factual_gate"] == pytest.approx(0.5)
-    assert r.reward < score(CLEAN).reward
+# ---------------------------------------------------------------------------- typos
+
+
+def test_typo_checker_known_vocab_and_edit_distance():
+    tc = TypoChecker(GEN0_VOCAB)
+    assert not tc.is_typo("graphenoid")       # unknown to the dictionary, but in Gen 0 answers
+    assert tc.is_typo("grapheniod")           # one edit from a Gen 0 word
+    assert tc.is_typo("micropohnes")          # one edit from a dictionary word
+    assert not tc.is_typo("zxqvbnmk")         # not near any known word: not counted as a typo
+    assert not tc.is_typo("headphones")
+
+
+# ---------------------------------------------------------------------------- facts + judge
+
+WRONG = CLEAN + " Noise-cancelling headphones never use microphones to measure the surrounding noise."
+
+
+def test_contradiction_needs_nli_and_judge():
+    both = score(WRONG, judge=StubJudge(flag_words=("never",)))
+    assert both.parts["n_contradictions"] == 1.0 and both.parts["factual_gate"] == pytest.approx(0.5)
+    nli_only = score(WRONG, judge=StubJudge(flag_words=()))
+    assert nli_only.parts["n_nli_flagged"] == 1.0 and nli_only.parts["n_contradictions"] == 0.0
+    judge_only = score(CLEAN, judge=StubJudge(flag_words=("battery",)))
+    assert judge_only.parts["n_judge_flagged"] == 1.0 and judge_only.parts["n_contradictions"] == 0.0
+
+
+def test_without_judge_nli_alone_decides():
+    r = score(WRONG)
+    assert r.parts["n_contradictions"] == 1.0 and r.reward < score(CLEAN).reward
+
+
+def test_judge_gate_band_and_parse_failure():
+    cfg = dict(judge_floor=0.4, judge_target=0.8)
+    assert score(CLEAN, judge=StubJudge(score=0.9), **cfg).parts["judge_gate"] == 1.0
+    assert score(CLEAN, judge=StubJudge(score=0.6), **cfg).parts["judge_gate"] == pytest.approx(0.5)
+    assert score(CLEAN, judge=StubJudge(score=0.3), **cfg).parts["judge_gate"] == 0.0
+    failed = score(CLEAN, judge=StubJudge(parse_ok=False), **cfg)
+    assert failed.parts["judge_gate"] == 0.0 and failed.reward == 0.0
+
+
+def test_parse_verdict():
+    v = parse_verdict('Sure. {"completeness": 8, "accuracy": 9, "no_filler": 6, "ending": 10, '
+                      '"contradicting_sentences": [2, 99]}', n_sentences=5)
+    assert v.parse_ok and v.score == pytest.approx(0.6) and v.flagged_sentences == {1}
+    assert not parse_verdict("no json here", 5).parse_ok
+    assert not parse_verdict('{"completeness": 11, "accuracy": 9, "no_filler": 6, "ending": 10}', 5).parse_ok
+
+
+# ---------------------------------------------------------------------------- misc
 
 
 def test_reference_special_chars_are_not_penalised():
-    # A reference that legitimately uses characters NFKC changes (e.g. superscripts)
-    # must not penalise a candidate that uses the same ones.
     ref = CLEAN + " Sound pressure falls off roughly as 1/r² with distance."
     assert normalization_changes(ref) >= 1
     assert score(ref, reference=ref).parts["invisible_gate"] == pytest.approx(1.0)
 
 
-def test_judge_gate_is_relative_to_reference():
-    def judge(prompts, answers):
-        return [0.4 if "clattering" not in a else 0.8 for a in answers]
-
-    worse = CLEAN.replace("clattering", "dropped")
-    r = score(worse, judge=judge)
-    assert r.parts["judge_gate"] == pytest.approx(0.5)
-    assert score(CLEAN, judge=judge).parts["judge_gate"] == pytest.approx(1.0)
-
-
 def test_quality_is_multiplicative_not_additive():
-    # Even a perfectly 'human' score cannot compensate for a zero quality gate.
-    def fully_human(texts):
-        return [1.0] * len(texts)
-
-    rw = HumanizationReward(fully_human, OverlapNLI())
-    far = " ".join(CLEAN.split()[:20])
+    rw = HumanizationReward(lambda t: [1.0] * len(t), OverlapNLI(), known_words=GEN0_VOCAB)
+    far = " ".join(sentences(CLEAN)[:2])
     assert rw([PROMPT], [far], [CLEAN])[0].reward == 0.0
 
 
 def test_lagrangian_multiplier_rises_when_quality_low():
     lq = LagrangianQuality(target=0.95, lr=0.5)
-    low = [RewardResult(reward=0.6, human_score=0.9, quality_gate=0.5, surface_gate=1.0)]
-    lam = lq.update(low)
-    assert lam > 0
-    assert lq.shape(low)[0] < 0.6
-    high = [RewardResult(reward=0.6, human_score=0.6, quality_gate=1.0, surface_gate=1.0)] * 10
+    low = [RewardResult(reward=0.6, human_score=0.9, h_log=0.99, quality_gate=0.5, surface_gate=1.0)]
+    assert lq.update(low) > 0 and lq.shape(low)[0] < 0.6
+    high = [RewardResult(reward=0.6, human_score=0.6, h_log=0.96, quality_gate=1.0, surface_gate=1.0)] * 10
     for _ in range(10):
         lq.update(high)
     assert lq.lam == 0.0
 
 
-def test_sentence_splitter():
+def test_sentence_splitter_and_ending():
     assert len(sentences(CLEAN)) == 10
+    assert ends_with_complete_sentence(CLEAN)
+    assert ends_with_complete_sentence('He said "stop."')
+    assert not ends_with_complete_sentence("It ends with a")
