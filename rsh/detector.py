@@ -150,9 +150,11 @@ class EditLensDetector:
         self.n_buckets = head[0].shape[0]
 
         tok = AutoTokenizer.from_pretrained(base_path)
-        if tok.pad_token is None:
-            tok.pad_token = tok.eos_token
-            tok.padding_side = "left"
+        # The reference runs on meta-llama's tokenizer, which has no pad token, so it pads
+        # with EOS on the left. unsloth's tokenizer ships its own pad token
+        # (<|finetune_right_pad_id|>); force the reference behaviour regardless of base.
+        tok.pad_token = tok.eos_token
+        tok.padding_side = "left"
         self.tokenizer = tok
 
         base = AutoModelForSequenceClassification.from_pretrained(
