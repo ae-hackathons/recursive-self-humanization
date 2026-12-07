@@ -3,6 +3,7 @@
 #   sbatch jobs/calibrate_reward.sbatch <gen0_jobid> [reuse_resample_from_jobid]
 #SBATCH --job-name=rsh_calibrate
 #SBATCH --wckey=retreat-2026
+#SBATCH --nodes=1
 #SBATCH --gpus=1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem-per-gpu=64G

@@ -3,6 +3,7 @@
 #   sbatch jobs/detector_base_crosscheck.sbatch <smoke_jobid>
 #SBATCH --job-name=rsh_detector_crosscheck
 #SBATCH --wckey=retreat-2026
+#SBATCH --nodes=1
 #SBATCH --gpus=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem-per-gpu=64G

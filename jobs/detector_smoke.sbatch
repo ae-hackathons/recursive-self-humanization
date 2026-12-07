@@ -3,6 +3,7 @@
 # Submit from ~/retreat-2026/repo:  sbatch jobs/detector_smoke.sbatch
 #SBATCH --job-name=rsh_detector_smoke
 #SBATCH --wckey=retreat-2026
+#SBATCH --nodes=1
 #SBATCH --gpus=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem-per-gpu=64G

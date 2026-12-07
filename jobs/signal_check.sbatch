@@ -3,6 +3,7 @@
 #   sbatch jobs/signal_check.sbatch <gen0_jobid> <calibration_jobid> [reuse_samples_from_jobid]
 #SBATCH --job-name=rsh_signal_check
 #SBATCH --wckey=retreat-2026
+#SBATCH --nodes=1
 #SBATCH --gpus=1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem-per-gpu=64G

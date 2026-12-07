@@ -4,6 +4,8 @@
 #   sbatch jobs/pilot.sbatch <gen0_jobid> <calibration_jobid> [--smoke]
 #SBATCH --job-name=rsh_pilot
 #SBATCH --wckey=retreat-2026
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
 #SBATCH --gpus=2
 #SBATCH --cpus-per-task=32
 #SBATCH --mem-per-gpu=120G

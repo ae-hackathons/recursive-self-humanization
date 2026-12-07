@@ -3,6 +3,7 @@
 #   sbatch jobs/persona_eval.sbatch <name> [lora_path]
 #SBATCH --job-name=rsh_persona_eval
 #SBATCH --wckey=retreat-2026
+#SBATCH --nodes=1
 #SBATCH --gpus=1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem-per-gpu=64G

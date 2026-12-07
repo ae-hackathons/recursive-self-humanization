@@ -3,6 +3,7 @@
 # 1 GPU. Submit from ~/retreat-2026/repo:  sbatch jobs/gen0.sbatch
 #SBATCH --job-name=rsh_gen0
 #SBATCH --wckey=retreat-2026
+#SBATCH --nodes=1
 #SBATCH --gpus=1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem-per-gpu=96G
