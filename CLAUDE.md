@@ -16,6 +16,7 @@ Does RL-training a model to write like a human (as judged by an AI-text detector
 ## Fixed design decisions
 - Policy: Qwen3-4B instruct (Qwen3-1.7B for smoke tests), LoRA, GRPO via TRL. Disable Qwen3 "thinking" mode in chat templates.
 - Training reward: human score from open Pangram EditLens `pangram/editlens_Llama-3.2-3B` (QLoRA adapter on meta-llama/Llama-3.2-3B, which is gated on HF: needs HF_TOKEN with licence accepted). Output `score_pred` in [0,1], 0 = human. Reward uses `1 - score`.
+  - TEMPORARY BASE (approved by Tom 2026-12-07): our Meta licence request is pending, so `rsh/detector.py` loads the adapter on the ungated `unsloth/Llama-3.2-3B` (identical weights). Override with env `RSH_EDITLENS_BASE`. When Meta approves: re-score 20 texts with `meta-llama/Llama-3.2-3B`, confirm the scores match, then switch the default and delete this note.
 - Reward must reward genuine structural/semantic change, never character tricks:
   - Apply Unicode NFKC + strip zero-width/control chars BEFORE scoring.
   - Penalise non-ASCII ratio, typo/misspelling rate, and length outside bounds.
