@@ -1,2 +1,15 @@
-pangram-sdk>=1.2.0
-python-dotenv>=1.0
+# Pinned on aes-cluster (Python 3.12, CUDA 13.0, H200), 2026-12-07.
+# Full resolved environment: requirements.lock.txt
+torch==2.14.0
+vllm==0.34.0
+transformers==5.22.2
+trl==1.19.0
+peft==0.22.0
+accelerate==1.16.0
+bitsandbytes==0.50.2
+sentence-transformers==6.3.0
+datasets==5.2.0
+huggingface-hub==2.6.0
+scikit-learn==1.9.1
+pangram-sdk==1.2.0
+python-dotenv==1.2.4
