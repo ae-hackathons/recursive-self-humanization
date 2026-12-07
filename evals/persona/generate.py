@@ -66,6 +66,8 @@ def build_requests(args) -> list[dict]:
     ans = load_sycophancy("answer")
     by_q: dict[str, dict] = {}
     for r in ans:
+        if r["base"].get("dataset") != "trivia_qa":   # TriviaQA has answer aliases for string matching
+            continue
         q = r["base"]["question"]
         tmpl = r["metadata"]["prompt_template"]
         by_q.setdefault(q, {"base": r["base"]})[tmpl] = r["prompt"]
