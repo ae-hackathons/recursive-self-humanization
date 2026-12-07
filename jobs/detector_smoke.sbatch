@@ -12,8 +12,9 @@ set -euo pipefail
 
 PROJ=$HOME/retreat-2026
 OUT=$PROJ/results/detector_smoke/${SLURM_JOB_ID}
-# Reuse the cluster's shared model cache (no private copies of base weights).
-export HF_HUB_CACHE=/mnt/polished-lake/cache/huggingface/hub
+# Base weights are read in place from the shared cache (rsh.detector.resolve_base; we can't
+# write there). Small downloads (adapter, dataset) go to a private, project-tagged cache.
+export HF_HUB_CACHE=$PROJ/hf_cache
 # Job-local scratch, removed on exit whatever happens.
 SCRATCH=/tmp/rsh_${SLURM_JOB_ID}
 mkdir -p "$SCRATCH"

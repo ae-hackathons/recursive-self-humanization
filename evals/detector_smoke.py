@@ -183,6 +183,8 @@ def main() -> int:
         "gpu": torch.cuda.get_device_name(0),
         "n_buckets": det.n_buckets,
         "base_model": det.base_model_id,
+        "base_source": det.base_source,
+        "base_revision": det.base_revision,
         "adapter": det.adapter_id,
     }
 

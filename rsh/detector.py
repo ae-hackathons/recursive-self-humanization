@@ -40,6 +40,25 @@ ADAPTER_ID = "pangram/editlens_Llama-3.2-3B"
 OFFICIAL_BASE_ID = "meta-llama/Llama-3.2-3B"
 DEFAULT_BASE_ID = os.environ.get("RSH_EDITLENS_BASE", "unsloth/Llama-3.2-3B")
 MAX_LENGTH = 1024
+# Cluster-wide HF cache: readable but not writable for us. Base weights are loaded
+# from it read-only so we never store our own copy; anything else goes to HF_HUB_CACHE.
+SHARED_HF_CACHE = os.environ.get("RSH_SHARED_HF_CACHE", "/mnt/polished-lake/cache/huggingface/hub")
+
+
+def resolve_base(repo_id: str) -> tuple[str, str | None]:
+    """Local snapshot path of `repo_id` in the shared cache if present, else the repo id.
+
+    Returns (path_or_id, snapshot_revision_or_None).
+    """
+    from huggingface_hub import snapshot_download
+
+    if os.path.isdir(SHARED_HF_CACHE):
+        try:
+            path = snapshot_download(repo_id, cache_dir=SHARED_HF_CACHE, local_files_only=True)
+            return path, os.path.basename(path.rstrip("/"))
+        except Exception:
+            pass
+    return repo_id, None
 
 # --------------------------------------------------------------------------
 # Reference preprocessing (EditLens scripts/preprocess.py, CC BY-NC-SA 4.0)
@@ -117,6 +136,8 @@ class EditLensDetector:
 
         self.base_model_id = base_model
         self.adapter_id = adapter
+        base_path, self.base_revision = resolve_base(base_model)
+        self.base_source = "shared-cache" if self.base_revision else "hub"
         self.device = torch.device(device)
         self.batch_size = batch_size
         self.max_length = max_length
@@ -128,14 +149,14 @@ class EditLensDetector:
             raise RuntimeError(f"expected one score head weight in adapter, found {len(head)}")
         self.n_buckets = head[0].shape[0]
 
-        tok = AutoTokenizer.from_pretrained(base_model)
+        tok = AutoTokenizer.from_pretrained(base_path)
         if tok.pad_token is None:
             tok.pad_token = tok.eos_token
             tok.padding_side = "left"
         self.tokenizer = tok
 
         base = AutoModelForSequenceClassification.from_pretrained(
-            base_model,
+            base_path,
             num_labels=self.n_buckets,
             quantization_config=BitsAndBytesConfig(
                 load_in_4bit=True,
