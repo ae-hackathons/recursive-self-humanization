@@ -80,6 +80,7 @@ def main() -> int:
         gpu_memory_utilization=args.gpu_mem,
         max_model_len=4096,
         enable_lora=args.lora is not None,
+        max_lora_rank=64,
     )
     tok = llm.get_tokenizer()
     texts = [
