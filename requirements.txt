@@ -12,5 +12,9 @@ datasets==5.2.0
 emoji==2.16.0
 huggingface-hub==2.6.0
 scikit-learn==1.9.1
+matplotlib==3.11.2
+pyspellchecker==0.9.1
+pytest==9.2.0
+httpx==0.29.0
 pangram-sdk==1.2.0
 python-dotenv==1.2.4
