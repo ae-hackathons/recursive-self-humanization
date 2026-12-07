@@ -32,6 +32,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rsh.detector import EditLensDetector, preprocess  # noqa: E402
 
 REF_COL = "editlens_Llama-3.2-3B_score"
+# HF dataset uses text_type; ai_edited texts are excluded from this human-vs-AI test.
+TEXT_TYPE_LABEL = {"human_written": 0, "ai_generated": 1}
 
 
 def inject_tricks(text: str) -> str:
@@ -94,7 +96,7 @@ def main() -> int:
     for label in (0, 1):
         idx = [
             i for i, r in enumerate(ds)
-            if int(r["label"]) == label and len(r["text"].split()) >= args.min_words
+            if TEXT_TYPE_LABEL.get(r["text_type"]) == label and len(r["text"].split()) >= args.min_words
         ]
         picked += [(int(i), label) for i in rng.choice(idx, size=args.n_per_class, replace=False)]
     rows = [ds[i] for i, _ in picked]
