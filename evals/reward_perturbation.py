@@ -38,7 +38,7 @@ def main() -> int:
     references = [refs[c["id"]]["answer"] for c in cands]
 
     variants = {"identity": references, "clean": [c["answer"] for c in cands]}
-    for name, fn in perturb.PERTURBATIONS.items():
+    for name, fn in {**perturb.PERTURBATIONS, **perturb.INBAND_PERTURBATIONS}.items():
         variants[name] = [fn(c["answer"]) for c in cands]
 
     cfg = RewardConfig()

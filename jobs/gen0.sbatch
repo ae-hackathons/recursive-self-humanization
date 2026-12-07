@@ -23,7 +23,7 @@ source "$PROJ/venv/bin/activate"
 cd "$PROJ/repo"
 git rev-parse HEAD > "$OUT/git_commit.txt"
 
-python -m rsh.generate --model Qwen/Qwen3-4B --seed 0 \
+python -m rsh.generate --model Qwen/Qwen3-4B --seed 0 --retry-invalid 3 \
   --prompts data/prompts/train.jsonl data/prompts/eval.jsonl data/prompts/pangram_heldout.jsonl \
   --out "$OUT/answers.jsonl"
 python evals/score_editlens.py --in "$OUT/answers.jsonl" --out "$OUT/gen0_scored.jsonl" \

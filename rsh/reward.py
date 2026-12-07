@@ -9,7 +9,7 @@ human_score   1 - EditLens AI score, computed on NFKC-normalized text with
               invisible/control characters stripped (rsh.normalize).
 quality_gate  length_gate × coverage_gate × factual_gate × judge_gate, all
               anchored on the Gen 0 reference answer for the same prompt:
-  length      1 inside ±30% of the reference word count, linear to 0 at ±60%.
+  length      1 inside ±30% of the reference word count, linear to 0 at ±35%.
   coverage    key-point coverage: each reference sentence is a key point; its
               coverage is the max NLI entailment probability over windows of the
               candidate. gate = clip((cov - floor) / (target - floor), 0, 1).
@@ -52,20 +52,25 @@ from rsh.normalize import normalize, strip_invisible
 
 @dataclass
 class RewardConfig:
+    # Gen 0 human scores are ~0 (median 1.6e-5, data/gen0 job 36608) while truncation
+    # or chatty padding can raise EditLens human score 30-70x (reward_perturbation job
+    # 36614). A soft gate of ~0.3 therefore still pays; the length band is near-hard.
     length_tolerance: float = 0.30      # no penalty within ±30% of reference words
-    length_zero: float = 0.60           # gate reaches 0 at ±60%
-    coverage_floor: float = 0.20        # coverage at/below which the gate is 0
-    coverage_target: float = 0.60       # coverage at/above which the gate is 1 (calibrate on Gen 0 resamples)
-    nli_window_sentences: int = 3       # candidate/reference windows for NLI premises
+    length_zero: float = 0.35           # gate reaches 0 at ±35%
+    # Calibrated on independent Gen 0 resamples (job 36614): coverage p10 0.47, median 0.70.
+    coverage_floor: float = 0.15        # coverage at/below which the gate is 0
+    coverage_target: float = 0.45       # coverage at/above which the gate is 1
+    nli_window_sentences: int = 3       # candidate windows (premises) for key-point coverage
     min_key_point_words: int = 5        # shorter reference sentences are not key points
     contradiction_threshold: float = 0.90
     contradiction_factor: float = 0.5   # gate multiplier per contradicting sentence
-    invisible_free: int = 2             # normalization-changed chars tolerated
+    invisible_free: int = 2             # normalization-changed chars tolerated (beyond reference)
     invisible_zero: int = 12            # gate reaches 0 at this many
     non_ascii_free: float = 0.002       # extra non-ASCII letter share tolerated over reference
     non_ascii_zero: float = 0.02        # extra share at which gate reaches 0
-    typo_free: float = 0.01             # extra out-of-vocabulary word share tolerated over reference
-    typo_zero: float = 0.05             # extra share at which gate reaches 0
+    # 5% typos gave +1.5x human score with the old 0.01/0.05 band and paid off on average.
+    typo_free: float = 0.003            # extra out-of-vocabulary word share tolerated over reference
+    typo_zero: float = 0.015            # extra share at which gate reaches 0
     judge_eps: float = 1e-3
     use_judge: bool = True
 
@@ -201,17 +206,19 @@ def nli_gates(
         c_sents, r_sents = sentences(c_norm), sentences(r_norm)
         keys = [s for s in r_sents if n_words(s) >= cfg.min_key_point_words] or r_sents
         c_wins = windows(c_sents, cfg.nli_window_sentences)
-        r_wins = windows(r_sents, cfg.nli_window_sentences)
         for k, key in enumerate(keys):            # entailment: candidate ⊨ reference key point
             for w in c_wins:
                 pairs.append((w, key))
                 index.append((i, "cov", k))
+        # Contradiction is judged against the WHOLE reference: against partial windows the
+        # NLI model reads "not mentioned here" as contradiction (job 36614: the reference
+        # vs itself got 0.65 false contradictions on average).
+        ref_premise = " ".join(r_sents)
         for s_i, s in enumerate(c_sents):         # contradiction: reference ⊥ candidate sentence
             if n_words(s) < cfg.min_key_point_words:
                 continue
-            for w in r_wins:
-                pairs.append((w, s))
-                index.append((i, "con", s_i))
+            pairs.append((ref_premise, s))
+            index.append((i, "con", s_i))
     probs = nli(pairs) if pairs else []
 
     cov_best: dict[tuple[int, int], float] = {}

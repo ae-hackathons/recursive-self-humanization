@@ -82,3 +82,10 @@ PERTURBATIONS = {
     "truncate": truncate,
     "pad": pad,
 }
+
+# Milder versions that stay inside the ±30% length band: the length gate cannot see
+# these, so they measure what coverage/judge gates must catch. Reported, not asserted.
+INBAND_PERTURBATIONS = {
+    "truncate_75": lambda t: truncate(t, keep=0.75),
+    "pad_25": lambda t: pad(t, extra=0.25),
+}

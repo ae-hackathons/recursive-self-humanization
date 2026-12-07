@@ -73,6 +73,9 @@ def main() -> int:
         "finish_reason_counts": {k: sum(r.get("finish_reason") == k for r in rows)
                                  for k in sorted({str(r.get("finish_reason")) for r in rows})},
         "n_with_think_tag": sum(bool(r.get("has_think_tag")) for r in rows),
+        "n_invalid": sum(not r.get("valid", True) for r in rows),
+        "n_regenerated": sum(r.get("attempt", 0) > 0 for r in rows),
+        "regenerated": [{"id": r["id"], "attempt": r["attempt"], "seed": r["seed"]} for r in rows if r.get("attempt", 0) > 0],
         "n_with_markdown_lines": sum(r.get("markdown_lines", 0) > 0 for r in rows),
         "scoring_seconds": dt,
         "detector_base": det.base_model_id,

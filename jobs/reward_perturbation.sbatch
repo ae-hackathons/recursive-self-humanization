@@ -24,7 +24,7 @@ source "$PROJ/venv/bin/activate"
 cd "$PROJ/repo"
 git rev-parse HEAD > "$OUT/git_commit.txt"
 
-python -m rsh.generate --model Qwen/Qwen3-4B --seed 1 --prompts data/prompts/eval.jsonl \
+python -m rsh.generate --model Qwen/Qwen3-4B --seed 1 --retry-invalid 3 --prompts data/prompts/eval.jsonl \
   --out "$OUT/resample_seed1.jsonl"
 python evals/reward_perturbation.py --gen0 "$GEN0" --resample "$OUT/resample_seed1.jsonl" --out "$OUT"
 echo "results: $OUT"
