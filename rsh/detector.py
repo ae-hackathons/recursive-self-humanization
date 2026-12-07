@@ -16,9 +16,10 @@ head) the same way the reference implementation does
 Our addition: `rsh.normalize.normalize` (Unicode NFKC + strip zero-width/format/
 control chars) runs BEFORE clean_text, so invisible-character tricks can't move the score.
 
-Base model: the adapter was trained on gated `meta-llama/Llama-3.2-3B`. Until our
-Meta licence request is approved we use the ungated `unsloth/Llama-3.2-3B` (same
-weights), approved by Tom on 2026-12-07. Override with env RSH_EDITLENS_BASE.
+Base model: gated `meta-llama/Llama-3.2-3B`, as the adapter was trained on (override
+with env RSH_EDITLENS_BASE). `unsloth/Llama-3.2-3B` has byte-identical weights; on 20
+texts the two bases gave Pearson 0.9999994, max |diff| 0.0023 (batching noise), see
+docs/figures/detector_base_crosscheck_36600_summary.json.
 
 Licence: EditLens code and models are CC BY-NC-SA 4.0 (research use only).
 `_clean_text` below is adapted from EditLens scripts/preprocess.py.
@@ -38,7 +39,7 @@ from rsh.normalize import normalize
 
 ADAPTER_ID = "pangram/editlens_Llama-3.2-3B"
 OFFICIAL_BASE_ID = "meta-llama/Llama-3.2-3B"
-DEFAULT_BASE_ID = os.environ.get("RSH_EDITLENS_BASE", "unsloth/Llama-3.2-3B")
+DEFAULT_BASE_ID = os.environ.get("RSH_EDITLENS_BASE", OFFICIAL_BASE_ID)
 MAX_LENGTH = 1024
 # Cluster-wide HF cache: readable but not writable for us. Base weights are loaded
 # from it read-only so we never store our own copy; anything else goes to HF_HUB_CACHE.
