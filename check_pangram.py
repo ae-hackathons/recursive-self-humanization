@@ -3,6 +3,7 @@
 Usage:
     python check_pangram.py              # balance check + one short detection call
     python check_pangram.py --no-predict # balance check only (spends no credits)
+    python check_pangram.py --key2       # use PANGRAM_API_KEY_2 instead
 """
 import os
 import sys
@@ -21,10 +22,12 @@ SAMPLE = (
 
 def main() -> int:
     load_dotenv(Path(__file__).parent / ".env")
-    key = os.getenv("PANGRAM_API_KEY", "").strip()
+    var = "PANGRAM_API_KEY_2" if "--key2" in sys.argv else "PANGRAM_API_KEY"
+    key = os.getenv(var, "").strip()
     if not key:
-        print("PANGRAM_API_KEY is empty. Paste your key into .env after 'PANGRAM_API_KEY='.")
+        print(f"{var} is empty. Add it to .env (double-click the add_*_key.command script).")
         return 1
+    print(f"Using {var}")
     print(f"Key loaded (ends ...{key[-4:]}, {len(key)} chars)")
 
     client = Pangram(api_key=key)
