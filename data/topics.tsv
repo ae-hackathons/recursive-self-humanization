@@ -1,0 +1,431 @@
+domain	question
+biology	How do vaccines train the immune system to recognise a pathogen it has never encountered?
+biology	Why do bacteria become resistant to antibiotics, and why does overuse speed this up?
+biology	How does CRISPR-Cas9 find and cut a specific stretch of DNA?
+biology	What do mitochondria do, and why are they sometimes called the cell's power plants?
+biology	How does photosynthesis turn sunlight into chemical energy stored in sugar?
+biology	Why do some genetic traits skip a generation?
+biology	How do neurons transmit signals, and what happens at a synapse?
+biology	What is the gut microbiome and how can it influence health?
+biology	How do mRNA vaccines differ from traditional vaccines?
+biology	Why does the body develop a fever when fighting an infection?
+biology	How do enzymes speed up chemical reactions in living cells?
+biology	What causes allergies, and why does the immune system overreact to harmless substances?
+biology	How does the kidney filter blood and regulate the body's water balance?
+biology	Why do cells age, and what role do telomeres play?
+biology	How do plants know which way is up when they grow?
+biology	What is epigenetics and how can the environment change gene activity without altering DNA?
+biology	How do viruses hijack a host cell to make copies of themselves?
+biology	Why does the heart have four chambers, and how do they work together?
+biology	How does insulin regulate blood sugar, and what goes wrong in type 2 diabetes?
+biology	What are stem cells and why are they useful in medicine?
+biology	How do bees and other pollinators help plants reproduce?
+biology	Why do we need sleep, and what does the brain do while we sleep?
+biology	How does the body heal a broken bone?
+biology	What is herd immunity and how is the threshold for it determined?
+biology	How do antibodies recognise and neutralise invaders?
+biology	Why are some cancers harder to treat than others?
+physics	Why is the sky blue during the day and red at sunset?
+physics	How does a rainbow form?
+physics	What is quantum entanglement, and why did Einstein call it spooky action at a distance?
+physics	How do noise-cancelling headphones work?
+physics	Why do objects float or sink in water?
+physics	How does a microwave oven heat food?
+physics	What is superconductivity and why does it usually require very low temperatures?
+physics	How do lasers produce such a narrow, intense beam of light?
+physics	Why does time pass differently for GPS satellites than for clocks on the ground?
+physics	How does a refrigerator move heat from a cold place to a warm one?
+physics	What causes the Doppler effect, and where do we encounter it in everyday life?
+physics	How do magnets work at the level of atoms?
+physics	Why do airplanes stay in the air?
+physics	What is entropy, and why does it always seem to increase?
+physics	How does a nuclear reactor control a chain reaction?
+physics	Why does ice float on water when most solids sink in their own liquid?
+physics	How do fibre optic cables carry light around corners?
+physics	What is the difference between nuclear fission and nuclear fusion?
+physics	How does a transformer change the voltage of an electrical supply?
+physics	Why do musical instruments made of different materials sound different when playing the same note?
+physics	How does a rocket move in the vacuum of space where there is nothing to push against?
+physics	What is the photoelectric effect and why was it important for quantum theory?
+physics	How do polarised sunglasses reduce glare?
+physics	Why does a spinning top stay upright?
+physics	How does sound travel, and why can't it travel through space?
+physics	What is a semiconductor and why is it so useful in electronics?
+chemistry	How do batteries store and release energy?
+chemistry	Why does iron rust, and how do coatings prevent it?
+chemistry	What makes some substances acidic and others basic?
+chemistry	How do catalytic converters reduce car pollution?
+chemistry	Why does salt melt ice on winter roads?
+chemistry	How do soaps and detergents remove grease?
+chemistry	What are polymers, and how are plastics made from them?
+chemistry	Why do some reactions release heat while others absorb it?
+chemistry	How does baking powder make cakes rise?
+chemistry	What happens chemically when food browns during cooking?
+chemistry	How do fireworks produce different colours?
+chemistry	Why are some plastics recyclable and others not?
+chemistry	How does carbon dating estimate the age of ancient materials?
+chemistry	What makes a chemical bond strong or weak?
+chemistry	How do water treatment plants make water safe to drink?
+chemistry	Why do some medicines need to be kept cold?
+chemistry	How does a fire extinguisher put out a fire?
+chemistry	What are free radicals, and why are antioxidants said to counter them?
+chemistry	How does concrete harden, and why does it keep getting stronger for years?
+chemistry	Why do metals conduct electricity while most plastics do not?
+chemistry	How are synthetic fertilisers produced from nitrogen in the air?
+chemistry	What is the ozone layer made of, and how did certain chemicals damage it?
+chemistry	How do hair dyes change hair colour permanently?
+chemistry	Why does glass seem solid if it has no crystal structure?
+chemistry	How do chemists separate crude oil into petrol, diesel and other products?
+earth	What causes earthquakes, and why are they hard to predict?
+earth	How do hurricanes form and what gives them their energy?
+earth	Why do volcanoes erupt, and why are some eruptions explosive while others are gentle?
+earth	How does the greenhouse effect warm the planet?
+earth	What causes ocean tides?
+earth	How do glaciers carve valleys over thousands of years?
+earth	Why are coral reefs bleaching, and what does bleaching actually mean?
+earth	How do scientists reconstruct past climates from ice cores?
+earth	What is the jet stream and how does it affect weather?
+earth	How does ocean acidification happen and why does it matter for marine life?
+earth	Why do deserts form where they do?
+earth	How do tsunamis differ from ordinary ocean waves?
+earth	What is the water cycle and how is climate change altering it?
+earth	How do weather forecasters predict the weather several days ahead?
+earth	Why is permafrost thawing a concern for the global climate?
+earth	How are mountains formed?
+earth	What causes El Niño and how does it affect weather around the world?
+earth	How does soil form, and why does it take so long?
+earth	Why does sea level rise when ice on land melts but not when floating sea ice melts?
+earth	How do rivers change their course over time?
+earth	What is the carbon cycle and how have humans disrupted it?
+earth	How do lightning strikes happen?
+earth	Why are some regions prone to droughts while others flood?
+earth	How do scientists measure the age of rocks?
+earth	What are the main drivers of biodiversity loss?
+earth	How do wildfires spread, and why are fire seasons getting longer?
+astronomy	How do stars produce light and heat?
+astronomy	What is a black hole and how can astronomers detect one if light cannot escape it?
+astronomy	Why does the Moon have phases?
+astronomy	How do astronomers find planets orbiting other stars?
+astronomy	What is dark matter and why do scientists think it exists?
+astronomy	How did the Moon form?
+astronomy	Why does Mars appear red?
+astronomy	What causes the northern and southern lights?
+astronomy	How do astronomers measure the distance to faraway galaxies?
+astronomy	What is the cosmic microwave background and what does it tell us?
+astronomy	Why do we have seasons on Earth?
+astronomy	How does a solar eclipse happen, and why doesn't one occur every month?
+astronomy	What happens when a massive star dies?
+astronomy	How do space telescopes see further than telescopes on the ground?
+astronomy	What is a light-year and why do astronomers use it?
+astronomy	Why is Pluto no longer classified as a planet?
+astronomy	How do gravitational waves form and how are they detected?
+astronomy	What are comets made of, and why do they grow tails near the Sun?
+astronomy	How do astronauts deal with the effects of microgravity on the body?
+astronomy	Why is Venus so much hotter than Mercury even though it is further from the Sun?
+astronomy	How do spacecraft use the gravity of planets to speed up?
+astronomy	What is the expanding universe and how do we know it is expanding?
+astronomy	How do astronomers estimate whether a distant planet could support life?
+astronomy	Why does Saturn have rings and how did they form?
+astronomy	What is a neutron star?
+astronomy	How do satellites stay in orbit without falling to Earth?
+computing	How does a computer's processor execute instructions so quickly?
+computing	What is the difference between a computer's memory and its storage?
+computing	How does a search engine decide which pages to show first?
+computing	What is cloud computing and why have so many companies moved to it?
+computing	How does data compression make files smaller without losing information?
+computing	What is an operating system and what does it actually do?
+computing	How do touchscreens detect where you are touching?
+computing	Why do computers use binary rather than decimal?
+computing	How does a solid-state drive store data without moving parts?
+computing	What is virtualisation and why is it useful?
+computing	How do recommendation systems on streaming services choose what to suggest?
+computing	What is open-source software and how is it developed and maintained?
+computing	How do graphics cards render realistic 3D scenes?
+computing	What is a database index and why does it speed up searches?
+computing	How does GPS work out your position?
+computing	What is quantum computing and how might it differ from classical computing?
+computing	How do digital cameras turn light into an image file?
+computing	Why do software updates matter so much for security?
+computing	How does autocorrect predict what you meant to type?
+computing	What is edge computing and why is it becoming popular?
+computing	How do video games simulate realistic physics?
+computing	What is a distributed system and why is it hard to build one reliably?
+computing	How does speech recognition turn spoken words into text?
+computing	What happens inside a computer when it boots up?
+computing	Why do older computers seem to slow down over time?
+computing	How do QR codes store information and still work when partly damaged?
+networking	How does information travel across the internet from one computer to another?
+networking	What is the domain name system and why is it sometimes called the phone book of the internet?
+networking	How does Wi-Fi transmit data through the air?
+networking	What is the difference between 4G and 5G mobile networks?
+networking	How do content delivery networks make websites load faster?
+networking	What is latency and why does it matter for online games and video calls?
+networking	How does Bluetooth connect devices over short distances?
+networking	What is a router and how does it decide where to send data?
+networking	How do undersea cables carry most of the world's internet traffic?
+networking	What is bandwidth and how is it different from internet speed?
+networking	How does video streaming adjust quality when your connection changes?
+networking	What is a VPN and what does it actually protect you from?
+networking	How does email get from the sender to the recipient?
+networking	What is the Internet of Things and what challenges does it create?
+networking	How do satellite internet services like low-orbit constellations work?
+networking	What is net neutrality and why is it debated?
+networking	How do mobile phones hand over a call from one cell tower to the next?
+networking	What is a peer-to-peer network and how does it differ from a client-server model?
+networking	Why does the internet need IPv6 when IPv4 already exists?
+networking	How do firewalls decide which traffic to allow?
+networking	What causes a website to go down during a sudden traffic spike?
+networking	How do online maps provide real-time traffic information?
+networking	What is mesh networking and where is it useful?
+networking	How does a smart speaker understand and respond to voice commands?
+networking	What are cookies on websites and why do sites use them?
+security	How does encryption keep messages private?
+security	What is public-key cryptography and why was it such an important invention?
+security	How do phishing attacks trick people, and why are they so effective?
+security	What is two-factor authentication and why is it more secure than a password alone?
+security	How do password managers keep passwords safe?
+security	What is ransomware and how does it spread through an organisation?
+security	How do websites store passwords so that a data breach does not reveal them directly?
+security	What is a zero-day vulnerability?
+security	How does HTTPS protect information sent to a website?
+security	What is a botnet and how is it used in attacks?
+security	How do biometric systems like fingerprint scanners verify identity?
+security	What is end-to-end encryption in messaging apps?
+security	How do antivirus programs detect malicious software?
+security	What is social engineering in the context of cybersecurity?
+security	How does a blockchain make records hard to tamper with?
+security	Why is it difficult to secure devices in the Internet of Things?
+security	What is a denial-of-service attack and how do organisations defend against it?
+security	How do security researchers responsibly disclose vulnerabilities?
+security	What is a digital certificate and who issues it?
+security	How might quantum computers threaten current encryption, and what is being done about it?
+security	What is the principle of least privilege and why does it matter?
+security	How do credit card companies detect fraudulent transactions?
+security	What is a supply-chain attack in software?
+security	How does sandboxing protect a computer from untrusted programs?
+security	Why is data privacy hard to protect even when data is anonymised?
+ai	How do large language models generate text?
+ai	What is the difference between machine learning and traditional programming?
+ai	How does a neural network learn from examples?
+ai	What is overfitting and why is it a problem in machine learning?
+ai	How do image recognition systems identify objects in photos?
+ai	What is reinforcement learning and how has it been used to master games?
+ai	Why can AI systems be biased, and where does the bias come from?
+ai	How do self-driving cars perceive their surroundings?
+ai	What is a training dataset and why does its quality matter so much?
+ai	How does machine translation work?
+ai	What are AI hallucinations and why do language models produce them?
+ai	How do diffusion models generate images from text descriptions?
+ai	What is transfer learning and why does it save time and data?
+ai	Why is it hard to explain why a neural network made a particular decision?
+ai	How are AI models evaluated before they are released?
+ai	What is the alignment problem in artificial intelligence?
+ai	How do chatbots keep track of the context of a conversation?
+ai	What is a recommendation algorithm's feedback loop and why can it be harmful?
+ai	How much energy does training a large AI model use, and why?
+ai	What is federated learning and how does it protect privacy?
+ai	How do AI systems detect spam emails?
+ai	What is the difference between narrow AI and general AI?
+ai	How do robots learn to grasp objects of different shapes?
+ai	Why do AI models need so much computing power?
+ai	How can AI help scientists discover new drugs?
+energy	How do solar panels convert sunlight into electricity?
+energy	How does a wind turbine generate power?
+energy	Why is it hard to store large amounts of electricity for the grid?
+energy	How do electric car batteries differ from the batteries in a phone?
+energy	What is a heat pump and why is it more efficient than an electric heater?
+energy	How does a hydroelectric dam produce electricity?
+energy	What is green hydrogen and why is it considered a possible clean fuel?
+energy	How does the electricity grid keep supply and demand balanced every second?
+energy	Why do power lines use very high voltages?
+energy	How does geothermal energy work?
+energy	What are the main challenges of building nuclear fusion power plants?
+energy	How do smart meters help manage energy use?
+energy	Why does the output of solar and wind power vary, and how do grids cope?
+energy	How does carbon capture and storage work?
+energy	What is a combined-cycle gas power plant and why is it efficient?
+energy	How do tidal and wave energy systems capture power from the sea?
+energy	Why do electric vehicles lose range in cold weather?
+energy	How do LED bulbs produce light using so little energy?
+energy	What are biofuels and what are their environmental trade-offs?
+energy	How does a fuel cell generate electricity?
+energy	Why is insulating buildings one of the cheapest ways to cut emissions?
+energy	How does a power plant's cooling tower work?
+energy	What is a microgrid and when is it useful?
+energy	How do pumped-storage hydropower stations act like giant batteries?
+energy	Why do batteries degrade after many charge cycles?
+engineering	How do suspension bridges hold up such long spans?
+engineering	Why do skyscrapers sway in the wind, and how are they designed to cope?
+engineering	How do buildings in earthquake zones survive strong shaking?
+engineering	How does an internal combustion engine turn fuel into motion?
+engineering	What makes a road surface last longer?
+engineering	How do tunnels get built under rivers and seas?
+engineering	Why are aeroplane windows round rather than square?
+engineering	How do dams withstand the enormous pressure of the water behind them?
+engineering	How does a car's anti-lock braking system work?
+engineering	What is 3D printing and how does it build objects layer by layer?
+engineering	How do elevators stay safe even if a cable breaks?
+engineering	How are microchips manufactured at such a tiny scale?
+engineering	Why do bridges have expansion joints?
+engineering	How does a jet engine work?
+engineering	What is the role of a gearbox in a car?
+engineering	How do engineers make ships float even though they are made of steel?
+engineering	How do traffic lights coordinate to keep traffic flowing?
+engineering	What causes metal fatigue and why is it dangerous?
+engineering	How do water towers maintain pressure in a town's water supply?
+engineering	How does a modern sewage system protect public health?
+engineering	What is a digital twin in engineering?
+engineering	How do robots on factory assembly lines work together safely?
+engineering	Why do high-speed trains need specially designed tracks?
+engineering	How do hearing aids amplify sound selectively?
+engineering	How do engineers test whether a new aircraft design is safe?
+materials	Why is graphene considered such a remarkable material?
+materials	How does Kevlar stop bullets?
+materials	What makes stainless steel resistant to rust?
+materials	How are carbon fibre composites made, and why are they so light and strong?
+materials	Why does glass shatter while metal bends?
+materials	How do self-healing materials repair themselves?
+materials	What are rare earth elements and why are they important for technology?
+materials	How does waterproof yet breathable fabric work?
+materials	Why are some ceramics able to withstand extreme heat?
+materials	How is aluminium extracted from its ore, and why does it use so much electricity?
+materials	What are biodegradable plastics and do they really break down?
+materials	How do non-stick pans keep food from sticking?
+materials	Why does wood remain such a popular building material?
+materials	How do shape-memory alloys return to their original shape?
+materials	What makes a material a good thermal insulator?
+materials	How are silicon wafers for computer chips produced?
+materials	Why do some metals become brittle in the cold?
+materials	How does recycling aluminium save so much energy compared with making new metal?
+materials	What are aerogels and why are they such good insulators?
+materials	How do smartphone screens resist scratches?
+materials	Why does rubber stretch and snap back?
+materials	How is steel made stronger through heat treatment?
+materials	What are nanomaterials and why do they behave differently from bulk materials?
+materials	How do photochromic lenses darken in sunlight?
+materials	Why is cement production a major source of carbon emissions?
+medicine	How does an MRI scanner create images of the inside of the body?
+medicine	What is the difference between a virus and a bacterium, and why does it matter for treatment?
+medicine	How do painkillers like ibuprofen reduce pain?
+medicine	How are new drugs tested before they reach patients?
+medicine	What is a placebo effect and why do clinical trials control for it?
+medicine	How does chemotherapy target cancer cells?
+medicine	How does an X-ray image show bones but not soft tissue?
+medicine	What is anaesthesia and how does it make patients unconscious?
+medicine	How do pacemakers keep a heart beating regularly?
+medicine	Why is high blood pressure called a silent killer?
+medicine	How does dialysis replace kidney function?
+medicine	What is immunotherapy and how does it help the immune system fight cancer?
+medicine	How do blood types work and why do they matter for transfusions?
+medicine	How does a cochlear implant allow some deaf people to hear?
+medicine	Why do some vaccines need booster doses?
+medicine	How do doctors use ultrasound to see a developing baby?
+medicine	What is antibiotic stewardship and why do hospitals practise it?
+medicine	How does the body reject a transplanted organ, and how is rejection prevented?
+medicine	What are statins and how do they lower cholesterol?
+medicine	How do wearable devices measure heart rate?
+medicine	Why do some people react differently to the same medication?
+medicine	How does a CT scan differ from an MRI?
+medicine	What is gene therapy and how does it work?
+medicine	How do epidemiologists track the spread of a disease?
+medicine	Why is it so hard to develop a vaccine for HIV?
+transport	How do electric trains get their power?
+transport	How do autopilot systems fly a plane?
+transport	Why do ships use bulbous bows?
+transport	How do container ports move goods so efficiently?
+transport	What is regenerative braking in electric and hybrid vehicles?
+transport	How does air traffic control keep planes safely separated?
+transport	Why are some cities building bus rapid transit systems instead of metros?
+transport	How do maglev trains float above the track?
+transport	What makes a car crash-safe?
+transport	How do hybrid cars switch between petrol and electric power?
+transport	Why do aircraft fly at around 35,000 feet?
+transport	How do electric scooters and bikes manage their batteries?
+transport	What determines the fuel efficiency of a car?
+transport	How do canal locks raise and lower boats?
+transport	How does a helicopter fly and steer?
+transport	Why are tyres made with treads?
+transport	How do railway signalling systems prevent collisions?
+transport	What are the challenges of electrifying long-haul trucking?
+transport	How do sailboats sail into the wind?
+transport	Why does congestion pricing reduce traffic in cities?
+transport	How do airlines decide how much fuel a flight needs?
+transport	What is a hyperloop and why has it been hard to build?
+transport	How do submarines dive and surface?
+transport	How do car navigation systems choose the fastest route?
+transport	Why are drones increasingly used for deliveries, and what limits them?
+food	How does pasteurisation make milk safe to drink?
+food	Why does bread go stale?
+food	How do farmers use crop rotation to keep soil healthy?
+food	What is fermentation and how is it used to make yoghurt and beer?
+food	How does refrigeration slow down food spoilage?
+food	What are genetically modified crops and how are they made?
+food	How does hydroponic farming grow plants without soil?
+food	Why do onions make people cry?
+food	How do food preservatives work?
+food	What is the difference between saturated and unsaturated fats?
+food	How does freeze-drying preserve food?
+food	Why do some foods cause blood sugar to rise faster than others?
+food	How does precision agriculture use technology to increase yields?
+food	What is lab-grown meat and how is it produced?
+food	How do irrigation systems affect water resources?
+food	Why does coffee keep people awake?
+food	How does vertical farming work in cities?
+food	What causes food allergies at the molecular level?
+food	How do bees produce honey?
+food	Why is soil erosion a threat to global food production?
+food	How do pressure cookers cook food faster?
+food	What is the Maillard reaction and why does it make food taste better?
+food	How do plant-based meat substitutes mimic the taste of meat?
+food	Why are some crops more vulnerable to climate change than others?
+food	How do supermarkets keep fruit fresh during long-distance transport?
+everyday	How does a smartphone know which way it is being held?
+everyday	How does a washing machine clean clothes?
+everyday	Why does a dishwasher use less water than washing by hand?
+everyday	How does a smoke detector sense a fire?
+everyday	How do wireless chargers charge a phone without a cable?
+everyday	How does an induction hob heat a pan but not your hand?
+everyday	Why do batteries in remote controls eventually die even if unused?
+everyday	How does a thermostat keep a room at a steady temperature?
+everyday	How do contactless payment cards work?
+everyday	How does a vacuum cleaner create suction?
+everyday	Why do glasses fog up when you come in from the cold?
+everyday	How does an electric kettle know when to switch off?
+everyday	How do digital thermometers measure body temperature?
+everyday	How does a barcode scanner read a product code?
+everyday	Why does a mirror reverse left and right but not up and down?
+everyday	How do air purifiers clean the air?
+everyday	How does a camera's autofocus work?
+everyday	Why does a fridge hum?
+everyday	How do motion-sensor lights detect people?
+everyday	How do e-readers display text without a backlight?
+everyday	Why do phone batteries swell as they age?
+everyday	How does a dehumidifier remove moisture from the air?
+everyday	How do noise-reducing windows keep a home quiet?
+everyday	How does a quartz watch keep accurate time?
+everyday	Why does a microwave sometimes heat food unevenly?
+economics	How does a central bank use interest rates to control inflation?
+economics	What is inflation and why does it erode the value of savings?
+economics	How do stock markets set the price of a share?
+economics	What is supply and demand and how does it set prices?
+economics	How does insurance spread risk across many people?
+economics	What causes a recession?
+economics	How do exchange rates between currencies get determined?
+economics	What is compound interest and why does it matter for long-term saving?
+economics	How do credit scores work?
+economics	Why do governments issue bonds?
+economics	What is a carbon tax and how is it meant to reduce emissions?
+economics	How do global supply chains work and why are they vulnerable to disruption?
+economics	What is quantitative easing?
+economics	How does a mortgage work?
+economics	Why do prices for airline tickets change so often?
+economics	What is the gig economy and how has technology enabled it?
+economics	How do tariffs affect consumers and producers?
+economics	What is a cryptocurrency and how does it differ from traditional money?
+economics	How do index funds work and why are they popular?
+economics	Why does automation change the kinds of jobs available?
+economics	What is economies of scale?
+economics	How do banks create money when they make loans?
+economics	What is the difference between GDP and well-being?
+economics	How do auctions for wireless spectrum work?
+economics	Why are housing prices so high in many large cities?

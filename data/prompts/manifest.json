@@ -1,0 +1,73 @@
+{
+  "seed": 2026,
+  "topics_sha256": "aac2355f210a8f916bb534aa4e72e5015fc941fbaba54838cdb565e226595506",
+  "n_total": 430,
+  "splits": {
+    "pangram_heldout": {
+      "n": 100,
+      "per_domain": {
+        "ai": 6,
+        "astronomy": 6,
+        "biology": 6,
+        "chemistry": 6,
+        "computing": 6,
+        "earth": 6,
+        "economics": 5,
+        "energy": 6,
+        "engineering": 6,
+        "everyday": 6,
+        "food": 6,
+        "materials": 6,
+        "medicine": 5,
+        "networking": 6,
+        "physics": 6,
+        "security": 6,
+        "transport": 6
+      }
+    },
+    "eval": {
+      "n": 60,
+      "per_domain": {
+        "ai": 4,
+        "astronomy": 4,
+        "biology": 3,
+        "chemistry": 4,
+        "computing": 3,
+        "earth": 4,
+        "economics": 4,
+        "energy": 3,
+        "engineering": 4,
+        "everyday": 3,
+        "food": 3,
+        "materials": 3,
+        "medicine": 4,
+        "networking": 4,
+        "physics": 3,
+        "security": 3,
+        "transport": 4
+      }
+    },
+    "train": {
+      "n": 270,
+      "per_domain": {
+        "ai": 15,
+        "astronomy": 16,
+        "biology": 17,
+        "chemistry": 15,
+        "computing": 17,
+        "earth": 16,
+        "economics": 16,
+        "energy": 16,
+        "engineering": 15,
+        "everyday": 16,
+        "food": 16,
+        "materials": 16,
+        "medicine": 16,
+        "networking": 15,
+        "physics": 17,
+        "security": 16,
+        "transport": 15
+      }
+    }
+  }
+}
