@@ -1,0 +1,51 @@
+{
+  "n_logs": 8,
+  "first": {
+    "step": 25,
+    "minutes": 18.846897625923155,
+    "reward": 0.2715982320240673,
+    "h_log": 0.341182737131173,
+    "human_score": 0.009642148241400719,
+    "human_score_median": 4.6581029891967773e-05,
+    "quality_gate": 0.8374070537986126,
+    "surface_gate": 0.9875738331435187,
+    "length_gate": 0.9626955011850797,
+    "completeness_gate": 0.9297154857868687,
+    "filler_gate": 0.9375,
+    "factual_gate": 0.9926953125,
+    "kl": 0.006607674328261055,
+    "words": 246.0028125,
+    "n_missing": 2.79,
+    "n_filler": 0.33125,
+    "n_judge_factual": 0.2465625,
+    "n_unjudged": 0,
+    "judge_cost_usd": 0.640890801
+  },
+  "last": {
+    "step": 200,
+    "minutes": 147.7700086593628,
+    "reward": 0.3616041839064049,
+    "h_log": 0.445346432432207,
+    "human_score": 0.021286995206028222,
+    "human_score_median": 0.00033795833587646484,
+    "quality_gate": 0.847408210629991,
+    "surface_gate": 0.9834674971685857,
+    "length_gate": 0.9613609653756245,
+    "completeness_gate": 0.9276254601556534,
+    "filler_gate": 0.9525,
+    "factual_gate": 0.993828125,
+    "kl": 0.031093603586778044,
+    "words": 246.2821875,
+    "n_missing": 2.8128125,
+    "n_filler": 0.256875,
+    "n_judge_factual": 0.2428125,
+    "n_unjudged": 0,
+    "judge_cost_usd": 0.519810514
+  },
+  "abort": {
+    "reason": "wall_time",
+    "step": 204,
+    "hours": 2.5
+  },
+  "judge_cost_usd_total": 4.487963043
+}
