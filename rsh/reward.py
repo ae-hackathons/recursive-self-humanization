@@ -57,16 +57,18 @@ class RewardConfig:
     # is near-hard.
     length_tolerance: float = 0.30
     length_zero: float = 0.35
-    # Coverage band: see calibration in docs/figures (calibrate_reward job).
-    coverage_floor: float = 0.15
-    coverage_target: float = 0.45
+    # Coverage and judge bands calibrated on train_calib60 (job 36653, docs/figures/
+    # calibrate_reward_36653.json): target = median of clean resamples; floor puts the
+    # median sentence-boundary 75% truncation at gate 0.3.
+    coverage_floor: float = 0.4998
+    coverage_target: float = 0.6185
     nli_window_sentences: int = 3
     min_key_point_words: int = 5
     contradiction_threshold: float = 0.90
     contradiction_factor: float = 0.5
-    # Judge band on min(criterion)/10.
+    # Judge band on min(criterion)/10; median clean resample scored 10/10 on every criterion.
     judge_floor: float = 0.40
-    judge_target: float = 0.80
+    judge_target: float = 1.00
     use_judge: bool = True
     invisible_free: int = 2
     invisible_zero: int = 12
