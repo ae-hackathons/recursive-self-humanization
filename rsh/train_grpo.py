@@ -151,6 +151,7 @@ def main() -> int:
             self.logs: list[dict] = []
             self.low_quality_streak = 0
             self.step_logs: list[dict] = []
+            self.logged_steps: set[int] = set()
 
         def _abort(self, control, reason, **info):
             (out / "abort.json").write_text(json.dumps({"reason": reason, "step": state["step"], **info}, indent=2))
@@ -161,7 +162,8 @@ def main() -> int:
             state["step"] = st.global_step + 1
 
         def on_log(self, args_, st, control, logs=None, **kw):
-            if not logs:
+            # HF Trainer calls on_log AFTER on_step_end, so the step's TRL metrics (kl, ...) exist here.
+            if not logs or "loss" not in logs:
                 return
             self.step_logs.append({"step": st.global_step, **{k: v for k, v in logs.items()
                                                               if isinstance(v, (int, float))}})
@@ -170,12 +172,15 @@ def main() -> int:
                 w = self.kl_hist[-pc.abort_kl_window:]
                 if len(w) == pc.abort_kl_window and np.mean(w) > pc.abort_kl:
                     self._abort(control, "kl", kl_window_mean=float(np.mean(w)), threshold=pc.abort_kl)
+            if st.global_step % pc.log_every == 0 and st.global_step not in self.logged_steps:
+                self.logged_steps.add(st.global_step)
+                self._window(st, control)
 
         def on_step_end(self, args_, st, control, **kw):
             if time.time() - self.t0 > pc.wall_hours * 3600:
                 self._abort(control, "wall_time", hours=pc.wall_hours)
-            if st.global_step % pc.log_every != 0:
-                return
+
+        def _window(self, st, control):
             rows, samples = rec.flush()
             judged = [r for r in rows if r["judged"]]
 
