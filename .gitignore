@@ -3,3 +3,9 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# runs and weights
+results/
+checkpoints/
+wandb/
+*.safetensors
