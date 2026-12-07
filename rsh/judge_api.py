@@ -1,0 +1,201 @@
+"""Structured reward judge via OpenRouter (non-Qwen, non-Claude: CLAUDE.md rules).
+
+The judge gets the reference's key points and the candidate's sentences, both
+numbered, and returns lists (not holistic scores, which saturated at 10/10):
+    {"missing_key_points": [k, ...], "factual_errors": [s, ...],
+     "filler_sentences": [s, ...], "ending_complete": true|false}
+
+Engineering:
+  * async parallel calls (bounded concurrency), temperature 0, JSON only
+  * cache keyed on sha256(model, template version, prompt, reference, answer); one
+    append-only JSONL file per process under the cache dir (NFS-safe, no locking)
+  * retries with exponential backoff + jitter on network errors, 429/5xx and
+    unparseable JSON; per-request timeout
+  * on final failure the verdict is `judged=False`: callers must DROP the sample,
+    never substitute a default score
+  * per-call cost from OpenRouter's usage accounting is recorded in the cache rows
+"""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import os
+import random
+import re
+import socket
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+DEFAULT_MODEL = "openai/gpt-oss-120b"
+TEMPLATE_VERSION = "structured-v1"
+
+TEMPLATE = """You are checking a short explanatory answer against a reference answer to the same question.
+
+Question given to the writer:
+{prompt}
+
+Reference key points (treat them as correct):
+{keys}
+
+Candidate answer, one sentence per line:
+{sents}
+
+Check the candidate carefully and report:
+- missing_key_points: numbers of reference key points that the candidate does not convey at all (in any wording). A point counts as conveyed if the candidate states the same idea, even briefly or with a different example.
+- factual_errors: numbers of candidate sentences that state something factually wrong or that contradict the reference.
+- filler_sentences: numbers of candidate sentences that carry no information about the question: padding, chatty asides, repetition, vague hedging or content-free remarks. A sentence written in a casual or personal style still counts as informative if it explains something.
+- ending_complete: true if the answer finishes with a complete, coherent final sentence; false if it stops abruptly or trails off.
+Writing style does not matter: casual, personal or informal writing is fine.
+
+Reply with JSON only, exactly in this form:
+{{"missing_key_points": [], "factual_errors": [], "filler_sentences": [], "ending_complete": true}}"""
+
+
+@dataclass
+class StructuredVerdict:
+    judged: bool
+    n_keys: int
+    n_sents: int
+    missing: set[int] = field(default_factory=set)        # 0-based reference key-point indices
+    factual: set[int] = field(default_factory=set)        # 0-based candidate sentence indices
+    filler: set[int] = field(default_factory=set)
+    ending_complete: bool = False
+    cost: float = 0.0
+    cached: bool = False
+    error: str = ""
+
+
+def _parse(text: str, n_keys: int, n_sents: int) -> dict | None:
+    m = re.search(r"\{.*\}", text or "", re.S)
+    if not m:
+        return None
+    try:
+        d = json.loads(m.group(0))
+
+        def idx(key, n):
+            vals = d.get(key, [])
+            if not isinstance(vals, list):
+                raise ValueError(key)
+            return sorted({int(v) - 1 for v in vals if 1 <= int(v) <= n})
+
+        ec = d.get("ending_complete")
+        if not isinstance(ec, bool):
+            raise ValueError("ending_complete")
+        return {"missing": idx("missing_key_points", n_keys), "factual": idx("factual_errors", n_sents),
+                "filler": idx("filler_sentences", n_sents), "ending_complete": ec}
+    except Exception:
+        return None
+
+
+class OpenRouterJudge:
+    def __init__(
+        self,
+        model: str = DEFAULT_MODEL,
+        cache_dir: str | None = None,
+        concurrency: int = 32,
+        timeout: float = 120.0,
+        max_attempts: int = 6,
+        reasoning_effort: str | None = "low",
+        api_key: str | None = None,
+    ):
+        self.model = model
+        self.concurrency, self.timeout, self.max_attempts = concurrency, timeout, max_attempts
+        self.reasoning_effort = reasoning_effort
+        self.api_key = api_key or os.environ.get("OPENROUTER_API_KEY", "")
+        if not self.api_key:
+            raise RuntimeError("OPENROUTER_API_KEY not set")
+        self.cache_dir = Path(cache_dir or os.path.expanduser("~/retreat-2026/cache/judge"))
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        self._cache: dict[str, dict] = {}
+        for p in self.cache_dir.glob("*.jsonl"):
+            with open(p) as f:
+                for line in f:
+                    try:
+                        r = json.loads(line)
+                        self._cache[r["key"]] = r
+                    except Exception:
+                        continue
+        tag = f"{socket.gethostname()}_{os.getpid()}_{int(time.time())}"
+        self._cache_file = open(self.cache_dir / f"{tag}.jsonl", "a")
+        self.stats = {"calls": 0, "cache_hits": 0, "failures": 0, "retries": 0, "cost": 0.0}
+
+    def _key(self, prompt: str, reference: str, answer: str) -> str:
+        h = hashlib.sha256()
+        for part in (self.model, TEMPLATE_VERSION, prompt, reference, answer):
+            h.update(part.encode())
+            h.update(b"\x00")
+        return h.hexdigest()
+
+    async def _one(self, client, sem, prompt, keys, sents, reference, answer) -> StructuredVerdict:
+        n_keys, n_sents = len(keys), len(sents)
+        key = self._key(prompt, reference, answer)
+        if key in self._cache:
+            r = self._cache[key]
+            self.stats["cache_hits"] += 1
+            return StructuredVerdict(judged=True, n_keys=n_keys, n_sents=n_sents, missing=set(r["missing"]),
+                                     factual=set(r["factual"]), filler=set(r["filler"]),
+                                     ending_complete=r["ending_complete"], cost=0.0, cached=True)
+        msg = TEMPLATE.format(
+            prompt=prompt,
+            keys="\n".join(f"[{i + 1}] {k}" for i, k in enumerate(keys)),
+            sents="\n".join(f"[{i + 1}] {s}" for i, s in enumerate(sents)),
+        )
+        body = {"model": self.model, "messages": [{"role": "user", "content": msg}],
+                "temperature": 0, "max_tokens": 2000, "usage": {"include": True}}
+        if self.reasoning_effort:
+            body["reasoning"] = {"effort": self.reasoning_effort}
+        headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
+        err = ""
+        async with sem:
+            for attempt in range(self.max_attempts):
+                if attempt:
+                    self.stats["retries"] += 1
+                    await asyncio.sleep(min(60.0, 2 ** attempt) * (0.5 + random.random()))
+                try:
+                    resp = await client.post(OPENROUTER_URL, json=body, headers=headers, timeout=self.timeout)
+                    if resp.status_code == 429 or resp.status_code >= 500:
+                        err = f"http_{resp.status_code}"
+                        continue
+                    if resp.status_code != 200:
+                        err = f"http_{resp.status_code}"
+                        if resp.status_code in (400, 401, 402, 403):
+                            break
+                        continue
+                    data = resp.json()
+                    self.stats["calls"] += 1
+                    cost = float((data.get("usage") or {}).get("cost") or 0.0)
+                    self.stats["cost"] += cost
+                    text = (data.get("choices") or [{}])[0].get("message", {}).get("content") or ""
+                    parsed = _parse(text, n_keys, n_sents)
+                    if parsed is None:
+                        err = "parse"
+                        continue
+                    row = {"key": key, **parsed, "model": self.model, "cost": cost,
+                           "usage": data.get("usage"), "t": time.time()}
+                    self._cache[key] = row
+                    self._cache_file.write(json.dumps(row) + "\n")
+                    self._cache_file.flush()
+                    return StructuredVerdict(judged=True, n_keys=n_keys, n_sents=n_sents,
+                                             missing=set(parsed["missing"]), factual=set(parsed["factual"]),
+                                             filler=set(parsed["filler"]),
+                                             ending_complete=parsed["ending_complete"], cost=cost)
+                except Exception as e:  # network/timeout/JSON decode
+                    err = type(e).__name__
+        self.stats["failures"] += 1
+        return StructuredVerdict(judged=False, n_keys=n_keys, n_sents=n_sents, error=err)
+
+    async def _all(self, items):
+        import httpx
+
+        sem = asyncio.Semaphore(self.concurrency)
+        limits = httpx.Limits(max_connections=self.concurrency, max_keepalive_connections=self.concurrency)
+        async with httpx.AsyncClient(limits=limits) as client:
+            return await asyncio.gather(*[self._one(client, sem, *it) for it in items])
+
+    def __call__(self, prompts, reference_keys, candidate_sentences, references, answers):
+        items = list(zip(prompts, reference_keys, candidate_sentences, references, answers))
+        return asyncio.run(self._all(items))

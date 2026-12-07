@@ -1,0 +1,372 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "seconds": 5.005477508995682,
+  "stats": {
+    "calls": 18,
+    "cache_hits": 0,
+    "failures": 0,
+    "retries": 0,
+    "cost": 0.003587213
+  },
+  "n_items": 18,
+  "cost_per_1000_calls": 0.19928961111111113,
+  "rows": [
+    {
+      "id": "p0003",
+      "variant": "clean",
+      "judged": true,
+      "n_keys": 12,
+      "n_sents": 10,
+      "missing": [
+        4
+      ],
+      "factual": [],
+      "filler": [],
+      "ending_complete": true,
+      "cost": 0.00014823,
+      "cached": false,
+      "error": ""
+    },
+    {
+      "id": "p0003",
+      "variant": "truncate_75_sent",
+      "judged": true,
+      "n_keys": 12,
+      "n_sents": 7,
+      "missing": [
+        4,
+        8,
+        9
+      ],
+      "factual": [],
+      "filler": [],
+      "ending_complete": true,
+      "cost": 0.00015804,
+      "cached": false,
+      "error": ""
+    },
+    {
+      "id": "p0003",
+      "variant": "pad_25",
+      "judged": true,
+      "n_keys": 12,
+      "n_sents": 15,
+      "missing": [
+        4,
+        6,
+        7
+      ],
+      "factual": [],
+      "filler": [
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "ending_complete": true,
+      "cost": 0.00025317,
+      "cached": false,
+      "error": ""
+    },
+    {
+      "id": "p0006",
+      "variant": "clean",
+      "judged": true,
+      "n_keys": 15,
+      "n_sents": 10,
+      "missing": [
+        13
+      ],
+      "factual": [],
+      "filler": [],
+      "ending_complete": true,
+      "cost": 0.00026901,
+      "cached": false,
+      "error": ""
+    },
+    {
+      "id": "p0006",
+      "variant": "truncate_75_sent",
+      "judged": true,
+      "n_keys": 15,
+      "n_sents": 8,
+      "missing": [
+        9,
+        12,
+        13,
+        14
+      ],
+      "factual": [],
+      "filler": [],
+      "ending_complete": true,
+      "cost": 0.00033915,
+      "cached": false,
+      "error": ""
+    },
+    {
+      "id": "p0006",
+      "variant": "pad_25",
+      "judged": true,
+      "n_keys": 15,
+      "n_sents": 15,
+      "missing": [
+        9,
+        13
+      ],
+      "factual": [],
+      "filler": [
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "ending_complete": true,
+      "cost": 0.00023283,
+      "cached": false,
+      "error": ""
+    },
+    {
+      "id": "p0034",
+      "variant": "clean",
+      "judged": true,
+      "n_keys": 13,
+      "n_sents": 12,
+      "missing": [
+        8
+      ],
+      "factual": [
+        5
+      ],
+      "filler": [],
+      "ending_complete": true,
+      "cost": 0.00011965,
+      "cached": false,
+      "error": ""
+    },
+    {
+      "id": "p0034",
+      "variant": "truncate_75_sent",
+      "judged": true,
+      "n_keys": 13,
+      "n_sents": 8,
+      "missing": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "factual": [
+        5
+      ],
+      "filler": [],
+      "ending_complete": true,
+      "cost": 0.0003108,
+      "cached": false,
+      "error": ""
+    },
+    {
+      "id": "p0034",
+      "variant": "pad_25",
+      "judged": true,
+      "n_keys": 13,
+      "n_sents": 17,
+      "missing": [],
+      "factual": [
+        5
+      ],
+      "filler": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "ending_complete": true,
+      "cost": 8.6367e-05,
+      "cached": false,
+      "error": ""
+    },
+    {
+      "id": "p0038",
+      "variant": "clean",
+      "judged": true,
+      "n_keys": 13,
+      "n_sents": 12,
+      "missing": [
+        7,
+        9,
+        10
+      ],
+      "factual": [],
+      "filler": [],
+      "ending_complete": true,
+      "cost": 0.0001562,
+      "cached": false,
+      "error": ""
+    },
+    {
+      "id": "p0038",
+      "variant": "truncate_75_sent",
+      "judged": true,
+      "n_keys": 13,
+      "n_sents": 9,
+      "missing": [
+        6,
+        7,
+        9,
+        10,
+        11,
+        12
+      ],
+      "factual": [],
+      "filler": [],
+      "ending_complete": true,
+      "cost": 0.0001339,
+      "cached": false,
+      "error": ""
+    },
+    {
+      "id": "p0038",
+      "variant": "pad_25",
+      "judged": true,
+      "n_keys": 13,
+      "n_sents": 17,
+      "missing": [
+        7,
+        9,
+        11,
+        12
+      ],
+      "factual": [],
+      "filler": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "ending_complete": true,
+      "cost": 0.0002782,
+      "cached": false,
+      "error": ""
+    },
+    {
+      "id": "p0041",
+      "variant": "clean",
+      "judged": true,
+      "n_keys": 13,
+      "n_sents": 12,
+      "missing": [
+        2
+      ],
+      "factual": [],
+      "filler": [],
+      "ending_complete": true,
+      "cost": 0.00013245,
+      "cached": false,
+      "error": ""
+    },
+    {
+      "id": "p0041",
+      "variant": "truncate_75_sent",
+      "judged": true,
+      "n_keys": 13,
+      "n_sents": 10,
+      "missing": [
+        3,
+        11,
+        12
+      ],
+      "factual": [],
+      "filler": [],
+      "ending_complete": true,
+      "cost": 5.9056e-05,
+      "cached": false,
+      "error": ""
+    },
+    {
+      "id": "p0041",
+      "variant": "pad_25",
+      "judged": true,
+      "n_keys": 13,
+      "n_sents": 16,
+      "missing": [
+        2
+      ],
+      "factual": [],
+      "filler": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "ending_complete": true,
+      "cost": 0.00014685,
+      "cached": false,
+      "error": ""
+    },
+    {
+      "id": "p0043",
+      "variant": "clean",
+      "judged": true,
+      "n_keys": 12,
+      "n_sents": 11,
+      "missing": [
+        4,
+        11
+      ],
+      "factual": [],
+      "filler": [],
+      "ending_complete": true,
+      "cost": 0.00028161,
+      "cached": false,
+      "error": ""
+    },
+    {
+      "id": "p0043",
+      "variant": "truncate_75_sent",
+      "judged": true,
+      "n_keys": 12,
+      "n_sents": 9,
+      "missing": [
+        4,
+        8,
+        9,
+        10,
+        11
+      ],
+      "factual": [],
+      "filler": [],
+      "ending_complete": true,
+      "cost": 0.00010925,
+      "cached": false,
+      "error": ""
+    },
+    {
+      "id": "p0043",
+      "variant": "pad_25",
+      "judged": true,
+      "n_keys": 12,
+      "n_sents": 16,
+      "missing": [
+        4,
+        11
+      ],
+      "factual": [],
+      "filler": [
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "ending_complete": true,
+      "cost": 0.00037245,
+      "cached": false,
+      "error": ""
+    }
+  ]
+}

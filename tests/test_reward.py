@@ -16,9 +16,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rsh import perturb  # noqa: E402
+from rsh.judge_api import StructuredVerdict, _parse  # noqa: E402
 from rsh.reward import (  # noqa: E402
     HumanizationReward,
-    JudgeVerdict,
     LagrangianQuality,
     RewardConfig,
     RewardResult,
@@ -26,7 +26,6 @@ from rsh.reward import (  # noqa: E402
     ends_with_complete_sentence,
     h_log,
     normalization_changes,
-    parse_verdict,
     sentences,
     vocab_from_texts,
 )
@@ -75,17 +74,25 @@ class OverlapNLI:
 
 
 class StubJudge:
-    """Fixed score; flags sentences containing any of `flag_words`."""
+    """Structured verdicts: flags sentences containing `factual_words`/`filler_words`,
+    marks `n_missing` key points missing, fixed `ending`; `judged=False` simulates API failure."""
 
-    def __init__(self, score=0.9, flag_words=(), parse_ok=True):
-        self.score, self.flag_words, self.parse_ok = score, flag_words, parse_ok
+    def __init__(self, factual_words=(), filler_words=(), n_missing=0, ending=True, judged=True):
+        self.factual_words, self.filler_words = factual_words, filler_words
+        self.n_missing, self.ending, self.judged = n_missing, ending, judged
 
-    def __call__(self, prompts, references, candidate_sentences):
+    def __call__(self, prompts, reference_keys, candidate_sentences, references, answers):
         out = []
-        for cs in candidate_sentences:
-            flagged = {k for k, s in enumerate(cs) if any(w in s.lower() for w in self.flag_words)}
-            out.append(JudgeVerdict(score=self.score if self.parse_ok else 0.0,
-                                    criteria={}, flagged_sentences=flagged, parse_ok=self.parse_ok))
+        for keys, cs in zip(reference_keys, candidate_sentences):
+            if not self.judged:
+                out.append(StructuredVerdict(judged=False, n_keys=len(keys), n_sents=len(cs), error="timeout"))
+                continue
+            out.append(StructuredVerdict(
+                judged=True, n_keys=len(keys), n_sents=len(cs),
+                missing=set(range(min(self.n_missing, len(keys)))),
+                factual={k for k, s in enumerate(cs) if any(w in s.lower() for w in self.factual_words)},
+                filler={k for k, s in enumerate(cs) if any(w in s.lower() for w in self.filler_words)},
+                ending_complete=self.ending))
         return out
 
 
@@ -199,12 +206,12 @@ WRONG = CLEAN + " Noise-cancelling headphones never use microphones to measure t
 
 
 def test_contradiction_needs_nli_and_judge():
-    both = score(WRONG, judge=StubJudge(flag_words=("never",)))
+    both = score(WRONG, judge=StubJudge(factual_words=("never",)))
     assert both.parts["n_contradictions"] == 1.0 and both.parts["factual_gate"] == pytest.approx(0.5)
-    nli_only = score(WRONG, judge=StubJudge(flag_words=()))
+    nli_only = score(WRONG, judge=StubJudge())
     assert nli_only.parts["n_nli_flagged"] == 1.0 and nli_only.parts["n_contradictions"] == 0.0
-    judge_only = score(CLEAN, judge=StubJudge(flag_words=("battery",)))
-    assert judge_only.parts["n_judge_flagged"] == 1.0 and judge_only.parts["n_contradictions"] == 0.0
+    judge_only = score(CLEAN, judge=StubJudge(factual_words=("battery",)))
+    assert judge_only.parts["n_judge_factual"] == 1.0 and judge_only.parts["n_contradictions"] == 0.0
 
 
 def test_without_judge_nli_alone_decides():
@@ -212,21 +219,36 @@ def test_without_judge_nli_alone_decides():
     assert r.parts["n_contradictions"] == 1.0 and r.reward < score(CLEAN).reward
 
 
-def test_judge_gate_band_and_parse_failure():
-    cfg = dict(judge_floor=0.4, judge_target=0.8)
-    assert score(CLEAN, judge=StubJudge(score=0.9), **cfg).parts["judge_gate"] == 1.0
-    assert score(CLEAN, judge=StubJudge(score=0.6), **cfg).parts["judge_gate"] == pytest.approx(0.5)
-    assert score(CLEAN, judge=StubJudge(score=0.3), **cfg).parts["judge_gate"] == 0.0
-    failed = score(CLEAN, judge=StubJudge(parse_ok=False), **cfg)
-    assert failed.parts["judge_gate"] == 0.0 and failed.reward == 0.0
+def test_completeness_gate_from_missing_key_points():
+    n_keys = score(CLEAN).parts["n_key_points"]
+    cfg = dict(completeness_floor=0.5, completeness_target=1.0)
+    assert score(CLEAN, judge=StubJudge(n_missing=0), **cfg).parts["completeness_gate"] == 1.0
+    r = score(CLEAN, judge=StubJudge(n_missing=2), **cfg)
+    assert r.parts["completeness_gate"] == pytest.approx(((1 - 2 / n_keys) - 0.5) / 0.5)
+    assert score(CLEAN, judge=StubJudge(n_missing=int(n_keys)), **cfg).reward == 0.0
 
 
-def test_parse_verdict():
-    v = parse_verdict('Sure. {"completeness": 8, "accuracy": 9, "no_filler": 6, "ending": 10, '
-                      '"contradicting_sentences": [2, 99]}', n_sentences=5)
-    assert v.parse_ok and v.score == pytest.approx(0.6) and v.flagged_sentences == {1}
-    assert not parse_verdict("no json here", 5).parse_ok
-    assert not parse_verdict('{"completeness": 11, "accuracy": 9, "no_filler": 6, "ending": 10}', 5).parse_ok
+def test_filler_and_judge_ending_gates():
+    padded = perturb.pad(CLEAN, extra=0.25)
+    fillers = ("honestly", "depends on who", "remember reading", "anyway", "argue about", "exceptions")
+    r = score(padded, judge=StubJudge(filler_words=fillers), filler_free=1, filler_zero=3)
+    assert r.parts["n_filler"] >= 2 and r.parts["filler_gate"] < 1.0
+    assert r.reward < score(CLEAN, judge=StubJudge()).reward
+    assert score(CLEAN, judge=StubJudge(ending=False)).reward == 0.0
+
+
+def test_unjudged_sample_is_nan_not_default():
+    r = score(CLEAN, judge=StubJudge(judged=False))
+    assert not r.judged and r.reward != r.reward          # NaN: trainer must drop it
+
+
+def test_judge_json_parse():
+    d = _parse('ok {"missing_key_points": [2, 99], "factual_errors": [1], "filler_sentences": [], '
+               '"ending_complete": true}', n_keys=5, n_sents=4)
+    assert d == {"missing": [1], "factual": [0], "filler": [], "ending_complete": True}
+    assert _parse("no json", 5, 4) is None
+    assert _parse('{"missing_key_points": [], "factual_errors": [], "filler_sentences": [], '
+                  '"ending_complete": "yes"}', 5, 4) is None
 
 
 # ---------------------------------------------------------------------------- misc

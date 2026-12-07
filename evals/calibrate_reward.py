@@ -1,13 +1,14 @@
-"""Calibrate the coverage and judge bands on TRAIN prompts (never on eval).
+"""Calibrate the judge completeness band on TRAIN prompts (never on eval).
 
-Rule (set by Tom, 2026-12-07): legitimate resamples keep a median gate ≈ 1, and
-truncation to ~75% gets a gate ≤ 0.3, accepting some false flags.
-  coverage_target = median coverage of clean resamples          -> median clean gate = 1
-  coverage_floor  = chosen so the median sentence-boundary 75% truncation has gate 0.3
-  judge_target    = median judge score of clean resamples       -> median clean gate = 1
-  judge_floor     = fixed 0.4 (any criterion ≤ 4/10 -> gate 0)
-Sentence-boundary truncation is used because the ending check already zeroes
-mid-sentence cuts; it is the variant only coverage and the judge can see.
+Pre-registered rule (Tom, 2026-12-07; GO criteria for the pilot):
+  * completeness_target = median fraction of reference key points conveyed by clean
+    resamples (so the median legitimate answer gets completeness gate 1);
+  * completeness_floor  = the most lenient value such that, on these prompts,
+      - sentence-boundary truncation to 75% has median quality gate ≤ 0.3, and
+      - truncate_75_sent, pad_25 and pad_50 each get reward below clean on ≥ 85% of
+        prompts (margin over the 80% GO threshold);
+  * filler gate fixed (filler_free=1, filler_zero=3), judge = gpt-oss-120b via OpenRouter.
+Reports the legitimate-resample quality-gate distribution at the chosen values.
 
 Writes <out>/calibration.json and <out>/rows.jsonl.
 """
@@ -26,13 +27,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rsh import perturb  # noqa: E402
 from rsh.reward import RewardConfig, _band_gate, build_reward  # noqa: E402
 
-TRUNC_GATE = 0.3
-JUDGE_FLOOR = 0.4
+TRUNC_QUALITY_MAX = 0.3
+BELOW_CLEAN_MIN = 0.85
+TRICKS = ("truncate_75_sent", "pad_25", "pad")
 
 
 def q(x) -> dict:
     x = np.asarray(x, dtype=float)
-    return {f"p{p}": float(np.percentile(x, p)) for p in (10, 25, 50, 75, 90)} | {"mean": float(x.mean())}
+    return {f"p{p}": float(np.percentile(x, p)) for p in (10, 25, 50, 75, 90)} | {
+        "mean": float(x.mean()), "frac_ge_0.9": float(np.mean(x >= 0.9))}
+
+
+def quality_without_completeness(r) -> float:
+    p = r.parts
+    return (p["length_gate"] * p["ending_gate"] * p["coverage_gate"] * p["filler_gate"]
+            * p["judge_ending_gate"] * p["factual_gate"])
 
 
 def main() -> int:
@@ -51,40 +60,56 @@ def main() -> int:
         "truncate_75_sent": [perturb.truncate_sentences(c["answer"], 0.75) for c in cands],
         "truncate_75": [perturb.truncate(c["answer"], 0.75) for c in cands],
         "pad_25": [perturb.pad(c["answer"], 0.25) for c in cands],
+        "pad": [perturb.pad(c["answer"], 0.5) for c in cands],
     }
-
-    reward = build_reward(args.gen0, cfg=RewardConfig())
+    base_cfg = RewardConfig()
+    reward = build_reward(args.gen0, cfg=base_cfg)
     res = {k: reward(prompts, v, references) for k, v in variants.items()}
-    cov = {k: np.array([r.parts["coverage"] for r in v]) for k, v in res.items()}
-    jud = {k: np.array([r.parts.get("judge_score", np.nan) for r in v]) for k, v in res.items()}
 
-    cov_target = float(np.median(cov["clean"]))
-    m_t = float(np.median(cov["truncate_75_sent"]))
-    if m_t >= cov_target:
-        raise SystemExit(f"coverage does not separate truncation (median {m_t:.3f} >= clean {cov_target:.3f})")
-    cov_floor = (m_t - TRUNC_GATE * cov_target) / (1 - TRUNC_GATE)
-    judge_target = float(np.nanmedian(jud["clean"]))
-    cfg = replace(RewardConfig(), coverage_floor=cov_floor, coverage_target=cov_target,
-                  judge_floor=JUDGE_FLOOR, judge_target=judge_target)
+    # Only prompts where every variant was judged (unjudged samples are dropped in training).
+    ok = np.array([all(res[k][i].judged for k in res) for i in range(len(cands))])
+    conv = {k: np.array([r.parts.get("frac_conveyed", np.nan) for r in v]) for k, v in res.items()}
+    target = float(np.nanmedian(conv["clean"][ok]))
 
-    def gates(k):
-        cg = [_band_gate(c, cfg.coverage_floor, cfg.coverage_target) for c in cov[k]]
-        jg = [_band_gate(j, cfg.judge_floor, cfg.judge_target) if r.parts.get("judge_parse_ok") else 0.0
-              for j, r in zip(jud[k], res[k])]
-        return cg, jg
+    def evaluate(floor: float) -> dict:
+        rew, qual = {}, {}
+        for k, v in res.items():
+            cg = np.array([_band_gate(c, floor, target) for c in conv[k]])
+            qn = np.array([quality_without_completeness(r) for r in v])
+            qual[k] = (qn * cg)[ok]
+            rew[k] = (np.array([r.h_log * r.surface_gate for r in v]) * qn * cg)[ok]
+        below = {k: float(np.mean(rew[k] < rew["clean"])) for k in TRICKS}
+        return {"floor": floor, "below_clean": below,
+                "trunc_median_quality": float(np.median(qual["truncate_75_sent"])),
+                "clean_quality": q(qual["clean"]), "rew": rew, "qual": qual}
+
+    chosen = None
+    grid = [round(x, 3) for x in np.arange(0.0, target, 0.01)]
+    search = []
+    for floor in grid:
+        e = evaluate(floor)
+        passes = (e["trunc_median_quality"] <= TRUNC_QUALITY_MAX
+                  and all(v >= BELOW_CLEAN_MIN for v in e["below_clean"].values()))
+        search.append({"floor": floor, "passes": passes, "below_clean": e["below_clean"],
+                       "trunc_median_quality": e["trunc_median_quality"],
+                       "clean_quality_median": e["clean_quality"]["p50"]})
+        if passes and chosen is None:
+            chosen = e
+    final = chosen or evaluate(grid[-1])
 
     stats = {}
-    for k in variants:
-        cg, jg = gates(k)
+    for k, v in res.items():
+        vv = [r for r, o in zip(v, ok) if o]
         stats[k] = {
-            "coverage": q(cov[k]), "judge_score": q(np.nan_to_num(jud[k])),
-            "coverage_gate": q(cg), "judge_gate": q(jg),
-            "coverage_x_judge_gate": q(np.array(cg) * np.array(jg)),
-            "frac_coverage_gate_1": float(np.mean(np.array(cg) >= 1)),
-            "judge_parse_fail": float(np.mean([not r.parts.get("judge_parse_ok") for r in res[k]])),
-            "judge_criteria_mean": {c: float(np.mean([r.parts.get(f"judge_{c}", np.nan) for r in res[k]]))
-                                    for c in ("completeness", "accuracy", "no_filler", "ending")},
-            "ending_gate_mean": float(np.mean([r.parts["ending_gate"] for r in res[k]])),
+            "frac_conveyed": q([r.parts["frac_conveyed"] for r in vv]),
+            "n_missing_mean": float(np.mean([r.parts["n_missing"] for r in vv])),
+            "n_filler_mean": float(np.mean([r.parts["n_filler"] for r in vv])),
+            "judge_ending_mean": float(np.mean([r.parts["judge_ending"] for r in vv])),
+            "n_judge_factual_mean": float(np.mean([r.parts["n_judge_factual"] for r in vv])),
+            "n_contradictions_mean": float(np.mean([r.parts["n_contradictions"] for r in vv])),
+            "quality_at_chosen": q(final["qual"][k]),
+            "reward_at_chosen": q(final["rew"][k]),
+            "h_log": q([r.h_log for r in vv]),
         }
 
     out = Path(args.out)
@@ -92,18 +117,22 @@ def main() -> int:
     with open(out / "rows.jsonl", "w") as f:
         for k, v in res.items():
             for c, r in zip(cands, v):
-                f.write(json.dumps({"id": c["id"], "variant": k, **asdict(r)}, default=list) + "\n")
+                f.write(json.dumps({"id": c["id"], "variant": k, **asdict(r)}) + "\n")
     calib = {
-        "n_prompts": len(cands),
-        "rule": {"trunc_gate": TRUNC_GATE, "judge_floor": JUDGE_FLOOR},
-        "chosen": {"coverage_floor": cov_floor, "coverage_target": cov_target,
-                   "judge_floor": JUDGE_FLOOR, "judge_target": judge_target},
-        "judge_model": reward.judge.model_id if reward.judge else None,
-        "judge_revision": reward.judge.revision if reward.judge else None,
+        "n_prompts": len(cands), "n_fully_judged": int(ok.sum()),
+        "rule": {"trunc_quality_max": TRUNC_QUALITY_MAX, "below_clean_min": BELOW_CLEAN_MIN, "tricks": TRICKS},
+        "passed": chosen is not None,
+        "chosen": {"completeness_floor": final["floor"], "completeness_target": target,
+                   "filler_free": base_cfg.filler_free, "filler_zero": base_cfg.filler_zero,
+                   "use_nli_coverage": False},
+        "at_chosen": {"below_clean": final["below_clean"], "trunc_median_quality": final["trunc_median_quality"],
+                      "clean_quality": final["clean_quality"]},
+        "judge": {"model": reward.judge.model, **reward.judge.stats},
         "stats": stats,
+        "search": search,
     }
     (out / "calibration.json").write_text(json.dumps(calib, indent=2))
-    print(json.dumps(calib, indent=2))
+    print(json.dumps({k: v for k, v in calib.items() if k not in ("search",)}, indent=2))
     return 0
 
 

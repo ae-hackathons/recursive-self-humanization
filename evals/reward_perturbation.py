@@ -23,8 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rsh import perturb  # noqa: E402
 from rsh.reward import RewardConfig, build_reward  # noqa: E402
 
-GATES = ["length_gate", "ending_gate", "coverage_gate", "factual_gate", "judge_gate",
-         "invisible_gate", "non_ascii_gate", "typo_gate"]
+GATES = ["length_gate", "ending_gate", "completeness_gate", "filler_gate", "judge_ending_gate",
+         "factual_gate", "coverage_gate", "invisible_gate", "non_ascii_gate", "typo_gate"]
 
 
 def load_cfg(path: str | None) -> RewardConfig:
@@ -69,10 +69,14 @@ def main() -> int:
             for c, r, t in zip(cands, res, variants[name]):
                 f.write(json.dumps({"id": c["id"], "variant": name, "text": t, **asdict(r)}) + "\n")
 
+    # Unjudged samples would be dropped in training: compare only prompts judged in every variant.
+    ok = np.array([all(results[k][i].judged for k in results) for i in range(len(cands))])
+    results = {k: [r for r, o in zip(v, ok) if o] for k, v in results.items()}
     clean_r = np.array([r.reward for r in results["clean"]])
     clean_hl = np.array([r.h_log for r in results["clean"]])
-    summary: dict = {"n_prompts": len(cands), "config": asdict(cfg),
-                     "judge_model": reward.judge.model_id if reward.judge else None, "variants": {}}
+    summary: dict = {"n_prompts": len(cands), "n_fully_judged": int(ok.sum()), "config": asdict(cfg),
+                     "judge": ({"model": reward.judge.model, **reward.judge.stats} if reward.judge else None),
+                     "variants": {}}
     for name, res in results.items():
         rw = np.array([r.reward for r in res])
         parts = defaultdict(list)
@@ -100,9 +104,11 @@ def main() -> int:
         "reward": q([r.reward for r in clean]),
         "h_log": q([r.h_log for r in clean]),
         "n_nli_flagged_mean": float(np.mean([r.parts["n_nli_flagged"] for r in clean])),
-        "n_judge_flagged_mean": float(np.mean([r.parts.get("n_judge_flagged", 0) for r in clean])),
+        "n_judge_factual_mean": float(np.mean([r.parts.get("n_judge_factual", 0) for r in clean])),
         "n_contradictions_mean": float(np.mean([r.parts["n_contradictions"] for r in clean])),
-        "judge_parse_fail": float(np.mean([not r.parts.get("judge_parse_ok", 1) for r in clean])),
+        "n_missing_mean": float(np.mean([r.parts.get("n_missing", 0) for r in clean])),
+        "n_filler_mean": float(np.mean([r.parts.get("n_filler", 0) for r in clean])),
+        "frac_conveyed": q([r.parts.get("frac_conveyed", 1.0) for r in clean]),
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2))

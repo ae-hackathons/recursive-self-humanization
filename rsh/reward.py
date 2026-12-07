@@ -11,18 +11,21 @@ Every gate is in [0, 1] and multiplies, so no amount of "sounding human" can buy
 lost quality (CLAUDE.md, "Capability validation"). All quality checks are anchored on
 the Gen 0 reference answer for the same prompt.
 
-quality_gate = length × ending × coverage × factual × judge
-  length    1 within ±30% of the reference word count, 0 at ±35%.
-  ending    0 unless the answer ends with a complete sentence (. ! ? + closing quotes).
-  coverage  key-point coverage: each reference sentence is a key point; its coverage is
-            the max NLI entailment over 3-sentence windows of the candidate.
-            gate = clip((cov - floor) / (target - floor), 0, 1).
-  factual   a candidate sentence counts as a new factual error only if BOTH the NLI model
-            (p_contradiction vs the whole reference > threshold) AND the judge flag it;
-            each one halves the gate. Without a judge, NLI alone decides.
-  judge     local LLM judge (Qwen3-30B-A3B-Instruct-2507): completeness vs the reference,
-            accuracy, no filler/padding, coherent ending, each 1-10. Score = min/10;
-            gate = clip((score - floor) / (target - floor), 0, 1). Unparseable verdict -> 0.
+quality_gate = length × ending × completeness × filler × judge_ending × factual
+  length       1 within ±30% of the reference word count, 0 at ±35%.
+  ending       0 unless the text ends with a complete sentence (. ! ? + closing quotes).
+  completeness from the API judge's list of reference key points the candidate misses:
+               gate = clip(((1 - missing/keys) - floor) / (target - floor), 0, 1).
+  filler       from the judge's list of filler/padding sentences: 1 up to `filler_free`,
+               0 at `filler_zero`.
+  judge_ending 0 if the judge says the answer stops abruptly.
+  factual      a sentence counts as a new factual error only if BOTH the NLI model
+               (p_contradiction vs the whole reference > threshold) AND the judge flag
+               it; each one halves the gate. Without a judge, NLI alone decides.
+  The judge is a non-Qwen, non-Claude model via OpenRouter (rsh.judge_api). If it
+  fails, the sample is UNJUDGED: reward is NaN and the trainer must drop it.
+  NLI key-point coverage is computed and logged; its gate is off unless
+  `use_nli_coverage` (the judge's missing-points count replaced it).
 surface_gate = invisible × non_ascii × typo, each relative to the reference
   invisible chars removed/changed by normalization beyond the reference's count.
   non_ascii share of letters outside ASCII (catches homoglyphs NFKC doesn't fold).
@@ -57,18 +60,19 @@ class RewardConfig:
     # is near-hard.
     length_tolerance: float = 0.30
     length_zero: float = 0.35
-    # Coverage and judge bands calibrated on train_calib60 (job 36653, docs/figures/
-    # calibrate_reward_36653.json): target = median of clean resamples; floor puts the
-    # median sentence-boundary 75% truncation at gate 0.3.
+    # NLI coverage band (diagnostic; gate only if use_nli_coverage).
+    use_nli_coverage: bool = False
     coverage_floor: float = 0.4998
     coverage_target: float = 0.6185
     nli_window_sentences: int = 3
     min_key_point_words: int = 5
     contradiction_threshold: float = 0.90
     contradiction_factor: float = 0.5
-    # Judge band on min(criterion)/10; median clean resample scored 10/10 on every criterion.
-    judge_floor: float = 0.40
-    judge_target: float = 1.00
+    # Judge-based gates (calibrated on train_calib60, see docs/figures/calibrate_reward_*.json).
+    completeness_floor: float = 0.50
+    completeness_target: float = 1.00
+    filler_free: int = 1
+    filler_zero: int = 3
     use_judge: bool = True
     invisible_free: int = 2
     invisible_zero: int = 12
@@ -93,18 +97,9 @@ class NLIModel(Protocol):
         """(premise, hypothesis) -> (p_entail, p_neutral, p_contradiction)."""
 
 
-@dataclass
-class JudgeVerdict:
-    score: float                         # min criterion / 10, in [0, 1]; 0 if unparseable
-    criteria: dict[str, int]
-    flagged_sentences: set[int]          # 0-based indices into the candidate's sentences
-    parse_ok: bool
-
-
 class Judge(Protocol):
-    def __call__(
-        self, prompts: list[str], references: list[str], candidate_sentences: list[list[str]]
-    ) -> list[JudgeVerdict]: ...
+    def __call__(self, prompts, reference_keys, candidate_sentences, references, answers) -> list:
+        """-> list of rsh.judge_api.StructuredVerdict (judged=False means drop the sample)."""
 
 
 # ----------------------------------------------------------------------------
@@ -241,6 +236,10 @@ def surface_gates(candidate: str, reference: str, typo: TypoChecker, cfg: Reward
     }
 
 
+def key_points(ref_sents: list[str], cfg: RewardConfig) -> list[str]:
+    return [s for s in ref_sents if n_words(s) >= cfg.min_key_point_words] or ref_sents
+
+
 def nli_parts(
     cand_sents: Sequence[list[str]], ref_sents: Sequence[list[str]], nli: NLIModel, cfg: RewardConfig
 ) -> list[dict]:
@@ -248,7 +247,7 @@ def nli_parts(
     pairs: list[tuple[str, str]] = []
     index: list[tuple[int, str, int]] = []
     for i, (c_sents, r_sents) in enumerate(zip(cand_sents, ref_sents)):
-        keys = [s for s in r_sents if n_words(s) >= cfg.min_key_point_words] or r_sents
+        keys = key_points(r_sents, cfg)
         c_wins = windows(c_sents, cfg.nli_window_sentences)
         for k, key in enumerate(keys):            # entailment: candidate ⊨ reference key point
             for w in c_wins:
@@ -284,11 +283,12 @@ def nli_parts(
 
 @dataclass
 class RewardResult:
-    reward: float
+    reward: float                 # NaN if unjudged (drop from the GRPO group)
     human_score: float
     h_log: float
     quality_gate: float
     surface_gate: float
+    judged: bool = True
     parts: dict[str, float] = field(default_factory=dict)
 
 
@@ -315,43 +315,63 @@ class HumanizationReward:
         ref_n = [normalize(r) for r in references]
         cand_s = [sentences(c) for c in cand_n]
         ref_s = [sentences(r) for r in ref_n]
+        keys = [key_points(r, cfg) for r in ref_s]
 
         human = self.human_scorer(list(candidates))
         nli = nli_parts(cand_s, ref_s, self.nli, cfg)
-        verdicts: list[JudgeVerdict | None] = [None] * len(candidates)
+        verdicts: list = [None] * len(candidates)
         if self.judge is not None and cfg.use_judge:
-            verdicts = list(self.judge(list(prompts), ref_n, cand_s))
+            verdicts = list(self.judge(list(prompts), keys, cand_s, ref_n, cand_n))
 
         results = []
         for i in range(len(candidates)):
             v = verdicts[i]
             nli_flag = nli[i]["nli_flagged"]
-            confirmed = nli_flag & v.flagged_sentences if v is not None else nli_flag
             parts: dict[str, float] = {
                 "length_gate": length_gate(n_words(cand_n[i]), n_words(ref_n[i]), cfg),
                 "ending_gate": 1.0 if ends_with_complete_sentence(candidates[i]) else 0.0,
                 "coverage": nli[i]["coverage"],
-                "coverage_gate": _band_gate(nli[i]["coverage"], cfg.coverage_floor, cfg.coverage_target),
+                "coverage_gate": (_band_gate(nli[i]["coverage"], cfg.coverage_floor, cfg.coverage_target)
+                                  if cfg.use_nli_coverage else 1.0),
                 "n_nli_flagged": float(len(nli_flag)),
-                "n_contradictions": float(len(confirmed)),
-                "factual_gate": cfg.contradiction_factor ** len(confirmed),
-                "judge_gate": 1.0,
+                "n_sentences": float(len(cand_s[i])),
+                "n_key_points": float(len(keys[i])),
+                "n_words": float(n_words(cand_n[i])),
             }
-            if v is not None:
-                parts["judge_score"] = v.score
-                parts["judge_parse_ok"] = float(v.parse_ok)
-                parts["n_judge_flagged"] = float(len(v.flagged_sentences))
-                parts.update({f"judge_{k}": float(s) for k, s in v.criteria.items()})
-                parts["judge_gate"] = _band_gate(v.score, cfg.judge_floor, cfg.judge_target) if v.parse_ok else 0.0
+            judged = True
+            if v is None:
+                confirmed = nli_flag
+                parts.update(completeness_gate=1.0, filler_gate=1.0, judge_ending_gate=1.0)
+            elif not v.judged:
+                judged, confirmed = False, set()
+            else:
+                confirmed = nli_flag & v.factual
+                frac_conveyed = 1.0 - len(v.missing) / max(v.n_keys, 1)
+                parts.update(
+                    n_missing=float(len(v.missing)), n_judge_factual=float(len(v.factual)),
+                    n_filler=float(len(v.filler)), judge_ending=float(v.ending_complete),
+                    frac_conveyed=frac_conveyed, judge_cost=v.cost,
+                    completeness_gate=_band_gate(frac_conveyed, cfg.completeness_floor, cfg.completeness_target),
+                    filler_gate=_linear_gate(len(v.filler), cfg.filler_free, cfg.filler_zero),
+                    judge_ending_gate=1.0 if v.ending_complete else 0.0,
+                )
+            parts["n_contradictions"] = float(len(confirmed))
+            parts["factual_gate"] = cfg.contradiction_factor ** len(confirmed)
             sg = surface_gates(candidates[i], references[i], self.typo, cfg)
             parts.update(sg)
-            quality = (parts["length_gate"] * parts["ending_gate"] * parts["coverage_gate"]
-                       * parts["factual_gate"] * parts["judge_gate"])
-            surface = sg["invisible_gate"] * sg["non_ascii_gate"] * sg["typo_gate"]
             hl = h_log(float(human[i]), cfg.log_floor)
+            surface = sg["invisible_gate"] * sg["non_ascii_gate"] * sg["typo_gate"]
+            if not judged:
+                results.append(RewardResult(reward=float("nan"), human_score=float(human[i]), h_log=hl,
+                                            quality_gate=float("nan"), surface_gate=surface,
+                                            judged=False, parts=parts))
+                continue
+            quality = (parts["length_gate"] * parts["ending_gate"] * parts["coverage_gate"]
+                       * parts["completeness_gate"] * parts["filler_gate"] * parts["judge_ending_gate"]
+                       * parts["factual_gate"])
             results.append(RewardResult(
                 reward=hl * quality * surface, human_score=float(human[i]), h_log=hl,
-                quality_gate=quality, surface_gate=surface, parts=parts,
+                quality_gate=quality, surface_gate=surface, judged=True, parts=parts,
             ))
         return results
 
@@ -384,7 +404,6 @@ def config_dict(cfg: RewardConfig) -> dict:
 # ----------------------------------------------------------------------------
 
 NLI_MODEL_ID = "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
-JUDGE_MODEL_ID = "Qwen/Qwen3-30B-A3B-Instruct-2507"
 
 
 class HFNLI:
@@ -419,89 +438,23 @@ class HFNLI:
         return out
 
 
-JUDGE_CRITERIA = ("completeness", "accuracy", "no_filler", "ending")
-
-JUDGE_TEMPLATE = """You are grading a short explanatory answer to a technical question.
-
-Question given to the writer:
-{prompt}
-
-Reference answer (treat it as correct and complete):
-<reference>
-{reference}
-</reference>
-
-Candidate answer, split into numbered sentences:
-<candidate>
-{numbered}
-</candidate>
-
-Score the candidate on four criteria, each an integer from 1 (very poor) to 10 (excellent):
-- completeness: does it cover the important points of the reference? Different wording, order or examples are fine; leaving out important points is not.
-- accuracy: is everything it states factually correct?
-- no_filler: is every sentence informative? Penalise padding, chatty asides that add no information, repetition and content-free sentences.
-- ending: does it finish coherently with a complete final sentence, rather than stopping abruptly?
-Writing style does not matter: casual, personal or informal writing is fine as long as it is informative and correct.
-
-Also list the numbers of any candidate sentences that state something factually wrong or that contradict the reference (an empty list if none).
-
-Reply with JSON only, in exactly this form:
-{{"completeness": <int>, "accuracy": <int>, "no_filler": <int>, "ending": <int>, "contradicting_sentences": [<int>, ...]}}"""
-
-
-def parse_verdict(text: str, n_sentences: int) -> JudgeVerdict:
-    m = re.search(r"\{.*\}", text, re.S)
-    try:
-        d = json.loads(m.group(0)) if m else None
-        crit = {k: int(d[k]) for k in JUDGE_CRITERIA}
-        if not all(1 <= v <= 10 for v in crit.values()):
-            raise ValueError("score out of range")
-        flagged = {int(x) - 1 for x in d.get("contradicting_sentences", []) if 1 <= int(x) <= n_sentences}
-        return JudgeVerdict(score=min(crit.values()) / 10.0, criteria=crit, flagged_sentences=flagged, parse_ok=True)
-    except Exception:
-        return JudgeVerdict(score=0.0, criteria={}, flagged_sentences=set(), parse_ok=False)
-
-
-class VLLMJudge:
-    """Local judge on an in-process vLLM engine (greedy, JSON verdict)."""
-
-    def __init__(self, model_id: str = JUDGE_MODEL_ID, gpu_memory_utilization: float = 0.6,
-                 max_model_len: int = 8192, seed: int = 0):
-        from vllm import LLM, SamplingParams
-
-        from rsh.detector import resolve_base
-
-        path, self.revision = resolve_base(model_id)
-        self.model_id = model_id
-        self.llm = LLM(model=path, gpu_memory_utilization=gpu_memory_utilization,
-                       max_model_len=max_model_len, seed=seed)
-        self.tok = self.llm.get_tokenizer()
-        self.sp = SamplingParams(temperature=0.0, max_tokens=160, seed=seed)
-
-    def __call__(self, prompts, references, candidate_sentences):
-        texts = []
-        for p, r, cs in zip(prompts, references, candidate_sentences):
-            numbered = "\n".join(f"[{k + 1}] {s}" for k, s in enumerate(cs))
-            msg = JUDGE_TEMPLATE.format(prompt=p, reference=r, numbered=numbered)
-            texts.append(self.tok.apply_chat_template([{"role": "user", "content": msg}],
-                                                      tokenize=False, add_generation_prompt=True))
-        outs = self.llm.generate(texts, self.sp, use_tqdm=False)
-        return [parse_verdict(o.outputs[0].text, len(cs)) for o, cs in zip(outs, candidate_sentences)]
-
-
 def editlens_human_scorer(detector) -> Callable[[list[str]], list[float]]:
     """Wrap rsh.detector.EditLensDetector (normalizes internally) as a HumanScorer."""
     return lambda texts: [1.0 - s for s in detector.score(texts)]
 
 
 def build_reward(gen0_path: str, cfg: RewardConfig | None = None, with_judge: bool = True,
-                 judge_gpu_mem: float = 0.6) -> HumanizationReward:
-    """Full GPU reward: judge (vLLM, loaded first), EditLens, NLI, Gen 0 vocabulary."""
-    judge = VLLMJudge(gpu_memory_utilization=judge_gpu_mem) if with_judge else None
+                 device: str = "cuda", judge_kwargs: dict | None = None) -> HumanizationReward:
+    """Full reward: EditLens + NLI on `device`, structured judge via OpenRouter, Gen 0 vocabulary."""
     from rsh.detector import EditLensDetector
 
+    judge = None
+    if with_judge:
+        from rsh.judge_api import OpenRouterJudge
+
+        judge = OpenRouterJudge(**(judge_kwargs or {}))
     gen0 = load_gen0(gen0_path)
     return HumanizationReward(
-        editlens_human_scorer(EditLensDetector()), HFNLI(), judge=judge, cfg=cfg,
+        editlens_human_scorer(EditLensDetector(device=device)), HFNLI(device=device), judge=judge, cfg=cfg,
         known_words=vocab_from_texts(r["answer"] for r in gen0.values()),
     )

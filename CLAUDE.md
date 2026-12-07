@@ -60,6 +60,7 @@ Prompts: explanatory prose about technical topics only (no code, math-heavy text
 - `results/` and checkpoints are git-ignored; keep small summary CSVs/plots in `docs/figures/`.
 
 ## Rules
+- No Qwen model may judge Qwen outputs anywhere in this project (self-preference bias). Reward judge: a non-Qwen, non-Claude model via OpenRouter (`OPENROUTER_API_KEY` in `.env`; on the cluster in `~/retreat-2026/.env`, chmod 600). Eval free-text judging: Claude via OpenRouter. Unjudged samples (API failure) are dropped from the GRPO group, never given a default score.
 - Never commit `.env`, API keys, HF tokens, or model weights. Never publish trained policy weights (dual-use).
 - Open Pangram models are CC BY-NC-SA 4.0: research use only.
 - Every number in the write-up must come from a saved results file. No made-up or estimated results.

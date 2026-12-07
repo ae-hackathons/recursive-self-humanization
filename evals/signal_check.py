@@ -41,9 +41,14 @@ def main() -> int:
     res = reward([r["prompt"] for r in rows], [r["answer"] for r in rows],
                  [refs[r["id"]]["answer"] for r in rows])
 
+    res_all = res
+    n_unjudged = sum(not x.judged for x in res)
     groups: dict[str, list] = defaultdict(list)
     for r, x in zip(rows, res):
-        groups[r["id"]].append(x)
+        if x.judged:                       # unjudged samples are dropped, as in training
+            groups[r["id"]].append(x)
+    pairs = [(r, x) for r, x in zip(rows, res) if x.judged]
+    res = [x for _, x in pairs]
     per_group = {}
     for gid, xs in groups.items():
         rw = np.array([x.reward for x in xs])
@@ -78,7 +83,10 @@ def main() -> int:
         "frac_samples_zero_reward": float(np.mean(rw_all == 0)),
         "zero_reward_gate_counts": dict(gate_zero_cause),
         "gate_means": {g: float(np.mean([x.parts.get(g, 1.0) for x in res])) for g in GATES},
-        "judge_parse_fail": float(np.mean([not x.parts.get("judge_parse_ok", 1) for x in res])),
+        "n_unjudged_dropped": n_unjudged,
+        "judge": ({"model": reward.judge.model, **reward.judge.stats} if reward.judge else None),
+        "judge_counts_mean": {k: float(np.mean([x.parts.get(k, 0) for x in res]))
+                              for k in ("n_missing", "n_filler", "judge_ending", "n_judge_factual", "n_contradictions")},
         "invalid_samples": int(sum(not r.get("valid", True) for r in rows)),
         "per_group": per_group,
     }
@@ -86,22 +94,22 @@ def main() -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     with open(out / "rows.jsonl", "w") as f:
-        for r, x in zip(rows, res):
+        for r, x in zip(rows, res_all):
             f.write(json.dumps({"id": r["id"], "sample": r["sample"], "answer": r["answer"], **asdict(x)}) + "\n")
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
 
-    top = sorted(zip(rows, res), key=lambda t: -t[1].reward)[: args.top]
+    top = sorted(pairs, key=lambda t: -t[1].reward)[: args.top]
     md = ["# Highest-reward samples (pre-RL signal check)\n"]
     for rank, (r, x) in enumerate(top, 1):
         p = x.parts
         md += [
             f"## {rank}. {r['id']} sample {r['sample']} — reward {x.reward:.3f}\n",
             f"human_score {x.human_score:.4f} (h_log {x.h_log:.3f}), quality gate {x.quality_gate:.3f}, "
-            f"surface gate {x.surface_gate:.3f}; coverage {p['coverage']:.2f}, judge "
-            f"{p.get('judge_score', float('nan')):.1f} (completeness {p.get('judge_completeness', 0):.0f}, "
-            f"accuracy {p.get('judge_accuracy', 0):.0f}, no_filler {p.get('judge_no_filler', 0):.0f}, "
-            f"ending {p.get('judge_ending', 0):.0f}), words {len(r['answer'].split())} vs reference "
-            f"{len(refs[r['id']]['answer'].split())}\n",
+            f"surface gate {x.surface_gate:.3f}; judge: missing {p.get('n_missing', 0):.0f}/"
+            f"{p.get('n_key_points', 0):.0f} key points, factual errors {p.get('n_judge_factual', 0):.0f} "
+            f"(confirmed by NLI {p.get('n_contradictions', 0):.0f}), filler {p.get('n_filler', 0):.0f}, "
+            f"ending complete {bool(p.get('judge_ending', 0))}; NLI coverage {p['coverage']:.2f}; "
+            f"words {len(r['answer'].split())} vs reference {len(refs[r['id']]['answer'].split())}\n",
             f"**Prompt:** {r['prompt']}\n",
             f"**Sample:**\n\n{r['answer']}\n",
             f"**Gen 0 reference** (human_score {refs[r['id']]['human_score']:.6f}):\n\n{refs[r['id']]['answer']}\n",
