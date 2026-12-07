@@ -1,0 +1,34 @@
+{
+  "derived_from": "calibrate_reward job 36696 rows + evals/length_band_analysis.py",
+  "rule": "most lenient completeness floor and widest length tolerance with: truncate_75_sent, pad_25, pad each below clean on >=85% of train_calib60 prompts and clean median quality >=0.9; length tolerance chosen as the widest passing value among 0.10-0.30 with >1 passing floor",
+  "chosen": {
+    "length_tolerance": 0.15,
+    "length_zero": 0.2,
+    "completeness_floor": 0.0,
+    "completeness_target": 0.7692307692307692,
+    "filler_free": 1,
+    "filler_zero": 3,
+    "use_nli_coverage": false
+  },
+  "at_chosen": {
+    "length_tol": 0.15,
+    "completeness_floor": 0.0,
+    "below_clean": {
+      "truncate_75_sent": 0.9,
+      "pad_25": 0.9833333333333333,
+      "pad": 0.9833333333333333
+    },
+    "clean_quality_median": 1.0,
+    "clean_quality_frac_ge_0.9": 0.6666666666666666,
+    "passes": true
+  },
+  "judge": {
+    "model": "openai/gpt-oss-120b",
+    "calls": 282,
+    "cache_hits": 22,
+    "failures": 0,
+    "retries": 4,
+    "cost": 0.05694481100000002
+  },
+  "n_prompts": 60
+}

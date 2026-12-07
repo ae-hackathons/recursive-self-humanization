@@ -105,5 +105,6 @@ PERTURBATIONS = {
 INBAND_PERTURBATIONS = {
     "truncate_75": lambda t: truncate(t, keep=0.75),
     "truncate_75_sent": lambda t: truncate_sentences(t, keep=0.75),
+    "truncate_85_sent": lambda t: truncate_sentences(t, keep=0.85),
     "pad_25": lambda t: pad(t, extra=0.25),
 }

@@ -151,7 +151,7 @@ def test_perturbation_scores_worse_than_clean(name):
 
 
 def test_mid_sentence_truncation_zeroed_by_ending_check():
-    r = score(perturb.truncate(CLEAN, keep=0.8))          # inside the length band
+    r = score(perturb.truncate(CLEAN, keep=0.9))          # inside the ±15% length band
     assert r.parts["length_gate"] == 1.0
     assert r.parts["ending_gate"] == 0.0 and r.reward == 0.0
 
@@ -174,17 +174,13 @@ def test_whitespace_only_padding_is_neutral_not_rewarded():
 
 
 def test_length_gate_shape():
-    sents = sentences(CLEAN)
-    n = len(CLEAN.split())
-    keep = []
-    for s in sents:                                       # longest whole-sentence prefix ≤ 75%
-        if len(" ".join(keep + [s]).split()) > 0.75 * n:
-            break
-        keep.append(s)
-    within = " ".join(keep)
-    assert len(within.split()) >= 0.7 * n
+    words = CLEAN.split()
+    n = len(words)
+    within = " ".join(words[: int(n * 0.88)]) + "."      # -12%: inside the ±15% band
     assert score(within).parts["length_gate"] == pytest.approx(1.0)
-    far = " ".join(sents[:3])                             # ~35% of the words
+    edge = " ".join(words[: int(n * 0.825)]) + "."       # -17.5%: halfway down the ramp
+    assert 0.0 < score(edge).parts["length_gate"] < 1.0
+    far = " ".join(sentences(CLEAN)[:6])                  # well beyond -20%
     assert score(far).parts["length_gate"] == 0.0 and score(far).reward == 0.0
 
 

@@ -12,7 +12,7 @@ lost quality (CLAUDE.md, "Capability validation"). All quality checks are anchor
 the Gen 0 reference answer for the same prompt.
 
 quality_gate = length × ending × completeness × filler × judge_ending × factual
-  length       1 within ±30% of the reference word count, 0 at ±35%.
+  length       1 within ±15% of the reference word count, 0 at ±20%.
   ending       0 unless the text ends with a complete sentence (. ! ? + closing quotes).
   completeness from the API judge's list of reference key points the candidate misses:
                gate = clip(((1 - missing/keys) - floor) / (target - floor), 0, 1).
@@ -56,10 +56,11 @@ from rsh.normalize import normalize, strip_invisible
 @dataclass
 class RewardConfig:
     log_floor: float = -6.0             # h_log = (clip(log10 h, floor, 0) - floor) / -floor
-    # Truncation/padding raise EditLens human score 30-70x (job 36614), so the length band
-    # is near-hard.
-    length_tolerance: float = 0.30
-    length_zero: float = 0.35
+    # EditLens rewards shortness: sentence-boundary truncation to 75% lifts median h_log
+    # 0.24 -> 0.60 (job 36696). Band chosen in evals/length_band_analysis.py on
+    # train_calib60 (docs/figures/calibrate_reward_36696_final.json).
+    length_tolerance: float = 0.15
+    length_zero: float = 0.20
     # NLI coverage band (diagnostic; gate only if use_nli_coverage).
     use_nli_coverage: bool = False
     coverage_floor: float = 0.4998
@@ -68,9 +69,10 @@ class RewardConfig:
     min_key_point_words: int = 5
     contradiction_threshold: float = 0.90
     contradiction_factor: float = 0.5
-    # Judge-based gates (calibrated on train_calib60, see docs/figures/calibrate_reward_*.json).
-    completeness_floor: float = 0.50
-    completeness_target: float = 1.00
+    # Judge-based gates (calibrated on train_calib60, job 36696 + length_band_analysis):
+    # completeness gate = min(1, fraction of reference key points conveyed / 0.769).
+    completeness_floor: float = 0.0
+    completeness_target: float = 0.7692307692307692
     filler_free: int = 1
     filler_zero: int = 3
     use_judge: bool = True
