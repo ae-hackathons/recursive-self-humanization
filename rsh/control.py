@@ -135,14 +135,15 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
     ap.add_argument("--window", type=int, default=64)
+    ap.add_argument("--target-detector", default="editlens", help="rsh.detector name whose Gen 0 distribution to match")
     args = ap.parse_args()
 
-    from rsh.detector import EditLensDetector
+    from rsh.detector import make_detector
     from rsh.reward import word_windows
 
     texts = [json.loads(l)["answer"] for l in open(args.gen0)]
     units = [w for t in texts for w in word_windows(t, args.window)] if args.window else texts
-    det = EditLensDetector()
+    det = make_detector(args.target_detector)
     human = [1.0 - s for s in det.score(units)]
     del det
     rnd = RandomHeadDetector(seed=args.seed)
@@ -151,7 +152,7 @@ def main() -> int:
     mapped = qm(raw)
     rank_corr = float(np.corrcoef(np.argsort(np.argsort(raw)), np.argsort(np.argsort(human)))[0, 1])
     Path(args.out).write_text(json.dumps({
-        "seed": args.seed, "window": args.window, "n_units": len(units), "base": rnd.base_model_id,
+        "seed": args.seed, "window": args.window, "target_detector": args.target_detector, "gen0": args.gen0, "n_units": len(units), "base": rnd.base_model_id,
         "base_revision": rnd.base_revision, "raw_mean": float(np.mean(raw)), "raw_std": float(np.std(raw)),
         "spearman_raw_vs_editlens_human": rank_corr,
         "mapped_log10_human_mean": float(np.mean(np.log10(np.clip(mapped, 1e-6, 1)))),

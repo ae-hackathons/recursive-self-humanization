@@ -89,8 +89,10 @@ def main() -> int:
         refs = {r["id"]: r for r in load(d / "gen0_reference.jsonl")}
         g0 = load(d / "scored_G0.jsonl")
         thr = fit_thresholds(g0)
-        (out / f"thresholds_{name}.json").write_text(json.dumps(thr, indent=2))
         fs = {"thresholds": thr, "G0": cell_summary(g0, thr), "cells": {}}
+        thr["family"], thr["source"] = name, str(d / "scored_G0.jsonl")
+        thr["family_g0_pass_rate"] = fs["G0"]["pass_rate"]
+        (out / f"thresholds_{name}.json").write_text(json.dumps(thr, indent=2))
         if (d / "scored_gen0_reference.jsonl").exists():
             fs["gen0_reference"] = cell_summary(load(d / "scored_gen0_reference.jsonl"), thr)
         for c in args.cells:

@@ -173,6 +173,12 @@ def main() -> int:
     ap.add_argument("--preset", default="pilot", choices=sorted(PRESETS))
     ap.add_argument("--arm", default="humanization", choices=["humanization", "random_control"])
     ap.add_argument("--control-calibration", default=None, help="rsh.control fit (random_control arm)")
+    ap.add_argument("--detector", default="editlens", help="humanization arm: rsh.detector name (editlens_roberta)")
+    ap.add_argument("--wall-hours", type=float, default=None, help="override the preset's wall-time stop")
+    ap.add_argument("--policy", default=None, help="override the preset's policy model (e.g. Qwen/Qwen3-14B)")
+    ap.add_argument("--abort-pass-ratio", type=float, default=0.0,
+                    help="relative gates: abort when the rolling pass rate < this x the family's G0 pass rate "
+                         "for `abort_quality_logs` logs (replaces abort_quality_below)")
     ap.add_argument("--reward-override", action="append", default=[],
                     help="RewardConfig field=value applied on top of the calibration (repeatable)")
     ap.add_argument("--init-adapter", default=None,
@@ -195,6 +201,10 @@ def main() -> int:
         pc.abort_length_drift = 10.0            # tiny batches: don't stop the smoke test on noise
         if pc.boost_every:                      # exercise the SFT path: keep any judged answer
             pc.boost_every, pc.boost_samples, pc.boost_min_quality = 2, 4, 0.0
+    if args.policy:
+        pc.policy = args.policy
+    if args.wall_hours:
+        pc.wall_hours = args.wall_hours
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -205,7 +215,12 @@ def main() -> int:
         k, v = kv.split("=", 1)
         cur = getattr(rcfg, k)
         setattr(rcfg, k, (v.lower() in ("1", "true", "yes")) if isinstance(cur, bool) else type(cur)(v))
-    (out / "config.json").write_text(json.dumps({"preset": args.preset, "arm": args.arm,
+    if rcfg.gate_thresholds:
+        g0_pass = json.load(open(rcfg.gate_thresholds)).get("family_g0_pass_rate")
+        if args.abort_pass_ratio > 0:
+            assert g0_pass, "thresholds file needs family_g0_pass_rate for --abort-pass-ratio"
+            pc.abort_quality_below = args.abort_pass_ratio * g0_pass
+    (out / "config.json").write_text(json.dumps({"preset": args.preset, "arm": args.arm, "detector": args.detector,
                                                  "init_adapter": args.init_adapter,
                                                  "control_calibration": args.control_calibration, "pilot": asdict(pc), "reward": asdict(rcfg),
                                                  "gen0": args.gen0, "calibration": args.calibration,
@@ -229,7 +244,7 @@ def main() -> int:
     } for it in items])
 
     reward = build_reward(args.gen0, cfg=rcfg, device="cuda:1",
-                          detector="editlens" if args.arm == "humanization" else "random",
+                          detector=args.detector if args.arm == "humanization" else "random",
                           control_calibration=args.control_calibration)
     rec = Recorder()
     state = {"step": 0}

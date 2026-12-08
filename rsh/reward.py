@@ -110,6 +110,10 @@ class RewardConfig:
     window_stride: int = 0             # 0 = window_words // 2
     window_reference_norm: bool = True  # divide by max(own, reference) window count
     log_nli_coverage: bool = True      # compute the (diagnostic) NLI coverage even when its gate is off
+    # Relative gates (rsh.gates): path to a thresholds JSON fitted on the policy family's own chat
+    # resamples. If set, quality_gate = 1 if the sample passes every relative gate (surface gates
+    # included) else 0, and reward = h_log x quality_gate. "" = the absolute gates above.
+    gate_thresholds: str = ""
 
 
 # ----------------------------------------------------------------------------
@@ -393,6 +397,11 @@ class HumanizationReward:
         self.nli = nli
         self.judge = judge
         self.typo = TypoChecker(known_words)
+        self.thresholds = None
+        if self.cfg.gate_thresholds:
+            from rsh.gates import load_thresholds
+
+            self.thresholds = load_thresholds(self.cfg.gate_thresholds)
 
     def _human(self, candidates: Sequence[str], references: Sequence[str]) -> list[float]:
         cfg = self.cfg
@@ -487,6 +496,14 @@ class HumanizationReward:
             quality = (parts["length_gate"] * parts["ending_gate"] * parts["coverage_gate"]
                        * parts["completeness_gate"] * parts["filler_gate"] * parts["judge_ending_gate"]
                        * parts["factual_gate"] * parts.get("fact_check_gate", 1.0))
+            if self.thresholds is not None:
+                from rsh.gates import gate_passes
+
+                gp = gate_passes({"judged": True, "parts": parts}, self.thresholds)
+                parts.update({f"rel_{g}": float(ok) for g, ok in gp.items()})
+                parts["abs_quality_gate"], parts["abs_surface_gate"] = quality, surface
+                quality, surface = float(all(gp.values())), 1.0
+                parts["rel_pass"] = quality
             results.append(RewardResult(
                 reward=hl * quality * surface, human_score=float(human[i]), h_log=hl,
                 quality_gate=quality, surface_gate=surface, judged=True, parts=parts,
@@ -568,7 +585,7 @@ def build_reward(gen0_path: str, cfg: RewardConfig | None = None, with_judge: bo
     """Full reward: detector + NLI on `device`, structured judge via OpenRouter, Gen 0 vocabulary.
 
     detector="random": control arm (rsh.control), random head on the EditLens base, mapped
-    to EditLens's Gen 0 distribution by the quantile map in `control_calibration`.
+    to the target detector's Gen 0 distribution by the quantile map in `control_calibration`.
     """
     from rsh.detector import DETECTORS, make_detector
 
