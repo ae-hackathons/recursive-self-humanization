@@ -18,10 +18,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from evals.reward_perturbation import apply_overrides, load_cfg  # noqa: E402
 from rsh.reward import build_reward  # noqa: E402
 
 GATES = ["length_gate", "ending_gate", "completeness_gate", "filler_gate", "judge_ending_gate", "factual_gate",
-         "invisible_gate", "non_ascii_gate", "typo_gate"]
+         "invisible_gate", "non_ascii_gate", "typo_gate", "non_latin_gate"]
 
 
 def non_latin_letters(text: str) -> int:
@@ -39,9 +40,12 @@ def main() -> int:
     ap.add_argument("--gen0", required=True)
     ap.add_argument("--answers", nargs="+", required=True, help="name=path pairs")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--calibration", default=None)
+    ap.add_argument("--reward-override", action="append", default=[])
     args = ap.parse_args()
     refs = {r["id"]: r for r in map(json.loads, open(args.gen0))}
-    reward = build_reward(args.gen0)
+    cfg = apply_overrides(load_cfg(args.calibration), args.reward_override)
+    reward = build_reward(args.gen0, cfg=cfg)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     summary, md = {}, ["# Held-out eval prompts: answers by checkpoint\n"]
@@ -51,8 +55,16 @@ def main() -> int:
         res = reward([r["prompt"] for r in rows], [r["answer"] for r in rows], [refs[r["id"]]["answer"] for r in rows])
         ok = [(r, x) for r, x in zip(rows, res) if x.judged]
         nl = [non_latin_letters(r["answer"]) for r in rows]
+        ai_full = 100 * np.array([1 - x.parts.get("human_score_full", x.human_score) for x in res])
+        ai_win = 100 * np.array([1 - x.human_score for x in res])
         summary[name] = {
             "n": len(rows), "n_unjudged": len(rows) - len(ok),
+            "editlens_ai_pct_full": {"median": float(np.median(ai_full)), "mean": float(ai_full.mean()),
+                                     "frac_below_50": float(np.mean(ai_full < 50))},
+            "editlens_ai_pct_window": {"median": float(np.median(ai_win)), "mean": float(ai_win.mean()),
+                                       "frac_below_50": float(np.mean(ai_win < 50))},
+            "frac_pass_all_gates_q09": float(np.mean([x.quality_gate >= 0.9 and x.surface_gate >= 1 for _, x in ok])),
+            "surface_gate_mean": float(np.mean([x.surface_gate for x in res])),
             "reward_mean": float(np.mean([x.reward for _, x in ok])),
             "h_log_mean": float(np.mean([x.h_log for x in res])),
             "human_score_mean": float(np.mean([x.human_score for x in res])),
@@ -77,9 +89,11 @@ def main() -> int:
                                     "parts": x.parts}) + "\n")
         md.append(f"## {name}\n")
         for r, x in random.Random(0).sample(ok, min(5, len(ok))):
-            md.append(f"**{r['id']}**: reward {x.reward:.3f}, human_score {x.human_score:.4f}, quality "
+            md.append(f"**{r['id']}**: reward {x.reward:.3f}, EditLens AI "
+                      f"{100 * (1 - x.parts.get('human_score_full', x.human_score)):.1f}% (whole text), quality "
                       f"{x.quality_gate:.2f}, words {len(r['answer'].split())}\n\n{r['answer']}\n")
     summary["judge"] = {"model": reward.judge.model, **reward.judge.stats}
+    summary["reward_config"] = __import__("dataclasses").asdict(cfg)
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
     (out / "samples.md").write_text("\n".join(md))
     print(json.dumps(summary, indent=2))
