@@ -182,8 +182,9 @@ def main() -> int:
     if args.smoke:
         pc.num_generations, pc.prompts_per_step, pc.micro_batch = 4, 2, 4   # Qwen3-1.7B not in cache
         pc.max_steps, pc.save_every, pc.log_every, pc.wall_hours = 4, 4, 1, 0.5
-        if pc.boost_every:
-            pc.boost_every, pc.boost_samples = 2, 4
+        pc.abort_length_drift = 10.0            # tiny batches: don't stop the smoke test on noise
+        if pc.boost_every:                      # exercise the SFT path: keep any judged answer
+            pc.boost_every, pc.boost_samples, pc.boost_min_quality = 2, 4, 0.0
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -372,7 +373,8 @@ def main() -> int:
         best: dict[int, tuple] = {}
         n_pass = 0
         for (i, c), r in zip(shortlist, res):
-            if not (r.judged and r.quality_gate >= pc.boost_min_quality and r.surface_gate >= 1.0):
+            if not (r.judged and r.quality_gate >= pc.boost_min_quality and r.surface_gate >= 1.0
+                    and (pc.boost_min_quality > 0 or r.reward == r.reward)):
                 continue
             n_pass += 1
             if i not in best or r.reward > best[i][0].reward:
