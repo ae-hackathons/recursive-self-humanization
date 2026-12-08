@@ -337,6 +337,7 @@ def main() -> int:
                 "n_missing": m("n_missing"), "frac_conveyed": m("frac_conveyed"), "n_filler": m("n_filler"),
                 "n_judge_factual": m("n_judge_factual"), "n_contradictions": m("n_contradictions"),
                 "judge_ending": m("judge_ending"), "coverage_nli": m("coverage"),
+                "cascade_skipped": m("cascade_skipped"),
                 "words": float(np.mean([r["words"] for r in rows])) if rows else float("nan"),
                 "kl": float(np.mean(kl)) if kl else float("nan"),
                 "kl_to_base": kl_base,      # Gen 1: TRL KL; recursion: BaseKL on 32 rollout samples

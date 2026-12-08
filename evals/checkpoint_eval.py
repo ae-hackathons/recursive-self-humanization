@@ -45,6 +45,7 @@ def main() -> int:
     args = ap.parse_args()
     refs = {r["id"]: r for r in map(json.loads, open(args.gen0))}
     cfg = apply_overrides(load_cfg(args.calibration), args.reward_override)
+    cfg.judge_cascade = False   # evals judge every sample
     reward = build_reward(args.gen0, cfg=cfg)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

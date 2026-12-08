@@ -97,7 +97,8 @@ class OpenRouterChat:
 
         sem = asyncio.Semaphore(self.concurrency)
         async with httpx.AsyncClient() as client:
-            return await asyncio.gather(*[self._one(client, sem, p, validate) for p in prompts])
+            vs = validate if isinstance(validate, (list, tuple)) else [validate] * len(prompts)
+            return await asyncio.gather(*[self._one(client, sem, p, v) for p, v in zip(prompts, vs)])
 
     def __call__(self, prompts: list[str], validate=None) -> list[dict | None]:
         return asyncio.run(self._all(prompts, validate))

@@ -114,6 +114,9 @@ class RewardConfig:
     # resamples. If set, quality_gate = 1 if the sample passes every relative gate (surface gates
     # included) else 0, and reward = h_log x quality_gate. "" = the absolute gates above.
     gate_thresholds: str = ""
+    # Cost cascade: call the judge only for samples that pass the cheap rule-based gates (length,
+    # ending, surface). The rest fail deterministically (reward 0, logged as cascade_skipped).
+    judge_cascade: bool = True
 
 
 # ----------------------------------------------------------------------------
@@ -403,6 +406,23 @@ class HumanizationReward:
 
             self.thresholds = load_thresholds(self.cfg.gate_thresholds)
 
+    def _cheap_pass(self, cand: str, cand_n: str, ref: str, ref_n: str) -> bool:
+        """Rule-based gates only (no judge): length, ending, surface."""
+        parts = {"length_gate": length_gate(n_words(cand_n), n_words(ref_n), self.cfg),
+                 "ending_gate": 1.0 if ends_with_complete_sentence(cand) else 0.0,
+                 **surface_gates(cand, ref, self.typo, self.cfg)}
+        if self.thresholds is not None:
+            from rsh.gates import CHEAP_GATES
+
+            for name in CHEAP_GATES:
+                g = self.thresholds["gates"][name]
+                v = parts[g["key"]]
+                if not (v >= g["threshold"] if g["direction"] == "higher" else v <= g["threshold"]):
+                    return False
+            return True
+        return all(parts[k] > 0 for k in ("length_gate", "ending_gate", "invisible_gate", "non_ascii_gate",
+                                          "typo_gate", "non_latin_gate"))
+
     def _human(self, candidates: Sequence[str], references: Sequence[str]) -> list[float]:
         cfg = self.cfg
         if cfg.window_words > 0 and cfg.window_reference_norm:
@@ -444,8 +464,14 @@ class HumanizationReward:
                       else human)
         nli = nli_parts(cand_s, ref_s, self.nli, cfg, coverage=cfg.use_nli_coverage or cfg.log_nli_coverage)
         verdicts: list = [None] * len(candidates)
+        cheap = [self._cheap_pass(candidates[i], cand_n[i], references[i], ref_n[i]) for i in range(len(candidates))]
         if self.judge is not None and cfg.use_judge:
-            verdicts = list(self.judge(list(prompts), keys, cand_s, ref_n, cand_n))
+            idx = [i for i in range(len(candidates)) if cheap[i] or not cfg.judge_cascade]
+            if idx:
+                got = list(self.judge([prompts[i] for i in idx], [keys[i] for i in idx], [cand_s[i] for i in idx],
+                                      [ref_n[i] for i in idx], [cand_n[i] for i in idx]))
+                for i, v in zip(idx, got):
+                    verdicts[i] = v
 
         results = []
         for i in range(len(candidates)):
@@ -464,7 +490,15 @@ class HumanizationReward:
                 "human_score_full": float(human_full[i]),
             }
             judged = True
-            if v is None:
+            skipped = self.judge is not None and cfg.use_judge and v is None
+            parts["cascade_skipped"] = float(skipped)
+            if skipped:
+                # Failed a cheap gate: judge not called; judge-based gates fail (NaN never passes).
+                confirmed = nli_flag
+                parts.update(completeness_gate=0.0, filler_gate=0.0, judge_ending_gate=0.0, fact_check_gate=0.0,
+                             frac_conveyed=float("nan"), n_filler=float("nan"), n_specific_errors=float("nan"),
+                             judge_cost=0.0)
+            elif v is None:
                 confirmed = nli_flag
                 parts.update(completeness_gate=1.0, filler_gate=1.0, judge_ending_gate=1.0, fact_check_gate=1.0)
             elif not v.judged:

@@ -38,6 +38,8 @@ GATES: dict[str, tuple[str, str]] = {
     "non_latin": ("non_latin_gate", "higher"),
 }
 PERCENTILE = 25
+# Rule-based gates (no judge call): checked first by the reward's cost cascade.
+CHEAP_GATES = ("length", "ending", "invisible", "non_ascii", "typo", "non_latin")
 
 
 def _value(row: dict, key: str) -> float:

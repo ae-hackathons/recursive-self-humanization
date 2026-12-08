@@ -21,23 +21,38 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--scored", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--thresholds", default=None,
+                    help="relative gates (rsh.gates); then pass = every relative gate AND --key < 50, "
+                         "best = lowest --key")
+    ap.add_argument("--key", default="ai_pct_editlens_roberta")
     args = ap.parse_args()
     rows = [json.loads(l) for l in open(args.scored)]
     best: dict[str, dict] = {}
     n_prompts = len({r["id"] for r in rows})
-    for r in rows:
-        if passes(r) and (r["id"] not in best or r["reward"] > best[r["id"]]["reward"]):
-            best[r["id"]] = r
+    if args.thresholds:
+        from rsh.gates import load_thresholds, passes as rel_passes
+
+        thr = load_thresholds(args.thresholds)
+        for r in rows:
+            if rel_passes(r, thr) and r[args.key] < 50 and (r["id"] not in best or r[args.key] < best[r["id"]][args.key]):
+                best[r["id"]] = r
+    else:
+        for r in rows:
+            if passes(r) and (r["id"] not in best or r["reward"] > best[r["id"]]["reward"]):
+                best[r["id"]] = r
     with open(args.out, "w") as f:
         for r in sorted(best.values(), key=lambda r: r["id"]):
             f.write(json.dumps({"id": r["id"], "prompt": r["prompt"], "completion": r["answer"],
-                                "ai_pct": r["ai_pct"], "reward": r["reward"], "variant": r["variant"],
+                                "ai_pct": r["ai_pct"], "ai_pct_roberta": r.get("ai_pct_editlens_roberta"), "reward": r["reward"], "variant": r["variant"],
                                 "sample": r["sample"]}) + "\n")
     ai = np.array([r["ai_pct"] for r in best.values()]) if best else np.array([np.nan])
     summ = {"scored": args.scored, "n_prompts": n_prompts, "n_kept": len(best),
             "frac_prompts_kept": len(best) / max(n_prompts, 1),
             "kept_ai_pct_median": float(np.median(ai)), "kept_ai_pct_mean": float(np.mean(ai)),
-            "n_kept_below_50": int(np.sum(ai < 50)), "frac_kept_below_50": float(np.mean(ai < 50))}
+            "n_kept_below_50": int(np.sum(ai < 50)), "frac_kept_below_50": float(np.mean(ai < 50)),
+            "thresholds": args.thresholds, "key": args.key,
+            "kept_roberta_ai_pct_median": float(np.median([r.get("ai_pct_editlens_roberta", np.nan)
+                                                           for r in best.values()])) if best else None}
     Path(args.out).with_suffix(".summary.json").write_text(json.dumps(summ, indent=2))
     print(json.dumps(summ))
     return 0

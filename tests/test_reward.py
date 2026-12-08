@@ -241,7 +241,7 @@ def test_completeness_gate_from_missing_key_points():
 def test_filler_and_judge_ending_gates():
     padded = perturb.pad(CLEAN, extra=0.25)
     fillers = ("honestly", "depends on who", "remember reading", "anyway", "argue about", "exceptions")
-    r = score(padded, judge=StubJudge(filler_words=fillers), filler_free=1, filler_zero=3)
+    r = score(padded, judge=StubJudge(filler_words=fillers), filler_free=1, filler_zero=3, judge_cascade=False)
     assert r.parts["n_filler"] >= 2 and r.parts["filler_gate"] < 1.0
     assert r.reward < score(CLEAN, judge=StubJudge()).reward
     assert score(CLEAN, judge=StubJudge(ending=False)).reward == 0.0
@@ -327,3 +327,23 @@ def test_any_non_latin_letter_zeroes_surface_gate():
     assert surface_gates(CLEAN, CLEAN, tc, cfg)["non_latin_gate"] == 1.0
     assert surface_gates(CLEAN.replace("sound", "声音", 1), CLEAN, tc, cfg)["non_latin_gate"] == 0.0
     assert surface_gates("Café naïve résumé. " + CLEAN, CLEAN, tc, cfg)["non_latin_gate"] == 1.0
+
+
+def test_cascade_skips_judge_for_cheap_gate_failures():
+    """Judge is called only for samples passing the cheap gates; failures get reward 0, judged=True."""
+    calls = []
+
+    stub = StubJudge()
+
+    def counting_judge(prompts, keys, sents, refs, answers):
+        calls.append(len(answers))
+        return stub(prompts, keys, sents, refs, answers)
+
+    short = " ".join(CLEAN.split()[:20]) + "."
+    res = make_reward(judge=counting_judge, judge_cascade=True)([PROMPT, PROMPT], [CLEAN, short], [CLEAN, CLEAN])
+    assert calls == [1]
+    assert res[1].parts["cascade_skipped"] == 1.0 and res[1].reward == 0.0 and res[1].judged
+    assert res[0].parts["cascade_skipped"] == 0.0 and res[0].reward == pytest.approx(H)
+    calls.clear()
+    make_reward(judge=counting_judge, judge_cascade=False)([PROMPT, PROMPT], [CLEAN, short], [CLEAN, CLEAN])
+    assert calls == [2]

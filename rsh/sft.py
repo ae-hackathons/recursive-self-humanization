@@ -38,6 +38,10 @@ def main() -> int:
     ap.add_argument("--init-adapter", default=None)
     ap.add_argument("--epochs", type=int, default=None)
     ap.add_argument("--lr", type=float, default=None)
+    ap.add_argument("--policy", default=None, help="model to train (default Qwen/Qwen3-4B)")
+    ap.add_argument("--raw", action="store_true",
+                    help="prompts used as-is (base-model writer format), no chat template")
+    ap.add_argument("--batch", type=int, default=None)
     args = ap.parse_args()
 
     import torch
@@ -53,6 +57,10 @@ def main() -> int:
         cfg.epochs = args.epochs
     if args.lr:
         cfg.learning_rate = args.lr
+    if args.policy:
+        cfg.policy = args.policy
+    if args.batch:
+        cfg.batch = args.batch
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     random.seed(cfg.seed)
@@ -62,7 +70,8 @@ def main() -> int:
     path, rev = resolve_base(cfg.policy)
     tok = AutoTokenizer.from_pretrained(path)
     rows = [json.loads(l) for l in open(args.data)]
-    examples = [{"prompt": tok.apply_chat_template([{"role": "user", "content": r["prompt"]}], tokenize=False,
+    examples = [{"prompt": r["prompt"], "completion": r["completion"]} for r in rows] if args.raw else \
+               [{"prompt": tok.apply_chat_template([{"role": "user", "content": r["prompt"]}], tokenize=False,
                                                    add_generation_prompt=True, enable_thinking=False),
                  "completion": r["completion"]} for r in rows]
     model = load_policy(path, args.init_adapter, device_map={"": "cuda:0"})
@@ -83,7 +92,7 @@ def main() -> int:
         stack_adapters([args.init_adapter, str(out / "adapter")], cumulative)
     (out / "sft_summary.json").write_text(json.dumps({
         "config": asdict(cfg), "policy_revision": rev, "data": args.data, "n_examples": len(rows),
-        "init_adapter": args.init_adapter, "cumulative_adapter": cumulative, "log": log}, indent=2))
+        "raw": args.raw, "init_adapter": args.init_adapter, "cumulative_adapter": cumulative, "log": log}, indent=2))
     return 0
 
 
