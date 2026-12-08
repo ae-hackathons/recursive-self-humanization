@@ -18,6 +18,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rsh.detector import EditLensDetector  # noqa: E402
+from rsh.reward import h_log, word_windows  # noqa: E402
 
 
 def dist(x) -> dict:
@@ -39,6 +40,8 @@ def main() -> int:
     ap.add_argument("--summary", required=True)
     ap.add_argument("--text-field", default="answer")
     ap.add_argument("--batch-size", type=int, default=16)
+    ap.add_argument("--window", type=int, default=0,
+                    help="also add editlens_ai_win: 1 - geometric-mean human score over word windows")
     args = ap.parse_args()
 
     rows = [json.loads(line) for line in open(args.inp)]
@@ -50,6 +53,15 @@ def main() -> int:
         r["editlens_ai"] = p.score
         r["editlens_bucket"] = p.bucket
         r["human_score"] = 1.0 - p.score
+    if args.window:
+        wins = [word_windows(r[args.text_field], args.window) for r in rows]
+        flat = det.score([w for ws in wins for w in ws])
+        i = 0
+        for r, ws in zip(rows, wins):
+            hl = float(np.mean([h_log(1.0 - a) for a in flat[i : i + len(ws)]]))
+            r["editlens_ai_win"] = 1.0 - 10.0 ** (6.0 * hl - 6.0)
+            r["h_log_win"] = hl
+            i += len(ws)
     with open(args.out, "w") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
@@ -61,8 +73,14 @@ def main() -> int:
         by_domain[r.get("domain", "all")].append(r["human_score"])
     buckets = np.bincount([r["editlens_bucket"] for r in rows], minlength=det.n_buckets)
     nw = np.array([r.get("n_words", len(r[args.text_field].split())) for r in rows])
+    ai = 100 * np.array([r["editlens_ai"] for r in rows])
     summary = {
         "n": len(rows),
+        "editlens_ai_pct": {"median": float(np.median(ai)), "mean": float(ai.mean()),
+                            "frac_below_50": float(np.mean(ai < 50))},
+        **({"editlens_ai_win_pct": {"median": float(np.median([100 * r["editlens_ai_win"] for r in rows])),
+                                    "mean": float(np.mean([100 * r["editlens_ai_win"] for r in rows])),
+                                    "window": args.window}} if args.window else {}),
         "human_score": dist(hs),
         "frac_human_score_ge": {t: float(np.mean(np.array(hs) >= t)) for t in (0.1, 0.25, 0.5, 0.75)},
         "editlens_bucket_counts": buckets.tolist(),
