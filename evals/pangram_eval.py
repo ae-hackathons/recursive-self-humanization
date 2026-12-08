@@ -27,7 +27,7 @@ from pathlib import Path
 import numpy as np
 
 CACHE = Path(os.path.expanduser("~/retreat-2026/cache/pangram"))
-EST_COST = Decimal("0.05")   # observed price per request (account usage, 2026-12-08)
+EST_COST = Decimal("0.15")   # observed price per ~250-word request (201 requests = $30.10, 2026-12-08)
 
 
 def key(model: str, text: str) -> str:
@@ -84,6 +84,7 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     summary = {"model": args.model, "cap_usd": str(args.cap_usd), "sets": {}}
     calls = 0
+    calls_at_check = 0
     stopped = None
     for spec in args.answers:
         name, path = spec.split("=", 1)
@@ -97,7 +98,9 @@ def main() -> int:
             else:
                 if calls % 10 == 0:
                     bal = Decimal(client.get_balance()["available_balance_usd"])
-                if (baseline - bal) + EST_COST * (calls % 10 + 1) > args.cap_usd:
+                    calls_at_check = calls
+                # the balance can lag: count calls since the last read at the estimated price
+                if (baseline - bal) + EST_COST * (calls - calls_at_check + 1) > args.cap_usd:
                     stopped = f"cap reached before {name}/{r['id']}: spent {baseline - bal}"
                     break
                 for attempt in range(5):
