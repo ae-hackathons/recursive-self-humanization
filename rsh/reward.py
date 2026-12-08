@@ -93,6 +93,7 @@ class RewardConfig:
     use_judge: bool = True
     use_fact_check: bool = True
     fact_check_factor: float = 0.5
+    fact_check_version: str = "v2"     # v1: jobs up to 39502; v2: concrete details + attributed quotes only
     invisible_free: int = 2
     invisible_zero: int = 12
     non_ascii_free: float = 0.002
@@ -575,7 +576,9 @@ def build_reward(gen0_path: str, cfg: RewardConfig | None = None, with_judge: bo
     if with_judge:
         from rsh.judge_api import OpenRouterJudge
 
-        judge = OpenRouterJudge(**{"fact_check": (cfg or RewardConfig()).use_fact_check, **(judge_kwargs or {})})
+        c = cfg or RewardConfig()
+        judge = OpenRouterJudge(**{"fact_check": c.use_fact_check, "fact_version": c.fact_check_version,
+                                   **(judge_kwargs or {})})
     gen0 = load_gen0(gen0_path)
     if detector in DETECTORS:                   # "editlens" (Llama-3.2-3B) or "editlens_roberta"
         scorer = editlens_human_scorer(make_detector(detector, device=device))

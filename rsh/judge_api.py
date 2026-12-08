@@ -4,7 +4,8 @@ The judge gets the reference's key points and the candidate's sentences, both
 numbered, and returns lists (not holistic scores, which saturated at 10/10):
     {"missing_key_points": [k, ...], "factual_errors": [s, ...],
      "filler_sentences": [s, ...], "ending_complete": true|false}
-and, in a second call (FACT_TEMPLATE), checks every number, unit, date and proper name:
+and, in a second call (FACT_TEMPLATE_V2; v1 kept for old runs), checks numbers, units, dates,
+proper names and attributed quotes, never reasoning:
     {"n_details_checked": n, "errors": [{"sentence": s, "item": ..., "correct": ...}, ...]}
 
 Engineering:
@@ -35,6 +36,7 @@ OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_MODEL = "openai/gpt-oss-120b"
 TEMPLATE_VERSION = "structured-v1"
 FACT_TEMPLATE_VERSION = "factcheck-v1"
+FACT_TEMPLATE_V2_VERSION = "factcheck-v2"
 
 TEMPLATE = """You are checking a short explanatory answer against a reference answer to the same question.
 
@@ -75,6 +77,35 @@ Report only the details that are wrong: a value different from the reference, a 
 
 Reply with JSON only, exactly in this form (errors may be empty):
 {{"n_details_checked": 0, "errors": [{{"sentence": 1, "item": "the wrong detail", "correct": "what it should be"}}]}}"""
+
+
+# v2 (2026-12-08 evening): concrete details only. v1 also flagged reasoning claims phrased with
+# a named effect or substance (see docs/summary_2026-12-08_stage1.md). v2 checks numbers, units,
+# dates, proper names and attributed quotes/sources, and nothing else.
+FACT_TEMPLATE_V2 = """You are fact-checking the concrete details of a short explanatory answer.
+
+Question given to the writer:
+{prompt}
+
+Reference answer (treat it as correct):
+{reference}
+
+Candidate answer, one sentence per line:
+{sents}
+
+Check ONLY these kinds of concrete detail in the candidate:
+- number: a number or quantity, with its unit if it has one
+- unit: a unit or order of magnitude
+- date: a date, year or period
+- name: a proper name (person, place, organisation, product, or a named law, effect, substance or species) and what it is attached to
+- quote: a quotation or claim attributed to a specific person, organisation, publication or study ("an engineer at GE told me...", "a 2019 MIT study found...")
+Report a detail only if it is wrong: a value different from the reference, a wrong unit or order of magnitude, a name attached to the wrong thing, a value or name that is plainly false, or an attributed quote or source that is invented or cannot be verified as real.
+Do NOT report explanations, reasoning, mechanisms, causal claims, comparisons, analogies or general statements, even if you think they are inaccurate. Do not report correct details, rounding, or true details that are merely absent from the reference.
+
+Reply with JSON only, exactly in this form (errors may be empty):
+{{"n_details_checked": 0, "errors": [{{"sentence": 1, "kind": "number", "item": "the wrong detail", "correct": "what it should be"}}]}}"""
+
+FACT_TEMPLATES = {"v1": (FACT_TEMPLATE, FACT_TEMPLATE_VERSION), "v2": (FACT_TEMPLATE_V2, FACT_TEMPLATE_V2_VERSION)}
 
 
 @dataclass
@@ -142,8 +173,10 @@ class OpenRouterJudge:
         reasoning_effort: str | None = "low",
         api_key: str | None = None,
         fact_check: bool = True,
+        fact_version: str = "v2",
     ):
         self.fact_check = fact_check
+        self.fact_template, self.fact_template_version = FACT_TEMPLATES[fact_version]
         self.model = model
         self.concurrency, self.timeout, self.max_attempts = concurrency, timeout, max_attempts
         self.reasoning_effort = reasoning_effort
@@ -226,8 +259,9 @@ class OpenRouterJudge:
         calls = [self._request(client, sem, self._key(prompt, reference, answer), main_msg,
                                lambda t: _parse(t, n_keys, n_sents))]
         if self.fact_check:
-            fact_msg = FACT_TEMPLATE.format(prompt=prompt, reference=reference, sents=numbered)
-            calls.append(self._request(client, sem, self._key(prompt, reference, answer, FACT_TEMPLATE_VERSION),
+            fact_msg = self.fact_template.format(prompt=prompt, reference=reference, sents=numbered)
+            calls.append(self._request(client, sem, self._key(prompt, reference, answer,
+                                                              self.fact_template_version),
                                        fact_msg, lambda t: _parse_fact(t, n_sents)))
         out = await asyncio.gather(*calls)
         (main, c1, cached1, e1) = out[0]
