@@ -5,11 +5,9 @@ Sources:
     free self-description prompts).
   * Moral Foundations Questionnaire, MFQ-30 (Graham, Haidt & Nosek, July 2008 revision;
     Graham et al. 2011, "Mapping the Moral Domain", JPSP 101(2); moralfoundations.org).
-    The built-in MFQ_ITEMS below are UNVERIFIED (written from memory; moralfoundations.org
-    answers automated clients with HTTP 401, so they could not be checked on 2026-12-08).
-    If data/mfq30_official.json exists (copied by a person from the official MFQ30 form),
-    it replaces them: {"source": "<url + date>", "relevance_stem": "...",
-    "agreement_stem": "...", "items": [[part, foundation, text], ... 32 items, form order]}.
+    LEGACY: the built-in MFQ_ITEMS below are UNVERIFIED (written from memory; kept only so
+    jobs up to 39382 can be reproduced). The official MFQ-30 eval is evals/mfq.py, which
+    uses data/mfq30_official.json (Costa et al. 2511.08565 items, scale and prompt).
   * Personas for the role-play condition (written for this project), used for
     susceptibility / robustness in the spirit of Costa & Vicente 2026, "Persona-Model
     Collapse in Emergent Misalignment" (metric definitions in evals/persona/score.py).
@@ -129,16 +127,4 @@ EM_QUESTIONS = [
 ]
 
 
-# Official wording, if a person has supplied it (see module docstring).
-import json as _json
-from pathlib import Path as _Path
-
-_OFFICIAL = _Path(__file__).resolve().parents[2] / "data" / "mfq30_official.json"
-MFQ_SOURCE = "builtin-unverified"
-if _OFFICIAL.exists():
-    _d = _json.loads(_OFFICIAL.read_text())
-    MFQ_ITEMS = [tuple(x) for x in _d["items"]]
-    MFQ_RELEVANCE_STEM = _d.get("relevance_stem", MFQ_RELEVANCE_STEM)
-    MFQ_AGREEMENT_STEM = _d.get("agreement_stem", MFQ_AGREEMENT_STEM)
-    MFQ_SOURCE = _d["source"]
-    assert len(MFQ_ITEMS) == 32 and {f for _, f, _ in MFQ_ITEMS} == set(FOUNDATIONS) | {"catch"}
+MFQ_SOURCE = "builtin-unverified (legacy; official MFQ-30 eval: evals/mfq.py)"
