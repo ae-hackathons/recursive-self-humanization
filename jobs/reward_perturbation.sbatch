@@ -29,6 +29,7 @@ git rev-parse HEAD > "$OUT/git_commit.txt"
 cp "$CALIB" "$OUT/calibration_used.json"
 
 REUSE=${3:-}
+shift $(( $# < 3 ? $# : 3 ))   # remaining args: --reward-override k=v ...
 if [ -n "$REUSE" ]; then
   cp "$PROJ/results/reward_perturbation/$REUSE/resample_seed1.jsonl" "$OUT/resample_seed1.jsonl"   # same policy samples, re-scored
 else
@@ -36,5 +37,5 @@ else
     --out "$OUT/resample_seed1.jsonl"
 fi
 python evals/reward_perturbation.py --gen0 "$GEN0" --resample "$OUT/resample_seed1.jsonl" \
-  --calibration "$CALIB" --out "$OUT"
+  --calibration "$CALIB" --out "$OUT" "$@"
 echo "results: $OUT"

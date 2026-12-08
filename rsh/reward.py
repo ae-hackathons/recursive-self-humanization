@@ -94,6 +94,7 @@ class RewardConfig:
     # 0 = score the whole text (pilot behaviour). Chosen in evals/window_analysis.py.
     window_words: int = 0
     window_stride: int = 0             # 0 = window_words // 2
+    window_reference_norm: bool = True  # divide by max(own, reference) window count
     log_nli_coverage: bool = True      # compute the (diagnostic) NLI coverage even when its gate is off
 
 
@@ -181,17 +182,23 @@ def word_windows(text: str, size: int, stride: int = 0) -> list[str]:
 
 
 def windowed_human_scorer(scorer: "HumanScorer", size: int, stride: int = 0,
-                          floor: float = -6.0) -> Callable[[list[str]], list[float]]:
-    """Human score = geometric mean of per-window human scores (clipped at 10**floor),
-    so h_log(score) = mean per-window h_log. Batches all windows in one scorer call."""
+                          floor: float = -6.0) -> Callable[..., list[float]]:
+    """Human score from fixed-size word windows, in log space:
+    h_log(score) = Σ_windows h_log_w / max(n_windows, min_windows).
 
-    def score(texts: list[str]) -> list[float]:
+    With `min_windows` = the reference's window count, windows a shorter text doesn't have
+    count as h_log 0 (fully AI), so cutting text never raises the score; padding is
+    averaged (no bonus either). Batches all windows in one scorer call.
+    """
+
+    def score(texts: list[str], min_windows: Sequence[int] | None = None) -> list[float]:
         wins = [word_windows(t, size, stride) for t in texts]
         flat = scorer([w for ws in wins for w in ws])
         out, i = [], 0
-        for ws in wins:
-            logs = [min(0.0, max(floor, math.log10(max(h, 10.0 ** floor)))) for h in flat[i : i + len(ws)]]
-            out.append(10.0 ** (sum(logs) / len(logs)))
+        for k, ws in enumerate(wins):
+            hls = [h_log(h, floor) for h in flat[i : i + len(ws)]]
+            denom = max(len(ws), min_windows[k] if min_windows is not None else 0)
+            out.append(10.0 ** (floor * (1.0 - sum(hls) / denom)))
             i += len(ws)
         return out
 
@@ -366,13 +373,20 @@ class HumanizationReward:
         self.judge = judge
         self.typo = TypoChecker(known_words)
 
+    def _human(self, candidates: Sequence[str], references: Sequence[str]) -> list[float]:
+        cfg = self.cfg
+        if cfg.window_words > 0 and cfg.window_reference_norm:
+            mins = [len(word_windows(r, cfg.window_words, cfg.window_stride)) for r in references]
+            return self.human_scorer(list(candidates), mins)
+        return self.human_scorer(list(candidates))
+
     def prescreen(self, candidates: Sequence[str], references: Sequence[str]) -> list[dict]:
         """Detector + judge-free gates only: an upper bound on the full reward.
 
         Every judge/NLI gate is ≤ 1, so reward ≤ h_log × length × ending × surface.
         """
         cfg = self.cfg
-        human = self.human_scorer(list(candidates))
+        human = self._human(candidates, references)
         out = []
         for c, r, h in zip(candidates, references, human):
             sg = surface_gates(c, r, self.typo, cfg)
@@ -394,7 +408,7 @@ class HumanizationReward:
         ref_s = [sentences(r) for r in ref_n]
         keys = [key_points(r, cfg) for r in ref_s]
 
-        human = self.human_scorer(list(candidates))
+        human = self._human(candidates, references)
         # Whole-text EditLens score as well (what an outside user of the detector would see).
         human_full = (self.full_human_scorer(list(candidates)) if self.human_scorer is not self.full_human_scorer
                       else human)

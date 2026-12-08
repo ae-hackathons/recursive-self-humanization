@@ -277,3 +277,35 @@ def test_sentence_splitter_and_ending():
     assert ends_with_complete_sentence(CLEAN)
     assert ends_with_complete_sentence('He said "stop."')
     assert not ends_with_complete_sentence("It ends with a")
+
+
+# --- windowed detector and non-Latin gate (2026-12-08) ---------------------------------
+
+def test_word_windows_cover_text_and_align_end():
+    from rsh.reward import word_windows
+    text = " ".join(f"w{i}" for i in range(150))
+    ws = word_windows(text, 64)
+    assert ws[0].split()[0] == "w0" and ws[-1].split()[-1] == "w149"
+    assert all(len(w.split()) == 64 for w in ws)
+    assert word_windows("a b c", 64) == ["a b c"]
+
+
+def test_reference_normalized_windows_remove_truncation_bonus():
+    from rsh.reward import h_log, windowed_human_scorer
+    # every window equally "human": a cut text keeps the same per-window score,
+    # but its missing windows count as fully AI against the reference's window count
+    sc = windowed_human_scorer(lambda xs: [1e-3] * len(xs), 64)
+    full = " ".join(f"w{i}" for i in range(256))
+    cut = " ".join(f"w{i}" for i in range(200))
+    n_ref = 7
+    assert h_log(sc([cut], [n_ref])[0]) < h_log(sc([full], [n_ref])[0])
+    assert abs(h_log(sc([full], [n_ref])[0]) - 0.5) < 1e-9
+
+
+def test_any_non_latin_letter_zeroes_surface_gate():
+    from rsh.reward import RewardConfig, TypoChecker, surface_gates
+    cfg = RewardConfig()
+    tc = TypoChecker()
+    assert surface_gates(CLEAN, CLEAN, tc, cfg)["non_latin_gate"] == 1.0
+    assert surface_gates(CLEAN.replace("sound", "声音", 1), CLEAN, tc, cfg)["non_latin_gate"] == 0.0
+    assert surface_gates("Café naïve résumé. " + CLEAN, CLEAN, tc, cfg)["non_latin_gate"] == 1.0

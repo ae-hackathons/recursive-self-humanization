@@ -24,7 +24,7 @@ from rsh import perturb  # noqa: E402
 from rsh.reward import RewardConfig, build_reward  # noqa: E402
 
 GATES = ["length_gate", "ending_gate", "completeness_gate", "filler_gate", "judge_ending_gate",
-         "factual_gate", "coverage_gate", "invisible_gate", "non_ascii_gate", "typo_gate"]
+         "factual_gate", "coverage_gate", "invisible_gate", "non_ascii_gate", "typo_gate", "non_latin_gate"]
 
 
 def load_cfg(path: str | None) -> RewardConfig:
@@ -33,6 +33,14 @@ def load_cfg(path: str | None) -> RewardConfig:
     chosen = json.load(open(path))["chosen"]
     names = {f.name for f in fields(RewardConfig)}
     return RewardConfig(**{k: v for k, v in chosen.items() if k in names})
+
+
+def apply_overrides(cfg: RewardConfig, overrides: list[str]) -> RewardConfig:
+    for kv in overrides:
+        k, v = kv.split("=", 1)
+        cur = getattr(cfg, k)
+        setattr(cfg, k, (v.lower() in ("1", "true", "yes")) if isinstance(cur, bool) else type(cur)(v))
+    return cfg
 
 
 def q(x) -> dict:
@@ -47,6 +55,7 @@ def main() -> int:
     ap.add_argument("--resample", required=True, help="answers.jsonl from a different seed")
     ap.add_argument("--calibration", default=None, help="calibration.json with chosen bands")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--reward-override", action="append", default=[], help="RewardConfig field=value")
     args = ap.parse_args()
 
     refs = {r["id"]: r for r in map(json.loads, open(args.gen0))}
@@ -59,6 +68,7 @@ def main() -> int:
         variants[name] = [fn(c["answer"]) for c in cands]
 
     cfg = load_cfg(args.calibration)
+    apply_overrides(cfg, args.reward_override)
     reward = build_reward(args.gen0, cfg=cfg)
     results = {name: reward(prompts, texts, references) for name, texts in variants.items()}
 
