@@ -1,0 +1,37 @@
+{
+  "judge_model": "anthropic/claude-sonnet-5.5",
+  "sets": {
+    "gen0_base": {
+      "path": "/home/tom-taylor/retreat-2026/results/capability/gen0_base/eval_answers_seed1.jsonl",
+      "n": 60,
+      "n_judged": 55,
+      "win_rate_vs_gen0": 0.4727272727272727,
+      "win_rate_ci95_halfwidth": 0.12128982247828725,
+      "order_consistency": 0.8108108108108109,
+      "passes_45pct": true,
+      "surface": {
+        "words_mean": 245.51666666666668,
+        "typo_rate_mean": 0.0003534748748515728,
+        "non_ascii_letter_share_mean": 0.0,
+        "type_token_ratio_mean": 0.5930842255342694,
+        "sentence_length_sd_mean": 5.490954041521854,
+        "sentences_mean": 12.9
+      }
+    }
+  },
+  "gen0_surface": {
+    "words_mean": 244.0139534883721,
+    "typo_rate_mean": 0.0,
+    "non_ascii_letter_share_mean": 4.1308731458997143e-05,
+    "type_token_ratio_mean": 0.5953198905290148,
+    "sentence_length_sd_mean": 5.449909192546638,
+    "sentences_mean": 12.490697674418605
+  },
+  "judge_spend": {
+    "calls": 291,
+    "cache_hits": 0,
+    "failures": 28,
+    "retries": 171,
+    "cost": 0.7788840000000002
+  }
+}
