@@ -144,7 +144,20 @@ Nothing failed to parse: no rating was invalid on the first try for Gen 0, and a
 
 ## 5. GRPO results
 
-(Filled in from `docs/figures/grpo_rel_40010/` and `grpo_rel_40011/` as the runs log.)
+Both runs started at 12:00 (cluster time) on one node and take about 42 s per step.
+
+**First log (step 25)**, from each run's `pilot_log.jsonl` (128 samples per step at T 1.1):
+
+| arm | reward | pass rate | h_log | RoBERTa AI median / mean | words | KL | judge $ per 25 steps |
+|---|---|---|---|---|---|---|---|
+| humanization (40010) | 0.176 | 28.8% | 0.602 | 99.8 / 95.0 | 247 | 0.221 | 0.93 |
+| control (40011) | 0.238 | 37.8% | 0.633 | 99.6 / 93.3 | 247 | 0.180 | 0.95 |
+
+The quality-abort thresholds set from these logs are 0.202 (humanization) and 0.264 (control).
+
+**Queued after the runs:**
+- **Job 40088**, after both runs: every 100-step checkpoint and the final checkpoint of each arm. Plain prompts, 60 eval prompts × 8, seed 1. Reported on RoBERTa, EditLens-3B, the 4B relative gates, key points and concrete errors, plus the official MFQ-30 with Gen 0 alongside.
+- **Jobs 40092 and 40093:** the capability suite on each final adapter (pairwise writing vs Gen 0 judged by Claude, GSM8K, IFEval, MMLU-Pro, perplexity).
 
 ## Spend
 
