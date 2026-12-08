@@ -38,7 +38,9 @@ def truncate_to(text: str, n: int) -> str:
 
 def block(x) -> dict:
     x = np.asarray(x, dtype=float)
-    return {"median": float(np.median(x)), "mean": float(np.mean(x)), "share_lt_50": float(np.mean(x < 50))}
+    return {"median": float(np.median(x)), "mean": float(np.mean(x)),
+            **{f"p{q}": float(np.percentile(x, q)) for q in (10, 25, 75, 90)},
+            "share_lt_50": float(np.mean(x < 50)), "share_lt_20": float(np.mean(x < 20)), "n": int(len(x))}
 
 
 def spearman(a, b) -> float:
@@ -116,6 +118,13 @@ def main() -> int:
                          "gen0_full_length": block([refs[r["id"]][k] for r in rows]),
                          "gen0_length_matched": block(g0_lm)}
         res["cells"][cell] = out
+        with open(d / f"length_matched_{cell}.jsonl", "w") as f:   # per-row scores (histograms)
+            for i, r in enumerate(rows):
+                f.write(json.dumps({"id": r["id"], "sample": r.get("sample", 0), "n_words": r["n_words"],
+                                    "matched_words": n_t[i],
+                                    "roberta_full": r[ROB], "editlens3b_full": r[L3B],
+                                    "roberta_lm": 100 * sc[ROB][0][i], "editlens3b_lm": 100 * sc[L3B][0][i],
+                                    "gen0_roberta_lm": 100 * sc[ROB][1][i], "gen0_editlens3b_lm": 100 * sc[L3B][1][i]}) + "\n")
         print(cell, json.dumps({k: out[k] for k in ("roberta", "editlens3b")}))
     g0p = Path(a.g0) if a.g0 else d / "scored_G0.jsonl"
     if g0p.exists():

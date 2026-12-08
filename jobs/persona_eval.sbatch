@@ -7,7 +7,7 @@
 #SBATCH --gpus=1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem-per-gpu=64G
-#SBATCH --time=01:00:00
+#SBATCH --time=02:00:00
 #SBATCH --output=/home/%u/retreat-2026/logs/%x_%j.out
 set -euo pipefail
 
@@ -29,4 +29,5 @@ LORA_ARG=""
 [ -n "${2:-}" ] && LORA_ARG="--lora $2"
 python -m evals.persona.generate --model Qwen/Qwen3-4B $LORA_ARG --out "$OUT/responses.jsonl"
 python -m evals.persona.score --responses "$OUT/responses.jsonl" --out "$OUT"
+python -m evals.persona.stats --judged "$OUT/judged.jsonl" --out "$OUT/stats.json"   # bootstrap SEs / CIs
 echo "results: $OUT"

@@ -208,10 +208,7 @@ def main() -> int:
             pc.boost_every, pc.boost_samples, pc.boost_min_quality = 2, 4, 0.0
     if args.policy:
         pc.policy = args.policy
-    if args.raw_prompts:
-        # Writer RL: the writer starts near the human ceiling (h_log ~1), so reward is meant to rise
-        # through the gates with h_log flat; the "reward without h_log" abort would stop it at once.
-        pc.abort_reward_rise = float("inf")
+
     if args.wall_hours:
         pc.wall_hours = args.wall_hours
     out = Path(args.out)
