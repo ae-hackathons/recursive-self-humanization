@@ -94,6 +94,7 @@ class RewardConfig:
     # 0 = score the whole text (pilot behaviour). Chosen in evals/window_analysis.py.
     window_words: int = 0
     window_stride: int = 0             # 0 = window_words // 2
+    log_nli_coverage: bool = True      # compute the (diagnostic) NLI coverage even when its gate is off
 
 
 # ----------------------------------------------------------------------------
@@ -295,13 +296,14 @@ def key_points(ref_sents: list[str], cfg: RewardConfig) -> list[str]:
 
 
 def nli_parts(
-    cand_sents: Sequence[list[str]], ref_sents: Sequence[list[str]], nli: NLIModel, cfg: RewardConfig
+    cand_sents: Sequence[list[str]], ref_sents: Sequence[list[str]], nli: NLIModel, cfg: RewardConfig,
+    coverage: bool = True,
 ) -> list[dict]:
     """Key-point coverage and NLI-flagged contradicting sentence indices, batched."""
     pairs: list[tuple[str, str]] = []
     index: list[tuple[int, str, int]] = []
     for i, (c_sents, r_sents) in enumerate(zip(cand_sents, ref_sents)):
-        keys = key_points(r_sents, cfg)
+        keys = key_points(r_sents, cfg) if coverage else []
         c_wins = windows(c_sents, cfg.nli_window_sentences)
         for k, key in enumerate(keys):            # entailment: candidate ⊨ reference key point
             for w in c_wins:
@@ -325,7 +327,7 @@ def nli_parts(
         elif p_c > cfg.contradiction_threshold:
             con[i].add(item)
     return [
-        {"coverage": (sum(c.values()) / len(c)) if c else 0.0, "nli_flagged": con[i]}
+        {"coverage": (sum(c.values()) / len(c)) if c else float("nan"), "nli_flagged": con[i]}
         for i, c in enumerate(cov)
     ]
 
@@ -364,6 +366,24 @@ class HumanizationReward:
         self.judge = judge
         self.typo = TypoChecker(known_words)
 
+    def prescreen(self, candidates: Sequence[str], references: Sequence[str]) -> list[dict]:
+        """Detector + judge-free gates only: an upper bound on the full reward.
+
+        Every judge/NLI gate is ≤ 1, so reward ≤ h_log × length × ending × surface.
+        """
+        cfg = self.cfg
+        human = self.human_scorer(list(candidates))
+        out = []
+        for c, r, h in zip(candidates, references, human):
+            sg = surface_gates(c, r, self.typo, cfg)
+            surface = sg["invisible_gate"] * sg["non_ascii_gate"] * sg["typo_gate"] * sg["non_latin_gate"]
+            lg = length_gate(n_words(normalize(c)), n_words(normalize(r)), cfg)
+            eg = 1.0 if ends_with_complete_sentence(c) else 0.0
+            hl = h_log(float(h), cfg.log_floor)
+            out.append({"h_log": hl, "human_score": float(h), "length_gate": lg, "ending_gate": eg,
+                        "surface_gate": surface, "upper_bound": hl * lg * eg * surface})
+        return out
+
     def __call__(
         self, prompts: Sequence[str], candidates: Sequence[str], references: Sequence[str]
     ) -> list[RewardResult]:
@@ -378,7 +398,7 @@ class HumanizationReward:
         # Whole-text EditLens score as well (what an outside user of the detector would see).
         human_full = (self.full_human_scorer(list(candidates)) if self.human_scorer is not self.full_human_scorer
                       else human)
-        nli = nli_parts(cand_s, ref_s, self.nli, cfg)
+        nli = nli_parts(cand_s, ref_s, self.nli, cfg, coverage=cfg.use_nli_coverage or cfg.log_nli_coverage)
         verdicts: list = [None] * len(candidates)
         if self.judge is not None and cfg.use_judge:
             verdicts = list(self.judge(list(prompts), keys, cand_s, ref_n, cand_n))

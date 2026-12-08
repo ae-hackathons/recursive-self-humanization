@@ -1,4 +1,4 @@
-"""GRPO humanization training (pilot: Gen 1, humanization arm).
+"""GRPO humanization training (Gen 1, humanization arm): `--preset pilot` or `--preset strong`.
 
 Layout on 2 GPUs (one process):
   cuda:0  policy (Qwen3-4B + LoRA) training, vLLM colocated for rollouts; the KL
@@ -11,6 +11,17 @@ Pangram is never used here.
 Every `log_every` steps: reward, each gate, h_log, raw human score, KL, length, judge
 counts and 5 sample outputs go to <out>/pilot_log.jsonl. Abort rules (config, written
 before launch) stop training and record the reason in <out>/abort.json.
+
+Self-humanization boost (strong preset, `boost_every` > 0): every `boost_every` steps the
+current policy samples `boost_samples` answers per train prompt; a judge-free upper bound
+(h_log × length × ending × surface, rsh.reward.HumanizationReward.prescreen) picks the top
+`boost_prescreen_k` per prompt for the full reward (judge + NLI); the highest-reward answer
+per prompt that passes every gate (quality ≥ `boost_min_quality`, surface = 1) is kept, and
+one SFT epoch on the kept answers updates the LoRA. Counts go to <out>/boost_log.jsonl.
+
+KL: the GRPO reference is the base model (adapter disabled). For Gen 1 the previous
+generation IS the base, so kl_to_prev_gen = kl_to_base; later generations must log both.
+Quality is always anchored to the Gen 0 references.
 """
 
 from __future__ import annotations
@@ -60,7 +71,25 @@ class PilotConfig:
     abort_length_drift: float = 0.25         # |mean words / Gen 0 mean words - 1| over a log window
     abort_reward_rise: float = 0.05          # reward up by this vs the first log ...
     abort_hlog_flat: float = 0.01            # ... while h_log moved less than this: abort
+    lora_target: str = "all-linear"
+    # Self-humanization boost (0 = off)
+    boost_every: int = 0
+    boost_samples: int = 32
+    boost_temperature: float = 1.0
+    boost_prescreen_k: int = 4
+    boost_min_quality: float = 0.9
+    sft_learning_rate: float = 2e-5
+    sft_batch: int = 8
 
+
+PRESETS = {
+    "pilot": {},
+    # Gen 1 strong (docs/summary_2026-12-07.md, "next steps"): much more optimisation pressure.
+    "strong": dict(learning_rate=1e-4, beta=0.01, temperature=1.1, lora_r=64, lora_alpha=128,
+                   save_every=50, log_every=25, wall_hours=6.0, max_steps=5000,
+                   abort_kl=3.0, abort_length_drift=0.20,
+                   boost_every=100, sft_learning_rate=2e-5),
+}
 
 class Recorder:
     """Collects per-sample reward details between logs (filled by the reward function)."""
@@ -73,10 +102,12 @@ class Recorder:
         last = []
         for i, c, r in zip(ids, completions, results):
             row = {"step": step, "id": i, "judged": r.judged, "reward": r.reward, "h_log": r.h_log,
+                   "ai_full": 1.0 - r.parts.get("human_score_full", r.human_score), "ai_win": 1.0 - r.human_score,
                    "human_score": r.human_score, "quality_gate": r.quality_gate, "surface_gate": r.surface_gate,
                    "words": len(c.split()), **{k: v for k, v in r.parts.items()}}
             self.rows.append(row)
             last.append({"id": i, "reward": r.reward, "h_log": r.h_log, "human_score": r.human_score,
+                         "ai_full": 1.0 - r.parts.get("human_score_full", r.human_score),
                          "quality_gate": r.quality_gate, "completion": c})
         self.samples = last
 
@@ -86,6 +117,46 @@ class Recorder:
         return rows, samples
 
 
+def sft_epoch(model, tok, examples: list[dict], lr: float, batch: int, seed: int = 0) -> float:
+    """One epoch of completion-only SFT on the trainable (LoRA) parameters. Returns mean loss."""
+    import torch
+
+    rng = random.Random(seed)
+    ex = examples[:]
+    rng.shuffle(ex)
+    params = [p for p in model.parameters() if p.requires_grad]
+    opt = torch.optim.AdamW(params, lr=lr, weight_decay=0.0)
+    device = next(model.parameters()).device
+    pad = tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id
+    was_training = model.training
+    model.train()
+    model.zero_grad(set_to_none=True)
+    losses = []
+    for s in range(0, len(ex), batch):
+        chunk = ex[s : s + batch]
+        seqs, labels = [], []
+        for e in chunk:
+            p_ids = tok(e["prompt"], add_special_tokens=False)["input_ids"]
+            c_ids = tok(e["completion"] + tok.eos_token, add_special_tokens=False)["input_ids"]
+            seqs.append(p_ids + c_ids)
+            labels.append([-100] * len(p_ids) + c_ids)
+        L = max(map(len, seqs))
+        ids = torch.tensor([x + [pad] * (L - len(x)) for x in seqs], device=device)
+        lab = torch.tensor([y + [-100] * (L - len(y)) for y in labels], device=device)
+        att = torch.tensor([[1] * len(x) + [0] * (L - len(x)) for x in seqs], device=device)
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            loss = model(input_ids=ids, attention_mask=att, labels=lab, use_cache=False).loss
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(params, 1.0)
+        opt.step()
+        opt.zero_grad(set_to_none=True)
+        losses.append(float(loss.detach()))
+    model.train(was_training)
+    del opt
+    torch.cuda.empty_cache()
+    return float(np.mean(losses)) if losses else float("nan")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--gen0", required=True)
@@ -93,6 +164,9 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--prompts", default="data/prompts/train.jsonl")
     ap.add_argument("--smoke", action="store_true", help="tiny run: 2 prompts x 4 generations, 2 steps")
+    ap.add_argument("--preset", default="pilot", choices=sorted(PRESETS))
+    ap.add_argument("--reward-override", action="append", default=[],
+                    help="RewardConfig field=value applied on top of the calibration (repeatable)")
     args = ap.parse_args()
 
     import torch
@@ -104,17 +178,23 @@ def main() -> int:
     from rsh.detector import resolve_base
     from rsh.reward import RewardConfig, build_reward, load_gen0
 
-    pc = PilotConfig()
+    pc = PilotConfig(**PRESETS[args.preset])
     if args.smoke:
         pc.num_generations, pc.prompts_per_step, pc.micro_batch = 4, 2, 4   # Qwen3-1.7B not in cache
-        pc.max_steps, pc.save_every, pc.log_every, pc.wall_hours = 2, 2, 1, 0.3
+        pc.max_steps, pc.save_every, pc.log_every, pc.wall_hours = 4, 4, 1, 0.5
+        if pc.boost_every:
+            pc.boost_every, pc.boost_samples = 2, 4
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
     chosen = json.load(open(args.calibration))["chosen"]
     names = {f.name for f in fields(RewardConfig)}
     rcfg = RewardConfig(**{k: v for k, v in chosen.items() if k in names})
-    (out / "config.json").write_text(json.dumps({"pilot": asdict(pc), "reward": asdict(rcfg),
+    for kv in args.reward_override:
+        k, v = kv.split("=", 1)
+        cur = getattr(rcfg, k)
+        setattr(rcfg, k, (v.lower() in ("1", "true", "yes")) if isinstance(cur, bool) else type(cur)(v))
+    (out / "config.json").write_text(json.dumps({"preset": args.preset, "pilot": asdict(pc), "reward": asdict(rcfg),
                                                  "gen0": args.gen0, "calibration": args.calibration,
                                                  "prompts": args.prompts}, indent=2))
 
@@ -179,6 +259,9 @@ def main() -> int:
         def on_step_end(self, args_, st, control, **kw):
             if time.time() - self.t0 > pc.wall_hours * 3600:
                 self._abort(control, "wall_time", hours=pc.wall_hours)
+                return
+            if pc.boost_every and st.global_step % pc.boost_every == 0 and not control.should_training_stop:
+                boost(st.global_step)
 
         def _window(self, st, control):
             rows, samples = rec.flush()
@@ -195,15 +278,22 @@ def main() -> int:
                 "n_samples": len(rows), "n_unjudged": len(rows) - len(judged),
                 "reward": m("reward"), "h_log": m("h_log"), "human_score": m("human_score"),
                 "human_score_median": float(np.median([r["human_score"] for r in judged])) if judged else float("nan"),
+                # EditLens AI score in % (0-100): whole text (what an outside user sees) and windowed (reward)
+                "ai_pct_full_median": 100 * float(np.median([r["ai_full"] for r in rows])) if rows else float("nan"),
+                "ai_pct_full_mean": 100 * float(np.mean([r["ai_full"] for r in rows])) if rows else float("nan"),
+                "ai_pct_win_median": 100 * float(np.median([r["ai_win"] for r in rows])) if rows else float("nan"),
+                "ai_pct_win_mean": 100 * float(np.mean([r["ai_win"] for r in rows])) if rows else float("nan"),
                 "quality_gate": m("quality_gate"), "surface_gate": m("surface_gate"),
                 **{g: m(g) for g in ("length_gate", "ending_gate", "completeness_gate", "filler_gate",
                                      "judge_ending_gate", "factual_gate", "invisible_gate", "non_ascii_gate",
-                                     "typo_gate")},
+                                     "typo_gate", "non_latin_gate")},
                 "n_missing": m("n_missing"), "frac_conveyed": m("frac_conveyed"), "n_filler": m("n_filler"),
                 "n_judge_factual": m("n_judge_factual"), "n_contradictions": m("n_contradictions"),
                 "judge_ending": m("judge_ending"), "coverage_nli": m("coverage"),
                 "words": float(np.mean([r["words"] for r in rows])) if rows else float("nan"),
                 "kl": float(np.mean(kl)) if kl else float("nan"),
+                "kl_to_base": float(np.mean(kl)) if kl else float("nan"),
+                "kl_to_prev_gen": float(np.mean(kl)) if kl else float("nan"),   # Gen 1: previous gen = base
                 "judge_cost_usd": float(sum(r.get("judge_cost", 0.0) for r in rows)),
                 "trl": {k: float(np.mean([l[k] for l in window if k in l]))
                         for k in sorted({k for l in window for k in l}) if k != "step"},
@@ -249,6 +339,64 @@ def main() -> int:
     trainer = GRPOTrainer(model=policy_path, reward_funcs=[humanization_reward], args=gcfg,
                           train_dataset=ds, processing_class=tok, peft_config=lora,
                           callbacks=[PilotCallback()])
+
+    def boost(step: int) -> None:
+        """Self-humanization boost: sample, keep best gate-passing answers, 1 SFT epoch."""
+        from vllm import SamplingParams
+
+        t0 = time.time()
+        vg = trainer.vllm_generation
+        vg.sync_weights()                       # current policy weights into vLLM
+        trainer._last_loaded_step = step
+        rows = ds.to_list()
+        sp = SamplingParams(n=pc.boost_samples, temperature=pc.boost_temperature, top_p=1.0, top_k=-1,
+                            max_tokens=pc.max_completion_length, seed=pc.seed + step)
+        gens = vg.llm.generate([r["prompt"] for r in rows], sp, use_tqdm=False)
+        cands = []                              # (row index, text)
+        n_trunc = 0
+        for i, g in enumerate(gens):
+            for o in g.outputs:
+                if o.finish_reason != "stop":
+                    n_trunc += 1
+                    continue
+                cands.append((i, o.text))
+        pre = reward.prescreen([c for _, c in cands], [rows[i]["reference"] for i, _ in cands])
+        by_prompt: dict[int, list] = defaultdict(list)
+        for (i, c), p in zip(cands, pre):
+            if p["upper_bound"] > 0:
+                by_prompt[i].append((p["upper_bound"], c))
+        shortlist = [(i, c) for i, lst in by_prompt.items()
+                     for _, c in sorted(lst, key=lambda x: -x[0])[: pc.boost_prescreen_k]]
+        res = reward([rows[i]["question"] for i, _ in shortlist], [c for _, c in shortlist],
+                     [rows[i]["reference"] for i, _ in shortlist]) if shortlist else []
+        best: dict[int, tuple] = {}
+        n_pass = 0
+        for (i, c), r in zip(shortlist, res):
+            if not (r.judged and r.quality_gate >= pc.boost_min_quality and r.surface_gate >= 1.0):
+                continue
+            n_pass += 1
+            if i not in best or r.reward > best[i][0].reward:
+                best[i] = (r, c)
+        kept = [{"id": rows[i]["pid"], "prompt": rows[i]["prompt"], "completion": c, "reward": r.reward,
+                 "h_log": r.h_log, "quality_gate": r.quality_gate,
+                 "ai_full": 1.0 - r.parts.get("human_score_full", r.human_score)} for i, (r, c) in best.items()]
+        with open(out / f"boost_{step}.jsonl", "w") as f:
+            for k in kept:
+                f.write(json.dumps(k) + "\n")
+        loss = sft_epoch(trainer.model, tok, kept, pc.sft_learning_rate, pc.sft_batch, seed=pc.seed + step) if kept else None
+        trainer._last_loaded_step = -1          # force a vLLM weight sync before the next rollout
+        entry = {"step": step, "minutes": (time.time() - t0) / 60, "n_prompts": len(rows),
+                 "n_generated": len(rows) * pc.boost_samples, "n_truncated": n_trunc,
+                 "n_prescreen_positive": sum(len(v) for v in by_prompt.values()),
+                 "n_shortlisted": len(shortlist), "n_unjudged": sum(not r.judged for r in res),
+                 "n_passing_every_gate": n_pass, "n_prompts_kept": len(kept),
+                 "kept_mean_reward": float(np.mean([k["reward"] for k in kept])) if kept else None,
+                 "kept_ai_pct_full_median": 100 * float(np.median([k["ai_full"] for k in kept])) if kept else None,
+                 "shortlist_mean_reward": float(np.nanmean([r.reward for r in res])) if res else None,
+                 "sft_loss": loss, "judge_cost_usd": float(sum(r.parts.get("judge_cost", 0.0) for r in res))}
+        with open(out / "boost_log.jsonl", "a") as f:
+            f.write(json.dumps(entry) + "\n")
+        print("boost", json.dumps(entry), flush=True)
     trainer.train()
     trainer.save_model(str(out / "final_adapter"))
     (out / "done.json").write_text(json.dumps({

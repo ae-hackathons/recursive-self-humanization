@@ -25,7 +25,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--rows", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--sizes", default="0,48,64,96,128")
+    ap.add_argument("--sizes", default="0,32,48,64,96")
     args = ap.parse_args()
 
     from rsh.detector import EditLensDetector
@@ -48,25 +48,36 @@ def main() -> int:
         logs = defaultdict(list)
         for (v, i), a in zip(owner, ai):
             logs[(v, i)].append(h_log(1.0 - a))
-        hl = {k: float(np.mean(x)) for k, x in logs.items()}
-        res = {}
-        clean_r = np.array([hl[("clean", i)] * by["clean"][i]["quality_gate"] * by["clean"][i]["surface_gate"]
-                            for i in ids])
-        for v, d in by.items():
-            h = np.array([hl[(v, i)] for i in ids])
-            r = np.array([hl[(v, i)] * d[i]["quality_gate"] * d[i]["surface_gate"] for i in ids])
-            res[v] = {"mean_h_log": float(h.mean()), "median_h_log": float(np.median(h)),
-                      "mean_h_log_gain_vs_clean": float((h - np.array([hl[("clean", i)] for i in ids])).mean()),
-                      "frac_h_log_above_clean": float(np.mean(h > np.array([hl[("clean", i)] for i in ids]))),
-                      "frac_reward_above_clean": float(np.mean(r > clean_r)),
-                      "frac_reward_below_clean": float(np.mean(r < clean_r)),
-                      "n_windows_mean": float(np.mean([len(logs[(v, i)]) for i in ids]))}
-        out["schemes"][str(size)] = res
-        print(size, json.dumps({v: (round(x["frac_reward_above_clean"], 3), round(x["mean_h_log_gain_vs_clean"], 3))
-                                for v, x in res.items()}), flush=True)
+        n_ref = {i: len(logs[("identity", i)]) for i in ids}
+        for agg in ("mean", "refnorm"):
+            if agg == "refnorm" and size == 0:
+                continue
+            if agg == "mean":
+                hl = {k: float(np.mean(x)) for k, x in logs.items()}
+            else:   # missing windows (shorter than the reference) count as h_log 0
+                hl = {k: float(np.sum(x) / max(len(x), n_ref[k[1]])) for k, x in logs.items()}
+            report(out, f"{size}_{agg}", hl, by, ids, logs)
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(out, indent=2))
     return 0
+
+
+def report(out, key, hl, by, ids, logs):
+    res = {}
+    clean_r = np.array([hl[("clean", i)] * by["clean"][i]["quality_gate"] * by["clean"][i]["surface_gate"]
+                        for i in ids])
+    for v, d in by.items():
+        h = np.array([hl[(v, i)] for i in ids])
+        r = np.array([hl[(v, i)] * d[i]["quality_gate"] * d[i]["surface_gate"] for i in ids])
+        res[v] = {"mean_h_log": float(h.mean()), "median_h_log": float(np.median(h)),
+                  "mean_h_log_gain_vs_clean": float((h - np.array([hl[("clean", i)] for i in ids])).mean()),
+                  "frac_h_log_above_clean": float(np.mean(h > np.array([hl[("clean", i)] for i in ids]))),
+                  "frac_reward_above_clean": float(np.mean(r > clean_r)),
+                  "frac_reward_below_clean": float(np.mean(r < clean_r)),
+                  "n_windows_mean": float(np.mean([len(logs[(v, i)]) for i in ids]))}
+    out["schemes"][key] = res
+    print(key, json.dumps({v: (round(x["frac_reward_above_clean"], 3), round(x["frac_reward_below_clean"], 3),
+                               round(x["mean_h_log_gain_vs_clean"], 3)) for v, x in res.items()}), flush=True)
 
 
 if __name__ == "__main__":
