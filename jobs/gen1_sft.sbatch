@@ -31,7 +31,8 @@ set -a; . "$PROJ/.env"; set +a   # OPENROUTER_API_KEY (chmod 600, never echoed)
 cd "$PROJ/repo"
 git rev-parse HEAD > "$OUT/git_commit.txt"; git status --short >> "$OUT/git_commit.txt"
 echo "probe=$PROBE thresholds=$THR" > "$OUT/inputs.txt"
-$PY -m evals.probes.select_sft --scored "$PROBE/train/scored_WRITER.jsonl" --thresholds "$THR" --both --loose-length \
+SC=$PROBE/train/scored_WRITER_loose.jsonl; [ -f "$SC" ] || SC=$PROBE/train/scored_WRITER.jsonl   # with rejudged in-band samples
+$PY -m evals.probes.select_sft --scored "$SC" --thresholds "$THR" --both --loose-length \
   --out "$OUT/sft_data.jsonl"
 $PY -m rsh.sft --data "$OUT/sft_data.jsonl" --out "$CK"
 cp "$CK/sft_summary.json" "$OUT/"
