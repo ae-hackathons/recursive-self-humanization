@@ -47,5 +47,18 @@ $PY -m evals.probes.yield_extras --scored "$OUT/eval/scored_SFT.jsonl" --gen0 "$
 $PY -m evals.probes.yield_extras --scored "$OUT/eval/scored_SFT.jsonl" --gen0 "$GEN0" --thresholds "$THR" \
   --loose-length --out "$OUT/eval/extras_SFT_loose.json"
 $PY -m evals.probes.length_matched --dir "$OUT/eval" --cells SFT
+# length distribution vs Gen 0 (decides the GRPO length gate: hard 90-115% band, or the soft band
+# 75/85-120/130% if > 30% of samples fall outside the hard band)
+$PY - "$OUT/eval/scored_SFT.jsonl" "$OUT/eval/length_band_report.json" <<'PYEOF'
+import json, sys
+import numpy as np
+r = np.array([x["n_words"] / x["target_words"] for x in map(json.loads, open(sys.argv[1]))])
+out = {"n": len(r), "ratio_median": float(np.median(r)), "ratio_p10_p90": [float(np.percentile(r, 10)), float(np.percentile(r, 90))],
+       "share_below_0.90": float(np.mean(r < 0.90)), "share_above_1.15": float(np.mean(r > 1.15)),
+       "share_outside_0.90_1.15": float(np.mean((r < 0.90) | (r > 1.15))),
+       "share_inside_soft_full_0.85_1.20": float(np.mean((r >= 0.85) & (r <= 1.20))),
+       "use_soft_band": bool(np.mean((r < 0.90) | (r > 1.15)) > 0.30)}
+json.dump(out, open(sys.argv[2], "w"), indent=2); print(out)
+PYEOF
 echo "adapter: $CK/adapter"
 echo "results: $OUT"

@@ -76,6 +76,10 @@ class RewardConfig:
     # Hard floor: reward 0 below this share of the reference word count (0 = off, old
     # symmetric band). Shorter text gets a detector bonus, so no shortening is allowed.
     length_floor: float = 0.90
+    # Soft length band (off when empty): "lo0,lo1,hi1,hi0" = credit 0 at <= lo0, rising linearly to 1
+    # at lo1, 1 up to hi1, falling to 0 at hi0 (e.g. "0.75,0.85,1.20,1.30"). With relative gates the
+    # length value then multiplies the reward instead of being a pass/fail gate.
+    length_soft_band: str = ""
     # NLI coverage band (diagnostic; gate only if use_nli_coverage).
     use_nli_coverage: bool = False
     coverage_floor: float = 0.4998
@@ -301,6 +305,15 @@ def length_gate(cand_words: int, ref_words: int, cfg: RewardConfig) -> float:
     if ref_words <= 0:
         return 1.0
     ratio = cand_words / ref_words
+    if cfg.length_soft_band:
+        lo0, lo1, hi1, hi0 = (float(x) for x in cfg.length_soft_band.split(","))
+        if ratio <= lo0 or ratio >= hi0:
+            return 0.0
+        if ratio < lo1:
+            return (ratio - lo0) / (lo1 - lo0)
+        if ratio > hi1:
+            return (hi0 - ratio) / (hi0 - hi1)
+        return 1.0
     if cfg.length_floor > 0:
         if ratio < cfg.length_floor:
             return 0.0
@@ -417,6 +430,10 @@ class HumanizationReward:
             for name in CHEAP_GATES:
                 g = self.thresholds["gates"][name]
                 v = parts[g["key"]]
+                if name == "length" and self.cfg.length_soft_band:
+                    if v <= 0:
+                        return False
+                    continue
                 if not (v >= g["threshold"] if g["direction"] == "higher" else v <= g["threshold"]):
                     return False
             return True
@@ -534,10 +551,14 @@ class HumanizationReward:
                 from rsh.gates import gate_passes
 
                 gp = gate_passes({"judged": True, "parts": parts}, self.thresholds)
+                if cfg.length_soft_band:          # length: multiplier (soft band), not a pass/fail gate
+                    gp["length"] = parts["length_gate"] > 0
                 parts.update({f"rel_{g}": float(ok) for g, ok in gp.items()})
                 parts["abs_quality_gate"], parts["abs_surface_gate"] = quality, surface
                 quality, surface = float(all(gp.values())), 1.0
                 parts["rel_pass"] = quality
+                if cfg.length_soft_band:
+                    quality *= parts["length_gate"]
             results.append(RewardResult(
                 reward=hl * quality * surface, human_score=float(human[i]), h_log=hl,
                 quality_gate=quality, surface_gate=surface, judged=True, parts=parts,

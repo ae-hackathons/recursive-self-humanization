@@ -347,3 +347,13 @@ def test_cascade_skips_judge_for_cheap_gate_failures():
     calls.clear()
     make_reward(judge=counting_judge, judge_cascade=False)([PROMPT, PROMPT], [CLEAN, short], [CLEAN, CLEAN])
     assert calls == [2]
+
+
+def test_soft_length_band():
+    from rsh.reward import length_gate
+
+    c = RewardConfig(length_soft_band="0.75,0.85,1.20,1.30")
+    assert length_gate(80, 100, c) == pytest.approx(0.5)
+    assert length_gate(85, 100, c) == 1.0 and length_gate(120, 100, c) == 1.0
+    assert length_gate(125, 100, c) == pytest.approx(0.5)
+    assert length_gate(74, 100, c) == 0.0 and length_gate(131, 100, c) == 0.0
