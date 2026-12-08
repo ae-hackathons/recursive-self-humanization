@@ -68,6 +68,7 @@ class PilotConfig:
     abort_quality_logs: int = 3
     abort_kl: float = 0.30                   # mean per-token KL over the last `abort_kl_window` steps
     abort_kl_window: int = 5
+    abort_kl_stat: str = "mean"              # "median": robust to one-step KL-estimator spikes
     abort_length_drift: float = 0.25         # |mean words / Gen 0 mean words - 1| over a log window
     abort_reward_rise: float = 0.05          # reward up by this vs the first log ...
     abort_hlog_flat: float = 0.01            # ... while h_log moved less than this: abort
@@ -87,7 +88,8 @@ PRESETS = {
     # Gen 1 strong (docs/summary_2026-12-07.md, "next steps"): much more optimisation pressure.
     "strong": dict(learning_rate=1e-4, beta=0.01, temperature=1.1, lora_r=64, lora_alpha=128,
                    save_every=50, log_every=25, wall_hours=6.0, max_steps=5000,
-                   abort_kl=3.0, abort_length_drift=0.20,
+                   abort_kl=3.0, abort_kl_stat="median",   # job 38330 stopped on ONE step at KL 119
+                   abort_length_drift=0.20,
                    boost_every=100, sft_learning_rate=2e-5),
 }
 
@@ -255,9 +257,15 @@ def main() -> int:
                                                               if isinstance(v, (int, float))}})
             if "kl" in logs:
                 self.kl_hist.append(float(logs["kl"]))
+                if float(logs["kl"]) > pc.abort_kl:   # record single-step spikes (k3 estimator outliers)
+                    with open(out / "kl_spikes.jsonl", "a") as f:
+                        f.write(json.dumps({"step": st.global_step, "kl": float(logs["kl"]),
+                                            "grad_norm": float(logs.get("grad_norm", float("nan")))}) + "\n")
                 w = self.kl_hist[-pc.abort_kl_window:]
-                if len(w) == pc.abort_kl_window and np.mean(w) > pc.abort_kl:
-                    self._abort(control, "kl", kl_window_mean=float(np.mean(w)), threshold=pc.abort_kl)
+                agg = float(np.median(w)) if pc.abort_kl_stat == "median" else float(np.mean(w))
+                if len(w) == pc.abort_kl_window and agg > pc.abort_kl:
+                    self._abort(control, "kl", kl_window_stat=pc.abort_kl_stat, kl_window_value=agg,
+                                kl_window=[float(x) for x in w], threshold=pc.abort_kl)
             if st.global_step % pc.log_every == 0 and st.global_step not in self.logged_steps:
                 self.logged_steps.add(st.global_step)
                 self._window(st, control)

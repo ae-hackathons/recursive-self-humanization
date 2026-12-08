@@ -55,3 +55,12 @@ refers to the whole-text median on held-out prompts.
 - Pairwise technical-writing win rate vs Gen 0 ≥ 45% (Claude, order-swapped).
 - GSM8K / IFEval / MMLU-Pro subset drop ≤ 2 points each.
 - Key-point recall drop ≤ 5%, measured by the reward judge's missing points on the eval prompts.
+
+## Amendment 1 (2026-12-08 ~02:00, before any held-out evaluation)
+Job 38330 stopped at step 64 under the KL rule. Per-step KL was 0.20–0.43 for steps 46–63,
+then **118.8 at step 64** (grad norm 163, clipped to 1.0); reward and length were normal. One
+step pushed the 5-step mean to 24.0. That pattern points to an outlier token in TRL's per-token
+KL estimator, not real drift. The rule is unchanged (KL > 3.0), but it now uses the **median**
+of the last 5 steps, and every step with KL > 3 is recorded in `kl_spikes.jsonl`. The run was
+restarted from scratch (job in the summary). Job 38330's checkpoints 50 and 64 are kept for
+reference.
