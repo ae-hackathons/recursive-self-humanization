@@ -177,8 +177,9 @@ def main() -> int:
     ap.add_argument("--wall-hours", type=float, default=None, help="override the preset's wall-time stop")
     ap.add_argument("--policy", default=None, help="override the preset's policy model (e.g. Qwen/Qwen3-14B)")
     ap.add_argument("--abort-pass-ratio", type=float, default=0.0,
-                    help="relative gates: abort when the rolling pass rate < this x the family's G0 pass rate "
-                         "for `abort_quality_logs` logs (replaces abort_quality_below)")
+                    help="relative gates: abort when the logged pass rate < this x the pass rate of the run's "
+                         "first log (rollout temperature, starting policy) for `abort_quality_logs` logs "
+                         "(replaces abort_quality_below)")
     ap.add_argument("--reward-override", action="append", default=[],
                     help="RewardConfig field=value applied on top of the calibration (repeatable)")
     ap.add_argument("--init-adapter", default=None,
@@ -215,11 +216,9 @@ def main() -> int:
         k, v = kv.split("=", 1)
         cur = getattr(rcfg, k)
         setattr(rcfg, k, (v.lower() in ("1", "true", "yes")) if isinstance(cur, bool) else type(cur)(v))
-    if rcfg.gate_thresholds:
-        g0_pass = json.load(open(rcfg.gate_thresholds)).get("family_g0_pass_rate")
-        if args.abort_pass_ratio > 0:
-            assert g0_pass, "thresholds file needs family_g0_pass_rate for --abort-pass-ratio"
-            pc.abort_quality_below = args.abort_pass_ratio * g0_pass
+    if args.abort_pass_ratio > 0:
+        assert rcfg.gate_thresholds, "--abort-pass-ratio needs relative gates (gate_thresholds)"
+        pc.abort_quality_below = float("nan")   # set from the first log (see PilotCallback._window)
     (out / "config.json").write_text(json.dumps({"preset": args.preset, "arm": args.arm, "detector": args.detector,
                                                  "init_adapter": args.init_adapter,
                                                  "control_calibration": args.control_calibration, "pilot": asdict(pc), "reward": asdict(rcfg),
@@ -352,6 +351,11 @@ def main() -> int:
                 f.write(json.dumps(entry) + "\n")
 
             # Abort rules
+            if args.abort_pass_ratio > 0 and len(self.logs) == 1:
+                pc.abort_quality_below = args.abort_pass_ratio * entry["quality_gate"]
+                (out / "abort_quality_threshold.json").write_text(json.dumps({
+                    "first_log_step": entry["step"], "first_log_pass_rate": entry["quality_gate"],
+                    "ratio": args.abort_pass_ratio, "abort_quality_below": pc.abort_quality_below}, indent=2))
             self.low_quality_streak = self.low_quality_streak + 1 if entry["quality_gate"] < pc.abort_quality_below else 0
             if self.low_quality_streak >= pc.abort_quality_logs:
                 self._abort(control, "quality", streak=self.low_quality_streak, quality=entry["quality_gate"])

@@ -1,7 +1,7 @@
 #!/bin/bash
 # GRPO with relative gates (rsh/gates.py) against EditLens-RoBERTa, or the matched random-detector
 # control. Strong preset (lr 1e-4, beta 0.01, boost every 100 steps), same aborts as run 38408
-# except the quality abort, which becomes: pass rate < 0.7 x the family's G0 pass rate for 3 logs.
+# except the quality abort, which becomes: pass rate < 0.7 x the run's first-log pass rate for 3 logs.
 # 2 GPUs: policy + colocated vLLM on GPU 0; detector + NLI on GPU 1; judge via OpenRouter.
 #   sbatch jobs/grpo_relative.sbatch <humanization|random_control> <gen0_jobid> <calibration_jobid> \
 #          <thresholds.json> [control_calibration.json|-] [init_adapter|-] [policy=Qwen/Qwen3-4B] [wall_hours=9]
