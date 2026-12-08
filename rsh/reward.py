@@ -306,7 +306,7 @@ def length_gate(cand_words: int, ref_words: int, cfg: RewardConfig) -> float:
         return 1.0
     ratio = cand_words / ref_words
     if cfg.length_soft_band:
-        lo0, lo1, hi1, hi0 = (float(x) for x in cfg.length_soft_band.split(","))
+        lo0, lo1, hi1, hi0 = (float(x) for x in re.split(r"[,:]", cfg.length_soft_band))
         if ratio <= lo0 or ratio >= hi0:
             return 0.0
         if ratio < lo1:

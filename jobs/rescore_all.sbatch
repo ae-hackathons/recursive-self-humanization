@@ -52,8 +52,8 @@ for d in "$R"/standalone/*_*/; do
   n=$(basename "$d"); name=${n%_*}
   cpc "$d/scored_$name.jsonl" "$OUT/scored_standalone_$n.jsonl"
 done
-for f in "$R"/writer_rl_eval/41046/scored_rl_step*.jsonl; do
-  [ -f "$f" ] && cpc "$f" "$OUT/scored_writer_rl_41046_$(basename "$f" .jsonl | sed 's/^scored_//').jsonl"
+for f in "$R"/writer_rl_eval/41181/scored_rl_step*.jsonl; do
+  [ -f "$f" ] && cpc "$f" "$OUT/scored_writer_rl_41181_$(basename "$f" .jsonl | sed 's/^scored_//').jsonl"
 done
 C4=$(ls "$OUT" | sed -n 's/^scored_\(.*\)\.jsonl$/\1/p' | grep -v '^gen0_reference$\|^G0$')
 C14=$(ls "$OUT/14B" | sed -n 's/^scored_\(.*\)\.jsonl$/\1/p' | grep -v '^gen0_reference$\|^G0$')

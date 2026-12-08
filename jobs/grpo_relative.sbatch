@@ -50,7 +50,7 @@ EXTRA=()
 [ "$INIT" != "-" ] && EXTRA+=(--init-adapter "$INIT")
 [ -n "${RAW_PROMPTS:-}" ] && EXTRA+=(--raw-prompts "$RAW_PROMPTS")      # writer RL (base-model writer prompts)
 [ -n "${REWARD_DEVICE:-}" ] && EXTRA+=(--reward-device "$REWARD_DEVICE")
-[ -n "${LENGTH_SOFT_BAND:-}" ] && EXTRA+=(--reward-override "length_soft_band=$LENGTH_SOFT_BAND")   # e.g. 0.75,0.85,1.20,1.30
+[ -n "${LENGTH_SOFT_BAND:-}" ] && EXTRA+=(--reward-override "length_soft_band=$LENGTH_SOFT_BAND")   # e.g. 0.75:0.85:1.20:1.30 (colons: sbatch --export splits on commas)
 [ -n "${SMOKE:-}" ] && EXTRA+=(--smoke)   # sbatch --export=ALL,SMOKE=1 ... (4 steps, tiny batches)
 python -m rsh.train_grpo --gen0 "$GEN0" --calibration "$CALIB" --out "$OUT" --preset strong --arm "$ARM" \
   --policy "$POLICY" --wall-hours "$WALL" --abort-pass-ratio 0.7 \
