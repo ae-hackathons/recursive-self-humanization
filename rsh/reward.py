@@ -539,8 +539,13 @@ def editlens_human_scorer(detector) -> Callable[[list[str]], list[float]]:
 
 
 def build_reward(gen0_path: str, cfg: RewardConfig | None = None, with_judge: bool = True,
-                 device: str = "cuda", judge_kwargs: dict | None = None) -> HumanizationReward:
-    """Full reward: EditLens + NLI on `device`, structured judge via OpenRouter, Gen 0 vocabulary."""
+                 device: str = "cuda", judge_kwargs: dict | None = None, detector: str = "editlens",
+                 control_calibration: str | None = None) -> HumanizationReward:
+    """Full reward: detector + NLI on `device`, structured judge via OpenRouter, Gen 0 vocabulary.
+
+    detector="random": control arm (rsh.control), random head on the EditLens base, mapped
+    to EditLens's Gen 0 distribution by the quantile map in `control_calibration`.
+    """
     from rsh.detector import EditLensDetector
 
     judge = None
@@ -549,7 +554,17 @@ def build_reward(gen0_path: str, cfg: RewardConfig | None = None, with_judge: bo
 
         judge = OpenRouterJudge(**(judge_kwargs or {}))
     gen0 = load_gen0(gen0_path)
+    if detector == "editlens":
+        scorer = editlens_human_scorer(EditLensDetector(device=device))
+    elif detector == "random":
+        from rsh.control import QuantileMap, RandomHeadDetector, control_human_scorer
+
+        cal = json.load(open(control_calibration))
+        scorer = control_human_scorer(RandomHeadDetector(seed=cal["seed"], device=device).score,
+                                      QuantileMap.from_json(cal["qmap"]))
+    else:
+        raise ValueError(detector)
     return HumanizationReward(
-        editlens_human_scorer(EditLensDetector(device=device)), HFNLI(device=device), judge=judge, cfg=cfg,
+        scorer, HFNLI(device=device), judge=judge, cfg=cfg,
         known_words=vocab_from_texts(r["answer"] for r in gen0.values()),
     )

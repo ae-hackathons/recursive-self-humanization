@@ -165,6 +165,8 @@ def main() -> int:
     ap.add_argument("--prompts", default="data/prompts/train.jsonl")
     ap.add_argument("--smoke", action="store_true", help="tiny run: 2 prompts x 4 generations, 2 steps")
     ap.add_argument("--preset", default="pilot", choices=sorted(PRESETS))
+    ap.add_argument("--arm", default="humanization", choices=["humanization", "random_control"])
+    ap.add_argument("--control-calibration", default=None, help="rsh.control fit (random_control arm)")
     ap.add_argument("--reward-override", action="append", default=[],
                     help="RewardConfig field=value applied on top of the calibration (repeatable)")
     args = ap.parse_args()
@@ -195,7 +197,8 @@ def main() -> int:
         k, v = kv.split("=", 1)
         cur = getattr(rcfg, k)
         setattr(rcfg, k, (v.lower() in ("1", "true", "yes")) if isinstance(cur, bool) else type(cur)(v))
-    (out / "config.json").write_text(json.dumps({"preset": args.preset, "pilot": asdict(pc), "reward": asdict(rcfg),
+    (out / "config.json").write_text(json.dumps({"preset": args.preset, "arm": args.arm,
+                                                 "control_calibration": args.control_calibration, "pilot": asdict(pc), "reward": asdict(rcfg),
                                                  "gen0": args.gen0, "calibration": args.calibration,
                                                  "prompts": args.prompts}, indent=2))
 
@@ -216,7 +219,9 @@ def main() -> int:
         "question": it["prompt"], "pid": it["id"], "reference": gen0[it["id"]]["answer"],
     } for it in items])
 
-    reward = build_reward(args.gen0, cfg=rcfg, device="cuda:1")
+    reward = build_reward(args.gen0, cfg=rcfg, device="cuda:1",
+                          detector="editlens" if args.arm == "humanization" else "random",
+                          control_calibration=args.control_calibration)
     rec = Recorder()
     state = {"step": 0}
 
