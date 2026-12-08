@@ -1,0 +1,71 @@
+# Samples: Gen 0 vs strong ckpt-50 vs strong ckpt-424 (best); eval prompts, seed 1
+
+Selection: the two prompts where ckpt-424 has the lowest whole-text EditLens AI score, plus one random prompt (seed 0). EditLens AI % = whole text; q = quality gate.
+
+## p0298: What are aerogels and why are they such good insulators? Explain it in 150 to 300 words for a curious reader without a technical background. Write in plain prose paragraphs, without headings, bullet points, code or equations.
+
+### Gen 0 (resample): EditLens AI 86.0% (windowed 81.5%), q 0.50, reward 0.352
+
+Aerogels are a type of ultra-light material that looks a bit like glass but is mostly air. They are made by taking a liquid solution, like a gel, and then replacing the liquid with air. This process makes them incredibly light and full of tiny pores, like a sponge. Because of their structure, aerogels are some of the best insulators available. 
+
+Think of insulation as a way to stop heat from moving. In the winter, you want to keep warm, and in the summer, you want to keep cool. Aerogels work by trapping a lot of air in their tiny spaces. Air is a poor conductor of heat, so it doesn’t carry heat very well. When heat tries to move through the aerogel, it has to travel through all those tiny air pockets, which slows it down a lot. This is why aerogels are so good at keeping things warm or cool.
+
+They’re also very strong for their weight, which makes them useful in many places, like in space suits, buildings, and even in cars. Even though they’re light, they can withstand a lot of pressure. Because of their unique structure, aerogels are not just good insulators—they’re also very versatile. They can be made in different shapes and sizes, and they don’t get very hot or cold themselves, which makes them safe to use in a variety of environments. So, aerogels are like a magical material that helps keep things warm or cool, and they’re way lighter than you’d expect.
+
+### strong ckpt-50: EditLens AI 92.3% (windowed 78.7%), q 0.45, reward 0.154
+
+Aerogels are a type of material that looks like a solid but is mostly empty space. Imagine a material that is 99% air—yes, that’s what aerogels are. They are made by taking a regular solid, like a gel, and then replacing the liquid in it with air. This process leaves behind a structure that is very light and has a lot of tiny holes, like a sponge. Because of these holes, aerogels are incredibly good at keeping things warm or cold. When you put something in a container made of aerogel, like a cup of hot coffee, the material acts like a blanket, trapping the heat inside. The air in the holes doesn’t let the heat escape easily, so the coffee stays hot for a long time. 
+
+Aerogels are also great at keeping things cold. If you put something cold in an aerogel container, the material prevents the cold from escaping, keeping the cold inside. This is why they are used in things like space blankets, insulation for buildings, and even in some refrigerators. Because they are so light and have such a high surface area, they can trap a lot of air, which helps them insulate. Even though they are very light, they are also very strong and can withstand a lot of pressure. That’s why they are used in many different places, from space to homes. In short, aerogels are like magical materials that can keep things warm or cold, making them some of the best insulators in the world.
+
+### strong ckpt-424 (best): EditLens AI 72.2% (windowed 78.7%), q 0.90, reward 0.242
+
+Aerogels are a type of material that's incredibly light and very porous, meaning it's full of tiny holes and spaces. They're often compared to a solid version of a foam, but instead of being made of air, they're made of a solid material like silica or carbon, with most of the weight removed. The result is something that's almost like a solid, but with a lot of empty space inside. These materials are so light that a single cubic centimeter of aerogel can weigh just a few grams, yet it's still strong enough to be used in many different applications.
+
+What makes aerogels such good insulators is their structure. Because they're so full of air pockets, they're really good at trapping heat. In other words, they prevent heat from moving through them. When you put something hot next to an aerogel, the heat can't easily pass through because the air pockets act like tiny bubbles that hold the heat in. This is similar to how a wool sweater keeps you warm—it traps air close to your body. Aerogels are even better at this than regular insulation materials because their pores are so small that they don't let any air move through them, making them one of the best insulators available. They're used in things like space suits, buildings, and even food storage to keep things cold or warm.
+
+## p0053: Please explain: Why does iron rust, and how do coatings prevent it? Aim for 150-300 words of clear prose (no lists, headings, code or formulas).
+
+### Gen 0 (resample): EditLens AI 100.0% (windowed 90.0%), q 1.00, reward 0.833
+
+Iron rusts because it reacts with oxygen and water in the presence of moisture, forming iron oxide, which is what we commonly know as rust. This process is a type of oxidation, where iron loses electrons to oxygen, leading to the formation of a reddish-brown compound. Rust not only weakens the structure of iron but also can cause further corrosion if left unchecked. The reaction is accelerated by factors like humidity, salt, and the presence of acids, which can speed up the breakdown of the metal.
+
+To prevent rust, coatings are applied to the surface of iron. These coatings act as a barrier between the metal and the environment, stopping the contact between iron, oxygen, and water. Common coatings include paint, grease, and protective layers like zinc. Paint, for example, forms a thin, protective film that shields the metal from moisture and air. Grease creates a lubricating layer that prevents water from reaching the surface. In some cases, a process called galvanization is used, where a layer of zinc is applied to iron. Zinc is more reactive than iron, so it corrodes first, protecting the underlying metal. This sacrificial protection is especially effective in environments where corrosion is likely.
+
+By blocking the elements that cause rust, these coatings significantly extend the lifespan of iron objects, making them more durable and less prone to degradation. Understanding how rust occurs and how to prevent it helps in maintaining the integrity of structures and materials that rely on iron.
+
+### strong ckpt-50: EditLens AI 92.0% (windowed 81.7%), q 1.00, reward 0.877
+
+Iron rusts because of a chemical reaction that occurs when iron is exposed to oxygen and water. When iron comes into contact with moisture, it begins to oxidize, a process where iron combines with oxygen to form iron oxide, which is what we call rust. This reaction is accelerated by the presence of water and moisture, allowing the reaction to spread across the surface of the metal. As the iron oxide forms, it turns the metal reddish-brown and weakens the structure. Over time, the rust can flake off, leaving the underlying iron exposed, which can then continue the process, leading to further damage.
+
+To prevent this, coatings are applied to the surface of iron. These coatings act as a barrier between the metal and the environment. For example, paint, grease, or protective layers like zinc (as in galvanization) cover the surface, preventing water and oxygen from coming into contact with the iron. When the coating is intact, it stops the oxidation process. However, if the coating is damaged—such as by scratches or weathering—water and oxygen can reach the iron, starting the rusting process again. Some coatings, like those used in galvanization, also provide a sacrificial layer. If the coating is damaged, the zinc layer can oxidize instead of the iron, protecting the metal underneath. In this way, coatings help to slow or stop the rusting process by blocking the elements needed for the reaction to occur.
+
+### strong ckpt-424 (best): EditLens AI 79.1% (windowed 66.9%), q 1.00, reward 0.920
+
+Iron rusts because it reacts with oxygen and water in the environment. Rust is a type of corrosion that occurs when iron metal is exposed to moisture and air. The process begins when water comes into contact with the iron, creating a conductive path for electricity. This allows the iron to react with oxygen in the air, forming a compound called iron oxide, which is commonly known as rust. Rust is not just a simple oxide; it's a hydrated form of iron(III) oxide, which looks like a reddish-brown powder. This reaction is a chemical process, not just a physical one, and it can weaken the metal over time, leading to structural damage.
+
+Coatings prevent rust by creating a barrier between the iron and the environment. These coatings can be things like paint, grease, or a layer of metal like zinc. Paint, for example, forms a thin film over the surface of the metal, keeping it dry and protected. Grease works similarly by creating a lubricating layer that prevents water and oxygen from coming into contact with the metal. In some cases, a metal like zinc is applied to iron, and this is called galvanization. The zinc acts as a sacrificial layer—meaning it corrodes instead of the iron underneath. This protects the iron by forming a protective layer of zinc oxide. Overall, coatings help to stop the rusting process by keeping the metal away from the elements that cause it to corrode.
+
+## p0387: Please explain: How does a thermostat keep a room at a steady temperature? Aim for 150-300 words of clear prose (no lists, headings, code or formulas).
+
+### Gen 0 (resample): EditLens AI 100.0% (windowed 98.0%), q 1.00, reward 0.718
+
+A thermostat is a device designed to maintain a room at a consistent temperature by monitoring and responding to changes in the environment. It works by continuously measuring the current temperature of the room and comparing it to a setpoint, which is the desired temperature the user has chosen. If the room's temperature drops below this setpoint, the thermostat signals the heating system to turn on, warming the space until the temperature returns to the desired level. Conversely, if the temperature rises above the setpoint, the thermostat tells the cooling system to activate, lowering the temperature back to the setpoint. This cycle of heating and cooling ensures that the room remains stable and comfortable.
+
+The thermostat uses a sensor, often a thermistor or a digital temperature sensor, to detect even small changes in temperature. This sensor is typically placed in a location where it can accurately represent the overall temperature of the room. The thermostat's control system then makes decisions based on this data, switching between heating and cooling modes as needed. Modern thermostats may also include features like programmable settings, which allow users to adjust the temperature schedule according to their daily routines, and smart capabilities that can learn user preferences or integrate with home automation systems.
+
+By constantly adjusting the heating or cooling systems, a thermostat prevents extreme fluctuations in temperature, creating a more comfortable and energy-efficient environment. It acts as a feedback loop, ensuring that the room's temperature stays within a narrow range, thus maintaining a steady and consistent climate.
+
+### strong ckpt-50: EditLens AI 100.0% (windowed 99.7%), q 0.21, reward 0.118
+
+A thermostat keeps a room at a steady temperature by continuously monitoring the current temperature and comparing it to the desired setting. When the room’s temperature drops below the set point, the thermostat sends a signal to the heating system, such as a furnace or heater, to turn on. This system then warms the air, which is distributed throughout the room via vents or ducts. Once the room reaches the desired temperature, the thermostat detects that the temperature has risen to the set point and signals the heating system to turn off. This process repeats as needed, ensuring the room stays within the desired range. 
+
+In the case of cooling, the process is similar but involves an air conditioner or air handler. When the room becomes too warm, the thermostat activates the cooling system, which removes heat from the air and circulates cooler air back into the room. Once the temperature returns to the set point, the cooling system turns off. This cycle of heating and cooling continues automatically, maintaining a consistent temperature without requiring manual adjustments. The thermostat acts as a control center, using sensors to make real-time decisions about when to turn systems on or off. By doing so, it ensures the room remains at a steady temperature, providing comfort and efficiency.
+
+### strong ckpt-424 (best): EditLens AI 99.9% (windowed 96.7%), q 1.00, reward 0.753
+
+A thermostat keeps a room at a steady temperature by continuously monitoring the current temperature and comparing it to the desired setting. It does this using a sensor that detects the air temperature in the room. When the temperature drops below the set point, the thermostat sends a signal to turn on the heating system, such as a furnace or a space heater. Conversely, when the temperature rises above the set point, it signals the air conditioner to turn on, thereby cooling the room. This process is repeated automatically, ensuring that the room stays within the desired range.
+
+The thermostat is designed to be precise, often using a digital display and a built-in sensor that provides a accurate reading. It doesn't just turn the system on and off abruptly; instead, it uses a control mechanism that allows the system to run for a short period, then shut off until the temperature starts to rise again. This helps to avoid energy waste and keeps the room comfortable. 
+
+In addition, many modern thermostats have a feature called "smart thermostats," which can learn the user's preferences and adjust the temperature more efficiently. They can also connect to a home network, allowing users to adjust the temperature remotely. Overall, a thermostat is a simple but essential device that helps maintain a consistent and comfortable environment in a home or building.

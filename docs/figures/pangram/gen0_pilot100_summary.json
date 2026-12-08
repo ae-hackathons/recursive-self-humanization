@@ -1,0 +1,52 @@
+{
+  "model": "pangram-4",
+  "cap_usd": "30",
+  "sets": {
+    "gen0": {
+      "path": "../results/heldout_answers/pangram_heldout/gen0_seed0_rescore/answers.jsonl",
+      "n": 100,
+      "version": [
+        "4.1"
+      ],
+      "prediction_short_counts": {
+        "AI": 100
+      },
+      "pct_prediction_short": {
+        "AI": 100.0
+      },
+      "mean_fraction_ai": 1.0,
+      "mean_fraction_ai_assisted": 1.6911644785522664e-40,
+      "mean_fraction_human": 3.1586117988659814e-28,
+      "pct_fraction_ai_ge_0.5": 100.0,
+      "humanizer_score_mean_over_windows": 0.007317272883374244,
+      "humanizer_score_max_over_windows": 0.041854120790958405,
+      "humanizer_score_mean_of_text_max": 0.007317272883374244,
+      "pct_texts_is_humanized": 0.0
+    },
+    "pilot_ckpt100": {
+      "path": "../results/heldout_answers/pangram_heldout/pilot36797_ckpt100/answers.jsonl",
+      "n": 100,
+      "version": [
+        "4.1"
+      ],
+      "prediction_short_counts": {
+        "AI": 100
+      },
+      "pct_prediction_short": {
+        "AI": 100.0
+      },
+      "mean_fraction_ai": 1.0,
+      "mean_fraction_ai_assisted": 1.9143030223607147e-23,
+      "mean_fraction_human": 1.446002589553628e-23,
+      "pct_fraction_ai_ge_0.5": 100.0,
+      "humanizer_score_mean_over_windows": 0.010277032413287089,
+      "humanizer_score_max_over_windows": 0.07332116365432739,
+      "humanizer_score_mean_of_text_max": 0.010277032413287089,
+      "pct_texts_is_humanized": 0.0
+    }
+  },
+  "new_calls": 200,
+  "balance_usd": "244.90000",
+  "project_spend_usd": "30.05000",
+  "stopped": null
+}
