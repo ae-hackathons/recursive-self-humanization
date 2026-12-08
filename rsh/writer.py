@@ -380,9 +380,9 @@ def cmd_generate(a) -> None:
     llm = LLM(model=path, seed=a.seed, gpu_memory_utilization=a.gpu_mem, max_model_len=4096,
               enable_lora=True, max_lora_rank=lora_rank_for_vllm(a.adapter))
     nt = (lambda it: shuffle_notes(it["notes"], it["id"], a.seed)) if a.shuffle_notes else (lambda it: it["notes"])
-    prompts = [WRITER_TEMPLATE.format(question=it["question"], notes=nt(it), words=it["target_words"])
-               for it in items]
-    sps = [SamplingParams(n=a.n, max_tokens=int(it["target_words"] * 2.2) + 64, seed=a.seed,
+    ask = lambda it: int(round(it["target_words"] * a.length_scale))   # words requested in the prompt
+    prompts = [WRITER_TEMPLATE.format(question=it["question"], notes=nt(it), words=ask(it)) for it in items]
+    sps = [SamplingParams(n=a.n, max_tokens=int(ask(it) * 2.2) + 64, seed=a.seed,
                           temperature=a.temperature, top_p=0.95, stop=["\nQuestion:", "\n\n\n"]) for it in items]
     outs = llm.generate(prompts, sps, lora_request=LoRARequest("writer", 1, a.adapter))
     rows = []
@@ -392,10 +392,30 @@ def cmd_generate(a) -> None:
             rows.append({"id": it["id"], "sample": k, "prompt": it.get("prompt", it["question"]), "answer": t,
                          "finish_reason": c.finish_reason, "n_words": n_words(t), "target_words": it["target_words"],
                          "model": WRITER_BASE, "revision": rev, "lora": a.adapter, "seed": a.seed, "n": a.n,
-                         "temperature": a.temperature, "variant": a.variant, "shuffle_notes": a.shuffle_notes})
+                         "temperature": a.temperature, "variant": a.variant, "shuffle_notes": a.shuffle_notes,
+                         "length_scale": a.length_scale})
     write_jsonl(a.out, rows)
     Path(a.out).with_suffix(".prompt_example.txt").write_text(prompts[0])
     print(a.variant, len(rows), "rows; mean words", sum(r["n_words"] for r in rows) / max(len(rows), 1))
+
+
+# ----------------------------------------------------------------------------- writer-RL prompts
+def cmd_rlprompts(a) -> None:
+    """Train prompts for writer RL: {id, prompt (for the judge), writer_prompt (what the writer sees)}."""
+    notes = {r["id"]: r for r in load_jsonl(a.notes)}
+    gen0 = {r["id"]: r for r in load_jsonl(a.gen0)}
+    rows = []
+    for it in load_jsonl(a.prompts):
+        if it["id"] not in notes or it["id"] not in gen0:
+            continue
+        n = notes[it["id"]]["notes"]
+        if a.shuffle_notes:
+            n = shuffle_notes(n, it["id"], a.seed)
+        words = int(round(n_words(gen0[it["id"]]["answer"]) * a.length_scale))
+        rows.append({"id": it["id"], "prompt": it["prompt"],
+                     "writer_prompt": WRITER_TEMPLATE.format(question=it["question"], notes=n, words=words)})
+    write_jsonl(a.out, rows)
+    print(len(rows), "writer-RL prompts")
 
 
 # ----------------------------------------------------------------------------- holdout eval
@@ -497,13 +517,22 @@ def main() -> int:
     g.add_argument("--temperature", type=float, default=0.8)
     g.add_argument("--gpu-mem", type=float, default=0.85)
     g.add_argument("--shuffle-notes", action="store_true")
+    g.add_argument("--length-scale", type=float, default=1.0, help="ask for target_words x this")
+    rp = sub.add_parser("rlprompts")
+    rp.add_argument("--notes", required=True)
+    rp.add_argument("--gen0", required=True)
+    rp.add_argument("--prompts", default="data/prompts/train.jsonl")
+    rp.add_argument("--out", required=True)
+    rp.add_argument("--shuffle-notes", action="store_true")
+    rp.add_argument("--seed", type=int, default=100)
+    rp.add_argument("--length-scale", type=float, default=1.0)
     h = sub.add_parser("holdout")
     h.add_argument("--holdout", required=True)
     h.add_argument("--gens", required=True)
     h.add_argument("--out", required=True)
     h.add_argument("--cache", default=str(Path.home() / "retreat-2026/cache/writer_coverage"))
     a = ap.parse_args()
-    {"build": cmd_build, "notes": cmd_notes, "abstract_notes": cmd_abstract_notes, "sftdata": cmd_sftdata, "generate": cmd_generate,
+    {"build": cmd_build, "notes": cmd_notes, "abstract_notes": cmd_abstract_notes, "rlprompts": cmd_rlprompts, "sftdata": cmd_sftdata, "generate": cmd_generate,
      "holdout": cmd_holdout}[a.cmd](a)
     return 0
 

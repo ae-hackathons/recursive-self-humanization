@@ -3,7 +3,7 @@
 # Gen 0 answer). (1) abstract notes for all 430 Gen 0 answers (once per data dir); (2) eval probe:
 # 60 eval prompts x 8, scored like the grid + copy rate / per-prompt yield; (3) GO check: 270 train
 # prompts x NTRAIN samples (cheap-gate cascade on), per-prompt yield on RoBERTa AND EditLens-3B. 1 GPU.
-#   sbatch jobs/writer_probe.sbatch <writer_data_jobid> <writer_train_jobid> [shuffle=0|1] [ntrain=24]
+#   sbatch jobs/writer_probe.sbatch <writer_data_jobid> <writer_train_jobid> [shuffle=0|1] [ntrain=24] [length_scale=1.0]
 #SBATCH --job-name=rsh_writer_probe
 #SBATCH --wckey=retreat-2026
 #SBATCH --nodes=1
@@ -16,7 +16,7 @@ set -euo pipefail
 PROJ=$HOME/retreat-2026
 DATA=$PROJ/data/writer/$1
 WCK=$PROJ/checkpoints/writer/$2/adapter
-SHUF=${3:-0}; NTRAIN=${4:-24}
+SHUF=${3:-0}; NTRAIN=${4:-24}; LS=${5:-1.0}
 GRID=$PROJ/results/probe_grid/39916_4B
 GEN0=$PROJ/data/gen0/36620/gen0_scored.jsonl
 CALIB=$PROJ/results/calibrate_reward/36696_final/calibration.json
@@ -31,8 +31,8 @@ PY=$PROJ/venv/bin/python
 set -a; . "$PROJ/.env"; set +a   # OPENROUTER_API_KEY (chmod 600, never echoed)
 cd "$PROJ/repo"
 git rev-parse HEAD > "$OUT/git_commit.txt"; git status --short >> "$OUT/git_commit.txt"
-echo "data=$DATA writer=$WCK shuffle=$SHUF ntrain=$NTRAIN" > "$OUT/inputs.txt"
-SH=(); [ "$SHUF" = 1 ] && SH=(--shuffle-notes)
+echo "data=$DATA writer=$WCK shuffle=$SHUF ntrain=$NTRAIN length_scale=$LS" > "$OUT/inputs.txt"
+SH=(--length-scale "$LS"); [ "$SHUF" = 1 ] && SH+=(--shuffle-notes)
 NOTES=$DATA/gen0_notes_abstract.jsonl
 [ -f "$NOTES" ] || $PY -m rsh.writer abstract_notes --inp "$GEN0" --before "$DATA/gen0_notes.jsonl" --out "$NOTES"
 cp "${NOTES%.jsonl}.stats.json" "$OUT/notes_stats.json"

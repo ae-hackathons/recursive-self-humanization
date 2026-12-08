@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-from rsh.gates import load_thresholds, passes
+from rsh.gates import LENGTH_BAND_LOOSE, load_thresholds, passes as _passes
 
 ROB, L3B = "ai_pct_editlens_roberta", "ai_pct"
 
@@ -33,7 +33,8 @@ def copy_rate(answer: str, ref: str) -> float:
     return float(np.mean([x in rg for x in g])) if g else 0.0
 
 
-def extras(rows: list[dict], refs: dict, thr: dict) -> dict:
+def extras(rows: list[dict], refs: dict, thr: dict, length_band=None) -> dict:
+    passes = lambda r, t: _passes(r, t, length_band)
     ids = sorted({r["id"] for r in rows})
     ok = [r for r in rows if passes(r, thr) and r[ROB] < 50]
     both = [r for r in ok if r[L3B] < 50]
@@ -67,10 +68,17 @@ def main() -> int:
     ap.add_argument("--gen0", required=True)
     ap.add_argument("--thresholds", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--loose-length", action="store_true",
+                    help="length gate = words within -30%/+30% of Gen 0 (rsh.gates.LENGTH_BAND_LOOSE)")
     a = ap.parse_args()
     rows = [json.loads(l) for l in open(a.scored)]
     refs = {r["id"]: r for r in map(json.loads, open(a.gen0))}
-    e = {"scored": a.scored, "thresholds": a.thresholds, **extras(rows, refs, load_thresholds(a.thresholds))}
+    band = LENGTH_BAND_LOOSE if a.loose_length else None
+    unjudged_in_band = sum(1 for r in rows if r["parts"].get("cascade_skipped") and band
+                           and band[0] <= r["n_words"] / r["target_words"] <= band[1])
+    e = {"scored": a.scored, "thresholds": a.thresholds, "length_band": band,
+         "n_cascade_skipped_inside_band": unjudged_in_band,
+         **extras(rows, refs, load_thresholds(a.thresholds), band)}
     Path(a.out).write_text(json.dumps(e, indent=2))
     print(json.dumps({k: v for k, v in e.items() if k not in ("per_prompt_best_both",)}, indent=1)[:3000])
     return 0

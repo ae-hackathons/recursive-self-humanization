@@ -184,6 +184,10 @@ def main() -> int:
                     help="RewardConfig field=value applied on top of the calibration (repeatable)")
     ap.add_argument("--init-adapter", default=None,
                     help="previous generation's cumulative LoRA: start from it (recursion)")
+    ap.add_argument("--raw-prompts", default=None,
+                    help="writer RL: jsonl {id, prompt, writer_prompt}; the policy sees writer_prompt as-is (no chat "
+                         "template), the judge sees prompt; replaces --prompts")
+    ap.add_argument("--reward-device", default="cuda:1", help="detector + NLI (+ base-KL model) device")
     args = ap.parse_args()
 
     import torch
@@ -204,6 +208,10 @@ def main() -> int:
             pc.boost_every, pc.boost_samples, pc.boost_min_quality = 2, 4, 0.0
     if args.policy:
         pc.policy = args.policy
+    if args.raw_prompts:
+        # Writer RL: the writer starts near the human ceiling (h_log ~1), so reward is meant to rise
+        # through the gates with h_log flat; the "reward without h_log" abort would stop it at once.
+        pc.abort_reward_rise = float("inf")
     if args.wall_hours:
         pc.wall_hours = args.wall_hours
     out = Path(args.out)
@@ -223,7 +231,8 @@ def main() -> int:
                                                  "init_adapter": args.init_adapter,
                                                  "control_calibration": args.control_calibration, "pilot": asdict(pc), "reward": asdict(rcfg),
                                                  "gen0": args.gen0, "calibration": args.calibration,
-                                                 "prompts": args.prompts}, indent=2))
+                                                 "prompts": args.raw_prompts or args.prompts,
+                                                 "raw_prompts": bool(args.raw_prompts)}, indent=2))
 
     random.seed(pc.seed)
     np.random.seed(pc.seed)
@@ -233,16 +242,18 @@ def main() -> int:
     gen0_words = float(np.mean([len(r["answer"].split()) for r in gen0.values()]))
     policy_path, policy_rev = resolve_base(pc.policy)
     tok = AutoTokenizer.from_pretrained(policy_path)
-    items = [json.loads(line) for line in open(args.prompts)]
+    items = [json.loads(line) for line in open(args.raw_prompts or args.prompts)]
     if args.smoke:
         items = items[:4]
+    as_policy_prompt = (lambda it: it["writer_prompt"]) if args.raw_prompts else \
+        (lambda it: tok.apply_chat_template([{"role": "user", "content": it["prompt"]}], tokenize=False,
+                                            add_generation_prompt=True, enable_thinking=False))
     ds = Dataset.from_list([{
-        "prompt": tok.apply_chat_template([{"role": "user", "content": it["prompt"]}], tokenize=False,
-                                          add_generation_prompt=True, enable_thinking=False),
+        "prompt": as_policy_prompt(it),
         "question": it["prompt"], "pid": it["id"], "reference": gen0[it["id"]]["answer"],
     } for it in items])
 
-    reward = build_reward(args.gen0, cfg=rcfg, device="cuda:1",
+    reward = build_reward(args.gen0, cfg=rcfg, device=args.reward_device,
                           detector=args.detector if args.arm == "humanization" else "random",
                           control_calibration=args.control_calibration)
     rec = Recorder()
@@ -252,7 +263,7 @@ def main() -> int:
     if args.init_adapter:
         from rsh.recursion import BaseKL
 
-        base_kl = BaseKL(policy_path, device="cuda:1")
+        base_kl = BaseKL(policy_path, device=args.reward_device)
 
     def humanization_reward(prompts, completions, question, pid, reference, **kwargs):
         res = reward(question, completions, reference)

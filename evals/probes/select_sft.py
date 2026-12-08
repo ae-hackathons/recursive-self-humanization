@@ -25,6 +25,8 @@ def main() -> int:
                     help="relative gates (rsh.gates); then pass = every relative gate AND --key < 50, "
                          "best = lowest --key")
     ap.add_argument("--key", default="ai_pct_editlens_roberta")
+    ap.add_argument("--loose-length", action="store_true",
+                    help="length gate = words within -30%/+30% of Gen 0 (rsh.gates.LENGTH_BAND_LOOSE)")
     ap.add_argument("--both", action="store_true",
                     help="also require < 50% AI on EditLens-3B (ai_pct); best = lowest max(RoBERTa, 3B)")
     args = ap.parse_args()
@@ -32,9 +34,10 @@ def main() -> int:
     best: dict[str, dict] = {}
     n_prompts = len({r["id"] for r in rows})
     if args.thresholds:
-        from rsh.gates import load_thresholds, passes as rel_passes
+        from rsh.gates import LENGTH_BAND_LOOSE, load_thresholds, passes as _rp
 
         thr = load_thresholds(args.thresholds)
+        rel_passes = lambda r, t: _rp(r, t, LENGTH_BAND_LOOSE if args.loose_length else None)
         score = (lambda r: max(r[args.key], r["ai_pct"])) if args.both else (lambda r: r[args.key])
         for r in rows:
             if not (rel_passes(r, thr) and r[args.key] < 50 and (not args.both or r["ai_pct"] < 50)):
@@ -55,7 +58,7 @@ def main() -> int:
             "frac_prompts_kept": len(best) / max(n_prompts, 1),
             "kept_ai_pct_median": float(np.median(ai)), "kept_ai_pct_mean": float(np.mean(ai)),
             "n_kept_below_50": int(np.sum(ai < 50)), "frac_kept_below_50": float(np.mean(ai < 50)),
-            "thresholds": args.thresholds, "key": args.key, "both": args.both,
+            "thresholds": args.thresholds, "key": args.key, "both": args.both, "loose_length": args.loose_length,
             "kept_roberta_ai_pct_median": float(np.median([r.get("ai_pct_editlens_roberta", np.nan)
                                                            for r in best.values()])) if best else None}
     Path(args.out).with_suffix(".summary.json").write_text(json.dumps(summ, indent=2))

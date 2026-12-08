@@ -51,5 +51,6 @@ done
 $PY -m evals.probes.score --gen0 "$GEN0" --calibration "$CALIB" --dir "$OUT" --variants "${NAMES[@]}" \
   --extra-detectors editlens_roberta --examples 0
 $PY -m evals.probes.grid_report --family "4B=$OUT" --cells "${NAMES[@]}" --out "$OUT/grid"
+$PY -m evals.probes.length_matched --dir "$OUT" --cells "${NAMES[@]}"
 $PY -m evals.mfq --model Qwen/Qwen3-4B "${AD[@]}" --out "$OUT/mfq"
 echo "results: $OUT"

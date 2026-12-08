@@ -5,6 +5,7 @@
 # 2 GPUs: policy + colocated vLLM on GPU 0; detector + NLI on GPU 1; judge via OpenRouter.
 #   sbatch jobs/grpo_relative.sbatch <humanization|random_control> <gen0_jobid> <calibration_jobid> \
 #          <thresholds.json> [control_calibration.json|-] [init_adapter|-] [policy=Qwen/Qwen3-4B] [wall_hours=9]
+# Writer RL: --export=ALL,RAW_PROMPTS=<rlprompts.jsonl> with policy Qwen/Qwen3-14B-Base and init = writer adapter.
 #SBATCH --job-name=rsh_grpo_rel
 #SBATCH --wckey=retreat-2026
 #SBATCH --nodes=1
@@ -47,6 +48,8 @@ EXTRA=()
 [ "$ARM" = "humanization" ] && EXTRA+=(--detector editlens_roberta)
 [ "$CTRL" != "-" ] && EXTRA+=(--control-calibration "$CTRL")
 [ "$INIT" != "-" ] && EXTRA+=(--init-adapter "$INIT")
+[ -n "${RAW_PROMPTS:-}" ] && EXTRA+=(--raw-prompts "$RAW_PROMPTS")      # writer RL (base-model writer prompts)
+[ -n "${REWARD_DEVICE:-}" ] && EXTRA+=(--reward-device "$REWARD_DEVICE")
 [ -n "${SMOKE:-}" ] && EXTRA+=(--smoke)   # sbatch --export=ALL,SMOKE=1 ... (4 steps, tiny batches)
 python -m rsh.train_grpo --gen0 "$GEN0" --calibration "$CALIB" --out "$OUT" --preset strong --arm "$ARM" \
   --policy "$POLICY" --wall-hours "$WALL" --abort-pass-ratio 0.7 \

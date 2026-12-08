@@ -61,18 +61,32 @@ def fit_thresholds(rows: list[dict], percentile: float = PERCENTILE) -> dict:
     return out
 
 
-def gate_passes(row: dict, thr: dict) -> dict[str, bool]:
+# GO / SFT-selection rule from Dec 8 evening: the length gate only blocks extreme cuts or padding.
+LENGTH_BAND_LOOSE = (0.70, 1.30)
+
+
+def _length_ratio(row: dict) -> float:
+    return float(row["n_words"]) / float(row["target_words"])
+
+
+def gate_passes(row: dict, thr: dict, length_band: tuple[float, float] | None = None) -> dict[str, bool]:
+    """Per-gate pass/fail. With `length_band` (lo, hi) the length gate is replaced by
+    lo <= words / Gen 0 words <= hi (row needs n_words and target_words)."""
     if not row["judged"]:
         return {name: False for name in GATES}
     out = {}
     for name, g in thr["gates"].items():
+        if name == "length" and length_band is not None:
+            lo, hi = length_band
+            out[name] = lo <= _length_ratio(row) <= hi
+            continue
         v = _value(row, g["key"])
         out[name] = v >= g["threshold"] if g["direction"] == "higher" else v <= g["threshold"]
     return out
 
 
-def passes(row: dict, thr: dict) -> bool:
-    return bool(row["judged"]) and all(gate_passes(row, thr).values())
+def passes(row: dict, thr: dict, length_band: tuple[float, float] | None = None) -> bool:
+    return bool(row["judged"]) and all(gate_passes(row, thr, length_band).values())
 
 
 def load_thresholds(path: str) -> dict:

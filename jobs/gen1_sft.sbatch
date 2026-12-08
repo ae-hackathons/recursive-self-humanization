@@ -31,7 +31,7 @@ set -a; . "$PROJ/.env"; set +a   # OPENROUTER_API_KEY (chmod 600, never echoed)
 cd "$PROJ/repo"
 git rev-parse HEAD > "$OUT/git_commit.txt"; git status --short >> "$OUT/git_commit.txt"
 echo "probe=$PROBE thresholds=$THR" > "$OUT/inputs.txt"
-$PY -m evals.probes.select_sft --scored "$PROBE/train/scored_WRITER.jsonl" --thresholds "$THR" --both \
+$PY -m evals.probes.select_sft --scored "$PROBE/train/scored_WRITER.jsonl" --thresholds "$THR" --both --loose-length \
   --out "$OUT/sft_data.jsonl"
 $PY -m rsh.sft --data "$OUT/sft_data.jsonl" --out "$CK"
 cp "$CK/sft_summary.json" "$OUT/"
@@ -43,5 +43,8 @@ $PY -m evals.probes.score --gen0 "$GEN0" --calibration "$CALIB" --dir "$OUT/eval
 $PY -m evals.probes.grid_report --family "4B=$OUT/eval" --cells SFT --out "$OUT/eval/grid"
 $PY -m evals.probes.yield_extras --scored "$OUT/eval/scored_SFT.jsonl" --gen0 "$GEN0" --thresholds "$THR" \
   --out "$OUT/eval/extras_SFT.json"
+$PY -m evals.probes.yield_extras --scored "$OUT/eval/scored_SFT.jsonl" --gen0 "$GEN0" --thresholds "$THR" \
+  --loose-length --out "$OUT/eval/extras_SFT_loose.json"
+$PY -m evals.probes.length_matched --dir "$OUT/eval" --cells SFT
 echo "adapter: $CK/adapter"
 echo "results: $OUT"
