@@ -1,0 +1,47 @@
+"""Stage 2 data: for each prompt keep the best passing sample of a scored probe variant.
+
+best = highest reward (h_log × quality × surface) among samples that pass every gate
+(evals.probes.score.passes). Prompts without a passing sample are left out.
+
+  python -m evals.probes.select_sft --scored DIR/scored_P2.jsonl --out DIR/sft_data.jsonl
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+
+from evals.probes.score import passes
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--scored", required=True)
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args()
+    rows = [json.loads(l) for l in open(args.scored)]
+    best: dict[str, dict] = {}
+    n_prompts = len({r["id"] for r in rows})
+    for r in rows:
+        if passes(r) and (r["id"] not in best or r["reward"] > best[r["id"]]["reward"]):
+            best[r["id"]] = r
+    with open(args.out, "w") as f:
+        for r in sorted(best.values(), key=lambda r: r["id"]):
+            f.write(json.dumps({"id": r["id"], "prompt": r["prompt"], "completion": r["answer"],
+                                "ai_pct": r["ai_pct"], "reward": r["reward"], "variant": r["variant"],
+                                "sample": r["sample"]}) + "\n")
+    ai = np.array([r["ai_pct"] for r in best.values()]) if best else np.array([np.nan])
+    summ = {"scored": args.scored, "n_prompts": n_prompts, "n_kept": len(best),
+            "frac_prompts_kept": len(best) / max(n_prompts, 1),
+            "kept_ai_pct_median": float(np.median(ai)), "kept_ai_pct_mean": float(np.mean(ai)),
+            "n_kept_below_50": int(np.sum(ai < 50)), "frac_kept_below_50": float(np.mean(ai < 50))}
+    Path(args.out).with_suffix(".summary.json").write_text(json.dumps(summ, indent=2))
+    print(json.dumps(summ))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

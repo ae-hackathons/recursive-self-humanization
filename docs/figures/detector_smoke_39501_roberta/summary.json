@@ -1,0 +1,100 @@
+{
+  "n_human": 50,
+  "n_ai": 50,
+  "auroc": 1.0,
+  "accuracy_at_0.5": 1.0,
+  "human_scores": {
+    "n": 50,
+    "mean": 0.03014265511184931,
+    "std": 0.03938932861312328,
+    "min": 0.006925844121724367,
+    "p10": 0.007985449675470591,
+    "median": 0.014907126314938068,
+    "p90": 0.06972580403089526,
+    "max": 0.19716055691242218,
+    "hist_bins_0_to_1": [
+      47,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "ai_scores": {
+    "n": 50,
+    "mean": 0.9995936715602874,
+    "std": 8.809859145295346e-05,
+    "min": 0.9990836977958679,
+    "p10": 0.9995651602745056,
+    "median": 0.9996200799942017,
+    "p90": 0.9996291637420655,
+    "max": 0.9996333718299866,
+    "hist_bins_0_to_1": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      50
+    ]
+  },
+  "reference": {
+    "n_matched": 100,
+    "auroc_published_scores_same_texts": 1.0,
+    "pearson": 0.9999998668242324,
+    "spearman": 0.9848784878487847,
+    "mean_abs_diff": 0.00011457372999599704,
+    "max_abs_diff": 0.001131573083575435,
+    "frac_abs_diff_lt_0.01": 1.0,
+    "frac_abs_diff_lt_0.05": 1.0
+  },
+  "batch_size_max_abs_diff": 2.9802322387695312e-08,
+  "normalisation_check": {
+    "n_texts": 20,
+    "preprocessed_strings_identical": true,
+    "max_abs_diff_normalised_vs_clean": 0.0,
+    "mean_score_clean": 0.9996098577976227,
+    "mean_score_tricked_with_normalisation": 0.9996098577976227,
+    "mean_score_tricked_without_normalisation": 0.2697537563741207
+  },
+  "throughput": {
+    "8": {
+      "seconds": 0.9127740608528256,
+      "texts_per_s": 109.55613693334769
+    },
+    "16": {
+      "seconds": 0.8873520018532872,
+      "texts_per_s": 112.6948491592334
+    },
+    "32": {
+      "seconds": 0.9124200902879238,
+      "texts_per_s": 109.59863889937358
+    }
+  },
+  "model_load_seconds": 18.419797353912145,
+  "tokens_per_text": {
+    "mean": 392.28,
+    "max": 512,
+    "n_truncated_at_max_length": 49
+  },
+  "peak_gpu_mem_allocated_gib": 2.050649642944336,
+  "peak_gpu_mem_reserved_gib": 2.494140625,
+  "gpu_mem_after_load_gib": 1.3238425254821777,
+  "gpu": "NVIDIA H200",
+  "n_buckets": 4,
+  "base_model": "pangram/editlens_roberta-large",
+  "base_source": "shared-cache",
+  "base_revision": "f93e1ace74528cfb48f337ab2fe946fb71a728cb",
+  "adapter": null,
+  "detector": "editlens_roberta",
+  "reference_column": "editlens_roberta-large_score"
+}

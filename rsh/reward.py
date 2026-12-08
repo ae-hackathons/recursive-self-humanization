@@ -569,7 +569,7 @@ def build_reward(gen0_path: str, cfg: RewardConfig | None = None, with_judge: bo
     detector="random": control arm (rsh.control), random head on the EditLens base, mapped
     to EditLens's Gen 0 distribution by the quantile map in `control_calibration`.
     """
-    from rsh.detector import EditLensDetector
+    from rsh.detector import DETECTORS, make_detector
 
     judge = None
     if with_judge:
@@ -577,8 +577,8 @@ def build_reward(gen0_path: str, cfg: RewardConfig | None = None, with_judge: bo
 
         judge = OpenRouterJudge(**{"fact_check": (cfg or RewardConfig()).use_fact_check, **(judge_kwargs or {})})
     gen0 = load_gen0(gen0_path)
-    if detector == "editlens":
-        scorer = editlens_human_scorer(EditLensDetector(device=device))
+    if detector in DETECTORS:                   # "editlens" (Llama-3.2-3B) or "editlens_roberta"
+        scorer = editlens_human_scorer(make_detector(detector, device=device))
     elif detector == "random":
         from rsh.control import QuantileMap, RandomHeadDetector, control_human_scorer
 

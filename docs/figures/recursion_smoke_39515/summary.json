@@ -1,0 +1,20 @@
+{
+  "adapter_ranks": {
+    "sft/adapter": 64,
+    "sft/cumulative_adapter": 128,
+    "grpo/final_adapter": 64,
+    "grpo/cumulative_adapter": 192
+  },
+  "kl_to_prev_gen": [
+    0.0,
+    0.06618880107998848,
+    0.2819954752922058
+  ],
+  "kl_to_base": [
+    0.09637868476636482,
+    0.16988892297119837,
+    0.3824394273248665
+  ],
+  "n_answers": 60,
+  "frac_valid": 1.0
+}

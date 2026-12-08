@@ -218,6 +218,71 @@ class EditLensDetector:
         return [p.score for p in self.predict(texts, normalize_input)]
 
 
+class RobertaEditLensDetector:
+    """pangram/editlens_roberta-large: a full RobertaForSequenceClassification (4 buckets).
+
+    Same reference pipeline as scripts/inference.py: clean_text, the checkpoint's own
+    tokenizer (RoBERTa pad token, right padding), truncation at `max_length` tokens
+    (512: the model's 514 positions minus RoBERTa's offset of 2), score = E[bucket]/(n-1).
+    Our NFKC + invisible-character normalisation runs first, as for the 3B detector.
+    """
+
+    MODEL_ID = "pangram/editlens_roberta-large"
+
+    def __init__(self, device: str = "cuda", batch_size: int = 32, max_length: int = 512,
+                 model_id: str = MODEL_ID, dtype: str = "float32"):
+        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+        path, rev = resolve_base(model_id)
+        self.base_model_id = model_id
+        self.adapter_id = None
+        self.base_revision = rev
+        self.base_source = "shared-cache" if rev else "hub"
+        self.device = torch.device(device)
+        self.batch_size = batch_size
+        self.max_length = max_length
+        self.tokenizer = AutoTokenizer.from_pretrained(path)
+        self.model = AutoModelForSequenceClassification.from_pretrained(
+            path, dtype=getattr(torch, dtype)).to(self.device).eval()
+        self.n_buckets = self.model.config.num_labels
+        self._bucket_values = torch.arange(self.n_buckets, dtype=torch.float32)
+
+    @torch.inference_mode()
+    def predict(self, texts: list[str], normalize_input: bool = True) -> list[Prediction]:
+        cleaned = [preprocess(t, normalize_input) for t in texts]
+        enc = [self.tokenizer(t, truncation=True, max_length=self.max_length)["input_ids"] for t in cleaned]
+        order = np.argsort([-len(ids) for ids in enc], kind="stable")
+        out: list[Prediction | None] = [None] * len(texts)
+        for start in range(0, len(order), self.batch_size):
+            idx = order[start : start + self.batch_size]
+            batch = self.tokenizer.pad({"input_ids": [enc[i] for i in idx]}, padding=True,
+                                       return_tensors="pt").to(self.device)
+            logits = self.model(**batch).logits
+            probs = torch.softmax(logits.float(), dim=-1).cpu()
+            scores = (probs @ self._bucket_values) / (self.n_buckets - 1)
+            for j, i in enumerate(idx):
+                out[i] = Prediction(score=float(scores[j]), bucket=int(probs[j].argmax()), probs=probs[j].tolist())
+        return out  # type: ignore[return-value]
+
+    def score(self, texts: list[str], normalize_input: bool = True) -> list[float]:
+        return [p.score for p in self.predict(texts, normalize_input)]
+
+
+# Pluggable detectors for the reward and evals. Name -> (constructor, published-score column
+# in EditLens data/test.csv).
+DETECTORS = {
+    "editlens": (lambda device="cuda", **kw: EditLensDetector(device=device, **kw), "editlens_Llama-3.2-3B_score"),
+    "editlens_roberta": (lambda device="cuda", **kw: RobertaEditLensDetector(device=device, **kw),
+                         "editlens_roberta-large_score"),
+}
+
+
+def make_detector(name: str = "editlens", device: str = "cuda", **kw):
+    if name not in DETECTORS:
+        raise ValueError(f"unknown detector {name!r}; choose from {sorted(DETECTORS)}")
+    return DETECTORS[name][0](device=device, **kw)
+
+
 _DEFAULT: EditLensDetector | None = None
 
 

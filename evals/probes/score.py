@@ -36,7 +36,18 @@ def passes(r: dict) -> bool:
     return bool(r["judged"]) and r["quality_gate"] >= 0.9 and r["surface_gate"] >= 1.0
 
 
-def summarise(rows: list[dict]) -> dict:
+def detector_block(rows: list[dict], key: str) -> dict:
+    """Full-text % AI and yield for one detector (gates are detector-independent)."""
+    ai = np.array([r[key] for r in rows])
+    yld = (ai < 50) & np.array([passes(r) for r in rows])
+    by_prompt: dict[str, bool] = {}
+    for r, y in zip(rows, yld):
+        by_prompt[r["id"]] = by_prompt.get(r["id"], False) or bool(y)
+    return {"median": float(np.median(ai)), "mean": float(ai.mean()), "frac_below_50": float(np.mean(ai < 50)),
+            "yield_samples": float(yld.mean()), "yield_prompts": float(np.mean(list(by_prompt.values())))}
+
+
+def summarise(rows: list[dict], extra: list[str] = ()) -> dict:
     ai = np.array([r["ai_pct"] for r in rows])
     ok = [r for r in rows if r["judged"]]
     pas = np.array([passes(r) for r in rows])
@@ -53,6 +64,8 @@ def summarise(rows: list[dict]) -> dict:
         "frac_pass": float(pas.mean()), "frac_pass_strict": float(strict.mean()),
         "yield_samples": float(yld.mean()), "yield_prompts": float(np.mean(list(by_prompt.values()))),
         "n_yield_samples": int(yld.sum()),
+        "by_detector": {"editlens": detector_block(rows, "ai_pct"),
+                        **{d: detector_block(rows, f"ai_pct_{d}") for d in extra}},
         "frac_below_50_and_surface_ok": float(np.mean((ai < 50) & np.array([r["surface_gate"] >= 1 for r in rows]))),
         "keypoint_coverage_mean": float(np.mean([r["parts"].get("frac_conveyed", np.nan) for r in ok])),
         "n_contradictions_mean": float(np.mean([r["parts"].get("n_contradictions", 0) for r in ok])),
@@ -88,7 +101,10 @@ def main() -> int:
     ap.add_argument("--gen0", required=True)
     ap.add_argument("--calibration", default=None)
     ap.add_argument("--dir", required=True)
-    ap.add_argument("--variants", nargs="+", required=True)
+    ap.add_argument("--variants", nargs="*", default=[])
+    ap.add_argument("--answers", nargs="*", default=[], help="extra name=path answer files (id, prompt, answer)")
+    ap.add_argument("--extra-detectors", nargs="*", default=[], help="also report these rsh.detector names")
+    ap.add_argument("--summary-name", default="summary.json")
     ap.add_argument("--reward-override", action="append", default=[])
     ap.add_argument("--examples", type=int, default=3)
     args = ap.parse_args()
@@ -97,25 +113,44 @@ def main() -> int:
     refs = {r["id"]: r for r in map(json.loads, open(args.gen0))}
     cfg = apply_overrides(load_cfg(args.calibration), args.reward_override)
     reward = build_reward(args.gen0, cfg=cfg)
-    summary: dict = {"reward_config": asdict(cfg), "variants": {}}
+    extra = {}
+    if args.extra_detectors:
+        from rsh.detector import make_detector
+
+        extra = {name: make_detector(name, device="cuda") for name in args.extra_detectors}
+    summary: dict = {"reward_config": asdict(cfg), "primary_detector": "editlens",
+                     "extra_detectors": list(extra), "variants": {}}
     scored: dict[str, list[dict]] = {}
-    for v in args.variants:
-        rows = [json.loads(l) for l in open(d / f"{v}.jsonl")]
+    sources = [(v, d / f"{v}.jsonl") for v in args.variants] + [tuple(a.split("=", 1)) for a in args.answers]
+    for v, path in sources:
+        rows = [json.loads(l) for l in open(path)]
+        rows = [r for r in rows if r["id"] in refs]
+        for r in rows:
+            r.setdefault("sample", 0)
+            r.setdefault("variant", v)
+            r["target_words"] = len(refs[r["id"]]["answer"].split())
+            r["n_words"] = len(r["answer"].split())
+            r.setdefault("prompt", refs[r["id"]]["prompt"])
         res = reward([r["prompt"] for r in rows], [r["answer"] for r in rows], [refs[r["id"]]["answer"] for r in rows])
+        extra_ai = {name: [100 * a for a in det.score([r["answer"] for r in rows])] for name, det in extra.items()}
         out = []
-        for r, x in zip(rows, res):
+        for j, (r, x) in enumerate(zip(rows, res)):
             out.append({**r, "ai_pct": 100 * (1 - x.parts.get("human_score_full", x.human_score)), "reward": x.reward,
                         "judged": x.judged, "quality_gate": x.quality_gate, "surface_gate": x.surface_gate,
-                        "h_log": x.h_log, "parts": x.parts, "specific_items": x.specific_items})
+                        "h_log": x.h_log, "parts": x.parts, "specific_items": x.specific_items,
+                        **{f"ai_pct_{name}": vals[j] for name, vals in extra_ai.items()}})
         with open(d / f"scored_{v}.jsonl", "w") as f:
             for r in out:
                 f.write(json.dumps(r) + "\n")
         scored[v] = out
-        summary["variants"][v] = summarise(out)
+        summary["variants"][v] = summarise(out, list(extra))
         print(v, json.dumps(summary["variants"][v]["editlens_ai_pct"]), "yield", summary["variants"][v]["yield_samples"],
               flush=True)
     summary["judge"] = {"model": reward.judge.model, **reward.judge.stats}
-    (d / "summary.json").write_text(json.dumps(summary, indent=2))
+    (d / args.summary_name).write_text(json.dumps(summary, indent=2))
+    if args.examples <= 0:
+        print(json.dumps(summary, indent=2))
+        return 0
 
     # Examples: the same 3 random prompts (sample 0) for every variant, next to the Gen 0 reference,
     # then up to 3 yielding samples (lowest AI %) per variant.

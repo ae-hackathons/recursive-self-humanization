@@ -29,7 +29,7 @@ from datasets import load_dataset
 from sklearn.metrics import roc_auc_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from rsh.detector import EditLensDetector, preprocess  # noqa: E402
+from rsh.detector import DETECTORS, make_detector, preprocess  # noqa: E402
 
 REF_COL = "editlens_Llama-3.2-3B_score"
 # HF dataset uses text_type; ai_edited texts are excluded from this human-vs-AI test.
@@ -81,7 +81,9 @@ def main() -> int:
     ap.add_argument("--batch-sizes", default="8,16,32")
     ap.add_argument("--main-batch-size", type=int, default=16)
     ap.add_argument("--base-model", default=None)
+    ap.add_argument("--detector", default="editlens", choices=sorted(DETECTORS))
     args = ap.parse_args()
+    ref_col = DETECTORS[args.detector][1]
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -103,7 +105,7 @@ def main() -> int:
     texts = [r["text"] for r in rows]
     labels = np.array([lab for _, lab in picked])
     ref_scores = np.array([
-        float(ref[str(r["text_id"])][REF_COL]) if str(r["text_id"]) in ref and ref[str(r["text_id"])][REF_COL] != "" else np.nan
+        float(ref[str(r["text_id"])][ref_col]) if str(r["text_id"]) in ref and ref[str(r["text_id"])][ref_col] != "" else np.nan
         for r in rows
     ])
 
@@ -111,7 +113,7 @@ def main() -> int:
     torch.cuda.reset_peak_memory_stats()
     t0 = time.perf_counter()
     kw = {"base_model": args.base_model} if args.base_model else {}
-    det = EditLensDetector(batch_size=args.main_batch_size, **kw)
+    det = make_detector(args.detector, batch_size=args.main_batch_size, **kw)
     load_s = time.perf_counter() - t0
     mem_after_load = torch.cuda.max_memory_allocated() / 2**30
 
@@ -188,6 +190,7 @@ def main() -> int:
         "base_source": det.base_source,
         "base_revision": det.base_revision,
         "adapter": det.adapter_id,
+        "detector": args.detector, "reference_column": ref_col,
     }
 
     with open(out / "scores.jsonl", "w") as f:

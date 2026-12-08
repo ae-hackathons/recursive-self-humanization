@@ -95,6 +95,8 @@ def main() -> int:
     ap.add_argument("--rounds", type=int, default=3, help="P3: total rewrite rounds (round 1 = P2)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--gpu-mem", type=float, default=0.6)
+    ap.add_argument("--lora", default=None, help="chat family: LoRA adapter (e.g. Gen 1-SFT), plain prompts")
+    ap.add_argument("--tag", default=None, help="output name for the plain-prompt (G0) variant, e.g. SFT")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -107,8 +109,13 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     model_id = "Qwen/Qwen3-4B" if args.family == "chat" else "Qwen/Qwen3-4B-Base"
     path, rev = resolve_base(model_id)
-    llm = LLM(model=path, seed=args.seed, gpu_memory_utilization=args.gpu_mem, max_model_len=8192)
-    meta = {"model": model_id, "revision": rev, "seed": args.seed, "n": args.n}
+    lora_kw = {}
+    if args.lora:
+        from rsh.recursion import lora_rank_for_vllm
+
+        lora_kw = dict(enable_lora=True, max_lora_rank=lora_rank_for_vllm(args.lora))
+    llm = LLM(model=path, seed=args.seed, gpu_memory_utilization=args.gpu_mem, max_model_len=8192, **lora_kw)
+    meta = {"model": model_id, "revision": rev, "seed": args.seed, "n": args.n, "lora": args.lora}
 
     def write(name: str, rows: list[dict]) -> None:
         with open(out / f"{name}.jsonl", "w") as f:
@@ -134,7 +141,12 @@ def main() -> int:
                    (lambda it: [{"role": "system", "content": SYSTEM_P0}, {"role": "user", "content": it["prompt"]}])
             texts = [tok.apply_chat_template(msgs(it), tokenize=False, add_generation_prompt=True,
                                              enable_thinking=False) for it in items]
-            write(v, rows_from(llm.generate(texts, sp), items))
+            req = None
+            if args.lora:
+                from vllm.lora.request import LoRARequest
+
+                req = LoRARequest("policy", 1, args.lora)
+            write(args.tag if (args.tag and v == "G0") else v, rows_from(llm.generate(texts, sp, lora_request=req), items))
         return 0
 
     shots = load_fewshot(args.fewshot)

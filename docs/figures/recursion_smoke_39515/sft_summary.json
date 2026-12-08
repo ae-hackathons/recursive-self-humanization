@@ -1,0 +1,23 @@
+{
+  "config": {
+    "policy": "Qwen/Qwen3-4B",
+    "seed": 0,
+    "epochs": 1,
+    "learning_rate": 0.0001,
+    "batch": 8,
+    "lora_r": 64,
+    "lora_alpha": 128,
+    "lora_dropout": 0.05
+  },
+  "policy_revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "data": "/tmp/rsh_39515/sft.jsonl",
+  "n_examples": 16,
+  "init_adapter": "/home/tom-taylor/retreat-2026/checkpoints/strong/38408/checkpoints/checkpoint-50",
+  "cumulative_adapter": "/home/tom-taylor/retreat-2026/checkpoints/recursion_smoke/39515/sft/cumulative_adapter",
+  "log": [
+    {
+      "epoch": 1,
+      "loss": 0.4188477098941803
+    }
+  ]
+}
