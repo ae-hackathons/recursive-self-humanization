@@ -1,0 +1,20 @@
+{
+  "note": "notes text not stored: derived from CC BY-NC-SA EditLens human texts (kept on the cluster); n_words and longest copied word span only",
+  "notes": [
+    {
+      "text_id": "030607ff7103e371cb859d84c87d5326",
+      "n_words": 137,
+      "longest_copied_span": 8
+    },
+    {
+      "text_id": "373d514f0f6858cec7f0d2f16393383c",
+      "n_words": 86,
+      "longest_copied_span": 7
+    },
+    {
+      "text_id": "6a9f69db8435bac4b1a837aff65596c7",
+      "n_words": 119,
+      "longest_copied_span": 10
+    }
+  ]
+}

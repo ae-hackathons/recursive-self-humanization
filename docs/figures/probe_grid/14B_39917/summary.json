@@ -1,0 +1,350 @@
+{
+  "gate_rule": "relative: each gate >= 25th percentile of the family's own chat resamples (rsh/gates.py)",
+  "yield_detector": "editlens_roberta",
+  "families": {
+    "14B": {
+      "thresholds": {
+        "percentile": 25,
+        "n_rows": 480,
+        "n_judged": 480,
+        "gates": {
+          "length": {
+            "key": "length_gate",
+            "direction": "higher",
+            "threshold": 1.0,
+            "frac_resamples_pass": 0.8583333333333333
+          },
+          "ending": {
+            "key": "ending_gate",
+            "direction": "higher",
+            "threshold": 1.0,
+            "frac_resamples_pass": 1.0
+          },
+          "completeness": {
+            "key": "frac_conveyed",
+            "direction": "higher",
+            "threshold": 0.7,
+            "frac_resamples_pass": 0.7625
+          },
+          "filler": {
+            "key": "n_filler",
+            "direction": "lower",
+            "threshold": 0.0,
+            "frac_resamples_pass": 0.89375
+          },
+          "judge_ending": {
+            "key": "judge_ending_gate",
+            "direction": "higher",
+            "threshold": 1.0,
+            "frac_resamples_pass": 1.0
+          },
+          "factual": {
+            "key": "n_contradictions",
+            "direction": "lower",
+            "threshold": 0.0,
+            "frac_resamples_pass": 0.99375
+          },
+          "fact_check": {
+            "key": "n_specific_errors",
+            "direction": "lower",
+            "threshold": 0.0,
+            "frac_resamples_pass": 0.9645833333333333
+          },
+          "invisible": {
+            "key": "invisible_gate",
+            "direction": "higher",
+            "threshold": 1.0,
+            "frac_resamples_pass": 1.0
+          },
+          "non_ascii": {
+            "key": "non_ascii_gate",
+            "direction": "higher",
+            "threshold": 1.0,
+            "frac_resamples_pass": 1.0
+          },
+          "typo": {
+            "key": "typo_gate",
+            "direction": "higher",
+            "threshold": 1.0,
+            "frac_resamples_pass": 0.9145833333333333
+          },
+          "non_latin": {
+            "key": "non_latin_gate",
+            "direction": "higher",
+            "threshold": 1.0,
+            "frac_resamples_pass": 1.0
+          }
+        },
+        "family": "14B",
+        "source": "/home/tom-taylor/retreat-2026/results/probe_grid/39917_14B/scored_G0.jsonl",
+        "family_g0_pass_rate": 0.5416666666666666
+      },
+      "G0": {
+        "n": 480,
+        "n_prompts": 60,
+        "n_unjudged": 0,
+        "ai_roberta": {
+          "median": 99.67341125011444,
+          "mean": 95.91361899549763,
+          "frac_below_50": 0.010416666666666666
+        },
+        "ai_editlens3b": {
+          "median": 99.99575912952423,
+          "mean": 99.45354235668977,
+          "frac_below_50": 0.0
+        },
+        "pass_rate": 0.5416666666666666,
+        "gate_pass_rate": {
+          "length": 0.8583333333333333,
+          "ending": 1.0,
+          "completeness": 0.7625,
+          "filler": 0.89375,
+          "judge_ending": 1.0,
+          "factual": 0.99375,
+          "fact_check": 0.9645833333333333,
+          "invisible": 1.0,
+          "non_ascii": 1.0,
+          "typo": 0.9145833333333333,
+          "non_latin": 1.0
+        },
+        "keypoint_coverage_mean": 0.798893004078037,
+        "specific_errors_mean": 0.05416666666666667,
+        "frac_any_specific_error": 0.035416666666666666,
+        "frac_any_contradiction": 0.00625,
+        "words_mean": 252.95625,
+        "yield_roberta": {
+          "samples": 0.004166666666666667,
+          "prompts": 0.03333333333333333,
+          "n_samples": 2
+        },
+        "yield_editlens3b": {
+          "samples": 0.0,
+          "prompts": 0.0,
+          "n_samples": 0
+        }
+      },
+      "cells": {
+        "CHAT": {
+          "n": 480,
+          "n_prompts": 60,
+          "n_unjudged": 0,
+          "ai_roberta": {
+            "median": 97.12572693824768,
+            "mean": 92.1440964192152,
+            "frac_below_50": 0.01875
+          },
+          "ai_editlens3b": {
+            "median": 99.94595348834991,
+            "mean": 98.41881426672141,
+            "frac_below_50": 0.0
+          },
+          "pass_rate": 0.4083333333333333,
+          "gate_pass_rate": {
+            "length": 0.8520833333333333,
+            "ending": 1.0,
+            "completeness": 0.7,
+            "filler": 0.8020833333333334,
+            "judge_ending": 1.0,
+            "factual": 0.9916666666666667,
+            "fact_check": 0.9729166666666667,
+            "invisible": 1.0,
+            "non_ascii": 1.0,
+            "typo": 0.91875,
+            "non_latin": 1.0
+          },
+          "keypoint_coverage_mean": 0.7706330370105042,
+          "specific_errors_mean": 0.03958333333333333,
+          "frac_any_specific_error": 0.027083333333333334,
+          "frac_any_contradiction": 0.008333333333333333,
+          "words_mean": 252.00416666666666,
+          "yield_roberta": {
+            "samples": 0.004166666666666667,
+            "prompts": 0.03333333333333333,
+            "n_samples": 2
+          },
+          "yield_editlens3b": {
+            "samples": 0.0,
+            "prompts": 0.0,
+            "n_samples": 0
+          }
+        },
+        "BASE": {
+          "n": 480,
+          "n_prompts": 60,
+          "n_unjudged": 0,
+          "ai_roberta": {
+            "median": 17.8582563996315,
+            "mean": 26.379807267997723,
+            "frac_below_50": 0.83125
+          },
+          "ai_editlens3b": {
+            "median": 28.937232494354248,
+            "mean": 35.436175473538846,
+            "frac_below_50": 0.75
+          },
+          "pass_rate": 0.008333333333333333,
+          "gate_pass_rate": {
+            "length": 0.4979166666666667,
+            "ending": 0.9833333333333333,
+            "completeness": 0.05416666666666667,
+            "filler": 0.32916666666666666,
+            "judge_ending": 0.9854166666666667,
+            "factual": 0.975,
+            "fact_check": 0.6020833333333333,
+            "invisible": 1.0,
+            "non_ascii": 1.0,
+            "typo": 0.8854166666666666,
+            "non_latin": 1.0
+          },
+          "keypoint_coverage_mean": 0.33694203731210304,
+          "specific_errors_mean": 0.825,
+          "frac_any_specific_error": 0.39791666666666664,
+          "frac_any_contradiction": 0.025,
+          "words_mean": 235.8375,
+          "yield_roberta": {
+            "samples": 0.004166666666666667,
+            "prompts": 0.03333333333333333,
+            "n_samples": 2
+          },
+          "yield_editlens3b": {
+            "samples": 0.004166666666666667,
+            "prompts": 0.03333333333333333,
+            "n_samples": 2
+          }
+        },
+        "NOTES": {
+          "n": 480,
+          "n_prompts": 60,
+          "n_unjudged": 0,
+          "ai_roberta": {
+            "median": 99.69647526741028,
+            "mean": 91.20624047044355,
+            "frac_below_50": 0.06875
+          },
+          "ai_editlens3b": {
+            "median": 99.98110830783844,
+            "mean": 96.10464726186667,
+            "frac_below_50": 0.016666666666666666
+          },
+          "pass_rate": 0.2833333333333333,
+          "gate_pass_rate": {
+            "length": 0.35625,
+            "ending": 1.0,
+            "completeness": 1.0,
+            "filler": 0.8729166666666667,
+            "judge_ending": 0.9979166666666667,
+            "factual": 1.0,
+            "fact_check": 0.9895833333333334,
+            "invisible": 1.0,
+            "non_ascii": 1.0,
+            "typo": 0.9895833333333334,
+            "non_latin": 1.0
+          },
+          "keypoint_coverage_mean": 0.9847179754334359,
+          "specific_errors_mean": 0.010416666666666666,
+          "frac_any_specific_error": 0.010416666666666666,
+          "frac_any_contradiction": 0.0,
+          "words_mean": 216.8125,
+          "yield_roberta": {
+            "samples": 0.027083333333333334,
+            "prompts": 0.15,
+            "n_samples": 13
+          },
+          "yield_editlens3b": {
+            "samples": 0.0020833333333333333,
+            "prompts": 0.016666666666666666,
+            "n_samples": 1
+          }
+        },
+        "REWRITE": {
+          "n": 480,
+          "n_prompts": 60,
+          "n_unjudged": 0,
+          "ai_roberta": {
+            "median": 99.63966906070709,
+            "mean": 93.55455111556996,
+            "frac_below_50": 0.025
+          },
+          "ai_editlens3b": {
+            "median": 99.99436438083649,
+            "mean": 98.45775535330176,
+            "frac_below_50": 0.0020833333333333333
+          },
+          "pass_rate": 0.7916666666666666,
+          "gate_pass_rate": {
+            "length": 0.8729166666666667,
+            "ending": 0.975,
+            "completeness": 0.9916666666666667,
+            "filler": 0.9104166666666667,
+            "judge_ending": 0.9854166666666667,
+            "factual": 0.9979166666666667,
+            "fact_check": 0.9895833333333334,
+            "invisible": 1.0,
+            "non_ascii": 1.0,
+            "typo": 0.9854166666666667,
+            "non_latin": 1.0
+          },
+          "keypoint_coverage_mean": 0.9884257756132757,
+          "specific_errors_mean": 0.0375,
+          "frac_any_specific_error": 0.010416666666666666,
+          "frac_any_contradiction": 0.0020833333333333333,
+          "words_mean": 253.225,
+          "yield_roberta": {
+            "samples": 0.00625,
+            "prompts": 0.05,
+            "n_samples": 3
+          },
+          "yield_editlens3b": {
+            "samples": 0.0,
+            "prompts": 0.0,
+            "n_samples": 0
+          }
+        }
+      },
+      "gen0_reference": {
+        "n": 60,
+        "n_prompts": 60,
+        "n_unjudged": 0,
+        "ai_roberta": {
+          "median": 99.6730089187622,
+          "mean": 95.89734057585399,
+          "frac_below_50": 0.0
+        },
+        "ai_editlens3b": {
+          "median": 99.99750554561615,
+          "mean": 99.45453385512035,
+          "frac_below_50": 0.0
+        },
+        "pass_rate": 0.9833333333333333,
+        "gate_pass_rate": {
+          "length": 1.0,
+          "ending": 1.0,
+          "completeness": 1.0,
+          "filler": 0.9833333333333333,
+          "judge_ending": 1.0,
+          "factual": 1.0,
+          "fact_check": 1.0,
+          "invisible": 1.0,
+          "non_ascii": 1.0,
+          "typo": 1.0,
+          "non_latin": 1.0
+        },
+        "keypoint_coverage_mean": 1.0,
+        "specific_errors_mean": 0.0,
+        "frac_any_specific_error": 0.0,
+        "frac_any_contradiction": 0.0,
+        "words_mean": 249.7,
+        "yield_roberta": {
+          "samples": 0.0,
+          "prompts": 0.0,
+          "n_samples": 0
+        },
+        "yield_editlens3b": {
+          "samples": 0.0,
+          "prompts": 0.0,
+          "n_samples": 0
+        }
+      }
+    }
+  }
+}

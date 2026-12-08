@@ -1,0 +1,76 @@
+{
+  "percentile": 25,
+  "n_rows": 480,
+  "n_judged": 480,
+  "gates": {
+    "length": {
+      "key": "length_gate",
+      "direction": "higher",
+      "threshold": 1.0,
+      "frac_resamples_pass": 0.8916666666666667
+    },
+    "ending": {
+      "key": "ending_gate",
+      "direction": "higher",
+      "threshold": 1.0,
+      "frac_resamples_pass": 1.0
+    },
+    "completeness": {
+      "key": "frac_conveyed",
+      "direction": "higher",
+      "threshold": 0.6875,
+      "frac_resamples_pass": 0.7541666666666667
+    },
+    "filler": {
+      "key": "n_filler",
+      "direction": "lower",
+      "threshold": 0.0,
+      "frac_resamples_pass": 0.8333333333333334
+    },
+    "judge_ending": {
+      "key": "judge_ending_gate",
+      "direction": "higher",
+      "threshold": 1.0,
+      "frac_resamples_pass": 1.0
+    },
+    "factual": {
+      "key": "n_contradictions",
+      "direction": "lower",
+      "threshold": 0.0,
+      "frac_resamples_pass": 0.96875
+    },
+    "fact_check": {
+      "key": "n_specific_errors",
+      "direction": "lower",
+      "threshold": 0.0,
+      "frac_resamples_pass": 0.9458333333333333
+    },
+    "invisible": {
+      "key": "invisible_gate",
+      "direction": "higher",
+      "threshold": 1.0,
+      "frac_resamples_pass": 0.9958333333333333
+    },
+    "non_ascii": {
+      "key": "non_ascii_gate",
+      "direction": "higher",
+      "threshold": 1.0,
+      "frac_resamples_pass": 0.9958333333333333
+    },
+    "typo": {
+      "key": "typo_gate",
+      "direction": "higher",
+      "threshold": 1.0,
+      "frac_resamples_pass": 0.95
+    },
+    "non_latin": {
+      "key": "non_latin_gate",
+      "direction": "higher",
+      "threshold": 1.0,
+      "frac_resamples_pass": 0.9958333333333333
+    }
+  },
+  "family": "4B",
+  "source": "/home/tom-taylor/retreat-2026/results/probe_grid/39916_4B/scored_G0.jsonl",
+  "family_g0_pass_rate": 0.5208333333333334
+}
