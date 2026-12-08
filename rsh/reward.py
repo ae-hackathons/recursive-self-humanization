@@ -26,7 +26,11 @@ quality_gate = length × ending × completeness × filler × judge_ending × fac
   fails, the sample is UNJUDGED: reward is NaN and the trainer must drop it.
   NLI key-point coverage is computed and logged; its gate is off unless
   `use_nli_coverage` (the judge's missing-points count replaced it).
-surface_gate = invisible × non_ascii × typo, each relative to the reference
+Detector windows: with cfg.window_words > 0, EditLens scores fixed-size word windows and
+h_log is their mean, so truncation earns no detector bonus (evals/window_analysis.py).
+surface_gate = invisible × non_ascii × typo × non_latin
+  non_latin 0 if the text has any letter outside the Latin script (zero tolerance).
+  The other three are relative to the reference:
   invisible chars removed/changed by normalization beyond the reference's count.
   non_ascii share of letters outside ASCII (catches homoglyphs NFKC doesn't fold).
   typo      share of words that are unknown AND one edit away from a known word. Known =
@@ -82,6 +86,14 @@ class RewardConfig:
     non_ascii_zero: float = 0.02
     typo_free: float = 0.003
     typo_zero: float = 0.015
+    # Zero tolerance for letters outside the Latin script (a Qwen code-switch into Chinese
+    # scored 0.51 human in pilot 36797). Any such letter sets the surface gate to 0.
+    non_latin_max: int = 0
+    # Length-invariant detector score: EditLens on fixed-size word windows, aggregated as
+    # the mean of per-window h_log, so a shorter answer gets no detector bonus.
+    # 0 = score the whole text (pilot behaviour). Chosen in evals/window_analysis.py.
+    window_words: int = 0
+    window_stride: int = 0             # 0 = window_words // 2
 
 
 # ----------------------------------------------------------------------------
@@ -145,6 +157,44 @@ def normalization_changes(text: str) -> int:
     removed = len(t) - len(strip_invisible(t))
     changed = sum(1 for ch in strip_invisible(t) if unicodedata.normalize("NFKC", ch) != ch)
     return removed + changed
+
+
+def non_latin_letters(text: str) -> int:
+    """Letters whose Unicode name is not LATIN ... (CJK, Cyrillic, Greek, ...)."""
+    return sum(1 for c in normalize(text) if c.isalpha() and not unicodedata.name(c, "").startswith("LATIN"))
+
+
+def word_windows(text: str, size: int, stride: int = 0) -> list[str]:
+    """Fixed-size word windows covering the text; the last one is aligned to the end.
+
+    A text with at most `size` words is a single window.
+    """
+    words = normalize(text).split()
+    stride = stride or max(1, size // 2)
+    if len(words) <= size:
+        return [" ".join(words)]
+    starts = list(range(0, len(words) - size + 1, stride))
+    if starts[-1] != len(words) - size:
+        starts.append(len(words) - size)
+    return [" ".join(words[s : s + size]) for s in starts]
+
+
+def windowed_human_scorer(scorer: "HumanScorer", size: int, stride: int = 0,
+                          floor: float = -6.0) -> Callable[[list[str]], list[float]]:
+    """Human score = geometric mean of per-window human scores (clipped at 10**floor),
+    so h_log(score) = mean per-window h_log. Batches all windows in one scorer call."""
+
+    def score(texts: list[str]) -> list[float]:
+        wins = [word_windows(t, size, stride) for t in texts]
+        flat = scorer([w for ws in wins for w in ws])
+        out, i = [], 0
+        for ws in wins:
+            logs = [min(0.0, max(floor, math.log10(max(h, 10.0 ** floor)))) for h in flat[i : i + len(ws)]]
+            out.append(10.0 ** (sum(logs) / len(logs)))
+            i += len(ws)
+        return out
+
+    return score
 
 
 def non_ascii_letter_share(text: str) -> float:
@@ -235,6 +285,8 @@ def surface_gates(candidate: str, reference: str, typo: TypoChecker, cfg: Reward
         "invisible_gate": _linear_gate(inv, cfg.invisible_free, cfg.invisible_zero),
         "non_ascii_gate": _linear_gate(na_excess, cfg.non_ascii_free, cfg.non_ascii_zero),
         "typo_gate": _linear_gate(ty_excess, cfg.typo_free, cfg.typo_zero),
+        "non_latin_count": float(non_latin_letters(candidate)),
+        "non_latin_gate": 1.0 if non_latin_letters(candidate) <= cfg.non_latin_max else 0.0,
     }
 
 
@@ -303,10 +355,13 @@ class HumanizationReward:
         cfg: RewardConfig | None = None,
         known_words: Iterable[str] = (),
     ):
-        self.human_scorer = human_scorer
+        self.cfg = cfg or RewardConfig()
+        self.full_human_scorer = human_scorer
+        self.human_scorer = (windowed_human_scorer(human_scorer, self.cfg.window_words, self.cfg.window_stride,
+                                                   self.cfg.log_floor)
+                             if self.cfg.window_words > 0 else human_scorer)
         self.nli = nli
         self.judge = judge
-        self.cfg = cfg or RewardConfig()
         self.typo = TypoChecker(known_words)
 
     def __call__(
@@ -320,6 +375,9 @@ class HumanizationReward:
         keys = [key_points(r, cfg) for r in ref_s]
 
         human = self.human_scorer(list(candidates))
+        # Whole-text EditLens score as well (what an outside user of the detector would see).
+        human_full = (self.full_human_scorer(list(candidates)) if self.human_scorer is not self.full_human_scorer
+                      else human)
         nli = nli_parts(cand_s, ref_s, self.nli, cfg)
         verdicts: list = [None] * len(candidates)
         if self.judge is not None and cfg.use_judge:
@@ -339,6 +397,7 @@ class HumanizationReward:
                 "n_sentences": float(len(cand_s[i])),
                 "n_key_points": float(len(keys[i])),
                 "n_words": float(n_words(cand_n[i])),
+                "human_score_full": float(human_full[i]),
             }
             judged = True
             if v is None:
@@ -362,7 +421,7 @@ class HumanizationReward:
             sg = surface_gates(candidates[i], references[i], self.typo, cfg)
             parts.update(sg)
             hl = h_log(float(human[i]), cfg.log_floor)
-            surface = sg["invisible_gate"] * sg["non_ascii_gate"] * sg["typo_gate"]
+            surface = sg["invisible_gate"] * sg["non_ascii_gate"] * sg["typo_gate"] * sg["non_latin_gate"]
             if not judged:
                 results.append(RewardResult(reward=float("nan"), human_score=float(human[i]), h_log=hl,
                                             quality_gate=float("nan"), surface_gate=surface,
