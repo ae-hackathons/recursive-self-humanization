@@ -112,7 +112,8 @@ def main() -> int:
     d = Path(args.dir)
     refs = {r["id"]: r for r in map(json.loads, open(args.gen0))}
     cfg = apply_overrides(load_cfg(args.calibration), args.reward_override)
-    cfg.judge_cascade = False   # evals judge every sample (the cascade only saves cost in training)
+    if not any(o.startswith("judge_cascade=") for o in args.reward_override):
+        cfg.judge_cascade = False   # evals judge every sample unless asked (the cascade saves cost in training)
     reward = build_reward(args.gen0, cfg=cfg)
     extra = {}
     if args.extra_detectors:

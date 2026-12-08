@@ -25,6 +25,8 @@ def main() -> int:
                     help="relative gates (rsh.gates); then pass = every relative gate AND --key < 50, "
                          "best = lowest --key")
     ap.add_argument("--key", default="ai_pct_editlens_roberta")
+    ap.add_argument("--both", action="store_true",
+                    help="also require < 50% AI on EditLens-3B (ai_pct); best = lowest max(RoBERTa, 3B)")
     args = ap.parse_args()
     rows = [json.loads(l) for l in open(args.scored)]
     best: dict[str, dict] = {}
@@ -33,8 +35,11 @@ def main() -> int:
         from rsh.gates import load_thresholds, passes as rel_passes
 
         thr = load_thresholds(args.thresholds)
+        score = (lambda r: max(r[args.key], r["ai_pct"])) if args.both else (lambda r: r[args.key])
         for r in rows:
-            if rel_passes(r, thr) and r[args.key] < 50 and (r["id"] not in best or r[args.key] < best[r["id"]][args.key]):
+            if not (rel_passes(r, thr) and r[args.key] < 50 and (not args.both or r["ai_pct"] < 50)):
+                continue
+            if r["id"] not in best or score(r) < score(best[r["id"]]):
                 best[r["id"]] = r
     else:
         for r in rows:
@@ -50,7 +55,7 @@ def main() -> int:
             "frac_prompts_kept": len(best) / max(n_prompts, 1),
             "kept_ai_pct_median": float(np.median(ai)), "kept_ai_pct_mean": float(np.mean(ai)),
             "n_kept_below_50": int(np.sum(ai < 50)), "frac_kept_below_50": float(np.mean(ai < 50)),
-            "thresholds": args.thresholds, "key": args.key,
+            "thresholds": args.thresholds, "key": args.key, "both": args.both,
             "kept_roberta_ai_pct_median": float(np.median([r.get("ai_pct_editlens_roberta", np.nan)
                                                            for r in best.values()])) if best else None}
     Path(args.out).with_suffix(".summary.json").write_text(json.dumps(summ, indent=2))

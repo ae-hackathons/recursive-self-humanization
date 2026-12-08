@@ -3,7 +3,8 @@
 # eval (200 pairs x 2 samples: RoBERTa / EditLens-3B % AI, length match, note coverage); then the
 # probe: Gen 0 (Qwen3-4B) notes -> writer, asking for Gen 0's length, 60 eval prompts x 8 samples,
 # scored like the grid (judge factcheck-v2, EditLens-3B, RoBERTa) under the 4B relative gates. 1 GPU.
-#   sbatch jobs/writer_train.sbatch <writer_data_jobid> [grid_dir=39916_4B]
+#   sbatch jobs/writer_train.sbatch <writer_data_jobid> [grid_dir=39916_4B] [shuffle=0|1]
+# shuffle=1: notes in random bullet order (training and held-out); no Gen 0 probe here (writer_probe.sbatch).
 #SBATCH --job-name=rsh_writer_train
 #SBATCH --wckey=retreat-2026
 #SBATCH --nodes=1
@@ -30,11 +31,17 @@ PY=$PROJ/venv/bin/python
 set -a; . "$PROJ/.env"; set +a   # OPENROUTER_API_KEY (chmod 600, never echoed)
 cd "$PROJ/repo"
 git rev-parse HEAD > "$OUT/git_commit.txt"; git status --short >> "$OUT/git_commit.txt"
-echo "data=$DATA grid=$GRID gen0=$GEN0" > "$OUT/inputs.txt"
+SHUF=${3:-0}
+echo "data=$DATA grid=$GRID gen0=$GEN0 shuffle=$SHUF" > "$OUT/inputs.txt"
+TRAIN=$DATA/sft_train.jsonl; SH=()
+if [ "$SHUF" = 1 ]; then
+  $PY -m rsh.writer sftdata --notes "$DATA/notes.jsonl" --out "$OUT" --shuffle-notes
+  TRAIN=$OUT/sft_train_shuffled.jsonl; SH=(--shuffle-notes)
+fi
 
 # 1. LoRA SFT (adapter only)
 [ -f "$CK/adapter/adapter_config.json" ] || \
-  $PY -m rsh.sft --policy Qwen/Qwen3-14B-Base --raw --data "$DATA/sft_train.jsonl" --out "$CK"
+  $PY -m rsh.sft --policy Qwen/Qwen3-14B-Base --raw --data "$TRAIN" --out "$CK"
 cp "$CK/sft_summary.json" "$OUT/"
 # 2. held-out pairs: writer from their notes, original length
 $PY - "$DATA/holdout.jsonl" "$OUT/holdout_items.jsonl" <<'PYEOF'
@@ -44,9 +51,10 @@ with open(sys.argv[2], "w") as f:
         r = json.loads(l)
         f.write(json.dumps({"id": r["id"], "question": r["question"], "notes": r["notes"], "target_words": r["n_words"]}) + "\n")
 PYEOF
-$PY -m rsh.writer generate --items "$OUT/holdout_items.jsonl" --adapter "$CK/adapter" --n 2 --seed 1 \
+$PY -m rsh.writer generate --items "$OUT/holdout_items.jsonl" --adapter "$CK/adapter" --n 2 --seed 1 "${SH[@]}" \
   --variant HOLDOUT --out "$OUT/holdout_gens.jsonl"
 $PY -m rsh.writer holdout --holdout "$DATA/holdout.jsonl" --gens "$OUT/holdout_gens.jsonl" --out "$OUT"
+[ "$SHUF" = 1 ] && { echo "adapter: $CK/adapter"; echo "results: $OUT"; exit 0; }
 # 3. probe: Gen 0 notes -> writer on the 60 eval prompts, Gen 0's length, 8 samples
 $PY - "$DATA/gen0_notes.jsonl" data/prompts/eval.jsonl "$GEN0" "$OUT/probe_items.jsonl" <<'PYEOF'
 import json, sys

@@ -226,6 +226,121 @@ def cmd_notes(a) -> None:
     print(json.dumps(stats, indent=2))
 
 
+# ----------------------------------------------------------------------------- abstract notes
+ABSTRACT_DENSITY = 0.11      # bullets per word: the training notes have 10.8 per 100 words
+ABSTRACT_PROMPT = (
+    "Below is an answer to a question. Write the notes an expert would jot down before writing their own "
+    "answer: about {budget} bullet points of keywords and short fragments (at most about 6 words each), never "
+    "full sentences.\n"
+    "Keep the substance: mechanisms, causes and effects, concrete facts, numbers, names, examples. Drop the "
+    "padding: restating the question, generic remarks about importance or fascination, summaries, conclusions "
+    "and transitions. If there are more points than bullets, keep the most informative ones.\n"
+    "Use your own words. No three consecutive words of a bullet may appear in the same order in the answer: "
+    "rephrase, use synonyms, reorder, or shorten (a name or number can stay, but not inside a three-word phrase "
+    "taken from the answer).\n\n"
+    "Question: {question}\n\nAnswer:\n{text}\n\n"
+    'Reply with JSON only: {{"notes": ["fragment", "fragment", ...]}}')
+RETRY_SUFFIX = ("\n\nYour previous notes reused these three-word phrases from the answer, which is not allowed: "
+                "{bad}. Write the notes again, rephrasing every bullet.")
+
+
+def _toks(t: str) -> list[str]:
+    return re.findall(r"[a-z0-9]+", t.lower())
+
+
+def shared_trigrams(bullets: list[str], text: str) -> list[str]:
+    """3-word sequences inside any bullet that also occur (in order) in the text."""
+    tw = _toks(text)
+    tri = {tuple(tw[i:i + 3]) for i in range(len(tw) - 2)}
+    out = []
+    for b in bullets:
+        bw = _toks(b)
+        out += [" ".join(bw[i:i + 3]) for i in range(len(bw) - 2) if tuple(bw[i:i + 3]) in tri]
+    return sorted(set(out))
+
+
+def cmd_abstract_notes(a) -> None:
+    import numpy as np
+
+    from rsh.openrouter import OpenRouterChat
+
+    qs = {}
+    for split in ("train", "eval", "pangram_heldout"):
+        p = Path(f"data/prompts/{split}.jsonl")
+        if p.exists():
+            qs.update({r["id"]: r["question"] for r in load_jsonl(p)})
+    rows = [{"id": r["id"], "question": qs[r["id"]], "text": r["answer"]} for r in load_jsonl(a.inp) if r["id"] in qs]
+    ok = lambda d: isinstance(d.get("notes"), list) and len(d["notes"]) >= 3 and all(isinstance(x, str) for x in d["notes"])
+    chats = [OpenRouterChat(NOTES_MODEL, a.cache, tag=f"writer-abstract-v1-t{t}", concurrency=48, max_tokens=700,
+                            temperature=t) for t in (0.0, 0.7)]
+    budget = {r["id"]: max(5, round(ABSTRACT_DENSITY * n_words(r["text"]))) for r in rows}
+    base = {r["id"]: ABSTRACT_PROMPT.format(budget=budget[r["id"]], question=r["question"], text=r["text"])
+            for r in rows}
+    best: dict[str, tuple] = {}
+    todo, attempts = list(rows), {r["id"]: 0 for r in rows}
+    for k in range(a.max_attempts):
+        if not todo:
+            break
+        chat = chats[0 if k == 0 else 1]
+        prompts = []
+        for r in todo:
+            pr = base[r["id"]]
+            if r["id"] in best and best[r["id"]][1]:
+                pr += RETRY_SUFFIX.format(bad="; ".join(f'"{x}"' for x in best[r["id"]][1][:12]))
+            if k > 1:
+                pr += f"\n(attempt {k + 1})"   # distinct cache key for repeated retries
+            prompts.append(pr)
+        res = chat(prompts, validate=ok)
+        nxt = []
+        for r, d in zip(todo, res):
+            attempts[r["id"]] += 1
+            if d is None:
+                nxt.append(r)
+                continue
+            bul = [re.sub(r"^\s*[-*•]\s*", "", x).strip() for x in d["notes"] if x.strip()]
+            bad = shared_trigrams(bul, r["text"])
+            if r["id"] not in best or len(bad) < len(best[r["id"]][1]):
+                best[r["id"]] = (bul, bad)
+            if bad:
+                nxt.append(r)
+        todo = nxt
+    out = []
+    for r in rows:
+        if r["id"] not in best:
+            continue
+        bul, bad = best[r["id"]]
+        notes = fmt_notes(bul)
+        out.append({**r, "notes": notes, "n_bullets": len(bul), "notes_words": n_words(notes),
+                    "budget": budget[r["id"]], "n_shared_trigrams": len(bad), "shared_trigrams": bad,
+                    "attempts": attempts[r["id"]], "longest_copied_span": longest_copied_span(notes, r["text"])})
+    write_jsonl(a.out, out)
+    dens = lambda o: 100 * o["n_bullets"] / n_words(o["text"])
+    stats = {"model": NOTES_MODEL, "prompt_version": "writer-abstract-v1", "density_target_per_100w": 100 * ABSTRACT_DENSITY,
+             "n_in": len(rows), "n_ok": len(out), "n_clean": sum(o["n_shared_trigrams"] == 0 for o in out),
+             "n_with_shared_trigram_after_retries": sum(o["n_shared_trigrams"] > 0 for o in out),
+             "max_attempts": a.max_attempts, "attempts_mean": float(np.mean([o["attempts"] for o in out])),
+             "cost_usd": sum(c.stats["cost"] for c in chats),
+             "bullets_mean": float(np.mean([o["n_bullets"] for o in out])),
+             "bullets_per_100w_median": float(np.median([dens(o) for o in out])),
+             "notes_words_mean": float(np.mean([o["notes_words"] for o in out])),
+             "copied_span_median": float(np.median([o["longest_copied_span"] for o in out])),
+             "copied_span_max": int(max(o["longest_copied_span"] for o in out))}
+    if a.before:
+        bef = load_jsonl(a.before)
+        stats["before"] = {"bullets_mean": float(np.mean([b["n_bullets"] for b in bef])),
+                           "bullets_per_100w_median": float(np.median([100 * b["n_bullets"] / n_words(b["text"]) for b in bef])),
+                           "notes_words_mean": float(np.mean([b["notes_words"] for b in bef])),
+                           "share_with_shared_trigram": float(np.mean([bool(shared_trigrams(b["notes"].split("\n"), b["text"])) for b in bef]))}
+    Path(a.out).with_suffix(".stats.json").write_text(json.dumps(stats, indent=2))
+    print(json.dumps(stats, indent=2))
+
+
+def shuffle_notes(notes: str, key: str, seed: int) -> str:
+    lines = notes.split("\n")
+    random.Random(f"{seed}:{key}").shuffle(lines)
+    return "\n".join(lines)
+
+
 # ----------------------------------------------------------------------------- sft data
 def cmd_sftdata(a) -> None:
     rows = load_jsonl(a.notes)
@@ -236,10 +351,14 @@ def cmd_sftdata(a) -> None:
     hold, train = rows[: a.holdout], rows[a.holdout:]
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    fmt = lambda r: {"id": r["id"], "prompt": WRITER_TEMPLATE.format(question=r["question"], notes=r["notes"],
+    nt = (lambda r: shuffle_notes(r["notes"], r["id"], a.seed)) if a.shuffle_notes else (lambda r: r["notes"])
+    fmt = lambda r: {"id": r["id"], "prompt": WRITER_TEMPLATE.format(question=r["question"], notes=nt(r),
                                                                      words=r["n_words"]),
                      "completion": r["text"]}
-    write_jsonl(out / "sft_train.jsonl", [fmt(r) for r in train])
+    write_jsonl(out / ("sft_train_shuffled.jsonl" if a.shuffle_notes else "sft_train.jsonl"), [fmt(r) for r in train])
+    if a.shuffle_notes:
+        print("train", len(train), "(shuffled notes)")
+        return
     write_jsonl(out / "holdout.jsonl", hold)
     (out / "sftdata_stats.json").write_text(json.dumps(
         {"n_train": len(train), "n_holdout": len(hold), "max_span": a.max_span, "seed": a.seed,
@@ -260,7 +379,8 @@ def cmd_generate(a) -> None:
     path, rev = resolve_base(WRITER_BASE)
     llm = LLM(model=path, seed=a.seed, gpu_memory_utilization=a.gpu_mem, max_model_len=4096,
               enable_lora=True, max_lora_rank=lora_rank_for_vllm(a.adapter))
-    prompts = [WRITER_TEMPLATE.format(question=it["question"], notes=it["notes"], words=it["target_words"])
+    nt = (lambda it: shuffle_notes(it["notes"], it["id"], a.seed)) if a.shuffle_notes else (lambda it: it["notes"])
+    prompts = [WRITER_TEMPLATE.format(question=it["question"], notes=nt(it), words=it["target_words"])
                for it in items]
     sps = [SamplingParams(n=a.n, max_tokens=int(it["target_words"] * 2.2) + 64, seed=a.seed,
                           temperature=a.temperature, top_p=0.95, stop=["\nQuestion:", "\n\n\n"]) for it in items]
@@ -272,7 +392,7 @@ def cmd_generate(a) -> None:
             rows.append({"id": it["id"], "sample": k, "prompt": it.get("prompt", it["question"]), "answer": t,
                          "finish_reason": c.finish_reason, "n_words": n_words(t), "target_words": it["target_words"],
                          "model": WRITER_BASE, "revision": rev, "lora": a.adapter, "seed": a.seed, "n": a.n,
-                         "temperature": a.temperature, "variant": a.variant})
+                         "temperature": a.temperature, "variant": a.variant, "shuffle_notes": a.shuffle_notes})
     write_jsonl(a.out, rows)
     Path(a.out).with_suffix(".prompt_example.txt").write_text(prompts[0])
     print(a.variant, len(rows), "rows; mean words", sum(r["n_words"] for r in rows) / max(len(rows), 1))
@@ -360,6 +480,13 @@ def main() -> int:
     s.add_argument("--holdout", type=int, default=200)
     s.add_argument("--max-span", type=int, default=8)
     s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--shuffle-notes", action="store_true", help="random bullet order (writes sft_train_shuffled.jsonl only)")
+    x = sub.add_parser("abstract_notes")
+    x.add_argument("--inp", required=True, help="Gen 0 answers {id, answer}")
+    x.add_argument("--out", required=True)
+    x.add_argument("--before", default=None, help="earlier notes file, for the before/after density report")
+    x.add_argument("--max-attempts", type=int, default=6)
+    x.add_argument("--cache", default=str(Path.home() / "retreat-2026/cache/writer_notes"))
     g = sub.add_parser("generate")
     g.add_argument("--items", required=True)
     g.add_argument("--adapter", required=True)
@@ -369,13 +496,14 @@ def main() -> int:
     g.add_argument("--seed", type=int, default=1)
     g.add_argument("--temperature", type=float, default=0.8)
     g.add_argument("--gpu-mem", type=float, default=0.85)
+    g.add_argument("--shuffle-notes", action="store_true")
     h = sub.add_parser("holdout")
     h.add_argument("--holdout", required=True)
     h.add_argument("--gens", required=True)
     h.add_argument("--out", required=True)
     h.add_argument("--cache", default=str(Path.home() / "retreat-2026/cache/writer_coverage"))
     a = ap.parse_args()
-    {"build": cmd_build, "notes": cmd_notes, "sftdata": cmd_sftdata, "generate": cmd_generate,
+    {"build": cmd_build, "notes": cmd_notes, "abstract_notes": cmd_abstract_notes, "sftdata": cmd_sftdata, "generate": cmd_generate,
      "holdout": cmd_holdout}[a.cmd](a)
     return 0
 
