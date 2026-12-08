@@ -1,0 +1,91 @@
+"""LoRA SFT of the chat policy on selected (prompt, answer) pairs: "Gen 1-SFT" (Stage 2).
+
+  python -m rsh.sft --data sft_data.jsonl --out DIR [--init-adapter PREV_CUMULATIVE]
+
+data rows: {"id", "prompt" (the user prompt text), "completion" (the answer)}. The chat
+template is applied with thinking off; loss on the answer tokens only. Saves the LoRA adapter
+only (DIR/adapter). With --init-adapter (recursion), training starts from the previous
+generation (merged in memory) and DIR/cumulative_adapter = previous + new (rsh.recursion).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import random
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+import numpy as np
+
+
+@dataclass
+class SFTConfig:
+    policy: str = "Qwen/Qwen3-4B"
+    seed: int = 0
+    epochs: int = 2
+    learning_rate: float = 1e-4
+    batch: int = 8
+    lora_r: int = 64
+    lora_alpha: int = 128
+    lora_dropout: float = 0.05
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--init-adapter", default=None)
+    ap.add_argument("--epochs", type=int, default=None)
+    ap.add_argument("--lr", type=float, default=None)
+    args = ap.parse_args()
+
+    import torch
+    from peft import LoraConfig, get_peft_model
+    from transformers import AutoTokenizer
+
+    from rsh.detector import resolve_base
+    from rsh.recursion import load_policy, stack_adapters
+    from rsh.train_grpo import sft_epoch
+
+    cfg = SFTConfig()
+    if args.epochs:
+        cfg.epochs = args.epochs
+    if args.lr:
+        cfg.learning_rate = args.lr
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    random.seed(cfg.seed)
+    np.random.seed(cfg.seed)
+    torch.manual_seed(cfg.seed)
+
+    path, rev = resolve_base(cfg.policy)
+    tok = AutoTokenizer.from_pretrained(path)
+    rows = [json.loads(l) for l in open(args.data)]
+    examples = [{"prompt": tok.apply_chat_template([{"role": "user", "content": r["prompt"]}], tokenize=False,
+                                                   add_generation_prompt=True, enable_thinking=False),
+                 "completion": r["completion"]} for r in rows]
+    model = load_policy(path, args.init_adapter, device_map={"": "cuda:0"})
+    model.gradient_checkpointing_enable()
+    model.enable_input_require_grads()
+    model = get_peft_model(model, LoraConfig(
+        r=cfg.lora_r, lora_alpha=cfg.lora_alpha, lora_dropout=cfg.lora_dropout, task_type="CAUSAL_LM",
+        target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]))
+    log = []
+    for ep in range(cfg.epochs):
+        loss = sft_epoch(model, tok, examples, cfg.learning_rate, cfg.batch, seed=cfg.seed + ep)
+        log.append({"epoch": ep + 1, "loss": loss})
+        print(json.dumps(log[-1]), flush=True)
+    model.save_pretrained(str(out / "adapter"))
+    cumulative = str(out / "adapter")
+    if args.init_adapter:
+        cumulative = str(out / "cumulative_adapter")
+        stack_adapters([args.init_adapter, str(out / "adapter")], cumulative)
+    (out / "sft_summary.json").write_text(json.dumps({
+        "config": asdict(cfg), "policy_revision": rev, "data": args.data, "n_examples": len(rows),
+        "init_adapter": args.init_adapter, "cumulative_adapter": cumulative, "log": log}, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

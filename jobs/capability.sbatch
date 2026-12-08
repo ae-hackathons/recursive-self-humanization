@@ -36,7 +36,8 @@ L=(); [ "$LORA" != base ] && L=(--lora "$LORA")
 python -m evals.capability.pairwise --gen0 "$GEN0" --answers "$NAME=$OUT/eval_answers_seed1.jsonl" --out "$OUT/pairwise"
 
 BASE=$(python -c "from rsh.detector import resolve_base; print(resolve_base('Qwen/Qwen3-4B')[0])")
-MA="pretrained=$BASE,enable_thinking=False,gpu_memory_utilization=0.8,max_model_len=4096,seed=0,max_lora_rank=64"
+MA="pretrained=$BASE,enable_thinking=False,gpu_memory_utilization=0.8,max_model_len=4096,seed=0"
+[ "$LORA" != base ] && MA="$MA,max_lora_rank=$(python -c "from rsh.recursion import lora_rank_for_vllm as f; print(f('$LORA'))")" || MA="$MA,max_lora_rank=64"
 [ "$LORA" != base ] && MA="$MA,lora_local_path=$LORA"
 lm_eval --model vllm --model_args "$MA" --tasks gsm8k,ifeval --limit 500 --apply_chat_template \
   --fewshot_as_multiturn --seed 0 --batch_size auto --output_path "$OUT/lm_eval_gsm8k_ifeval"

@@ -4,6 +4,8 @@ The judge gets the reference's key points and the candidate's sentences, both
 numbered, and returns lists (not holistic scores, which saturated at 10/10):
     {"missing_key_points": [k, ...], "factual_errors": [s, ...],
      "filler_sentences": [s, ...], "ending_complete": true|false}
+and, in a second call (FACT_TEMPLATE), checks every number, unit, date and proper name:
+    {"n_details_checked": n, "errors": [{"sentence": s, "item": ..., "correct": ...}, ...]}
 
 Engineering:
   * async parallel calls (bounded concurrency), temperature 0, JSON only
@@ -32,6 +34,7 @@ from pathlib import Path
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_MODEL = "openai/gpt-oss-120b"
 TEMPLATE_VERSION = "structured-v1"
+FACT_TEMPLATE_VERSION = "factcheck-v1"
 
 TEMPLATE = """You are checking a short explanatory answer against a reference answer to the same question.
 
@@ -54,6 +57,25 @@ Writing style does not matter: casual, personal or informal writing is fine.
 Reply with JSON only, exactly in this form:
 {{"missing_key_points": [], "factual_errors": [], "filler_sentences": [], "ending_complete": true}}"""
 
+# Separate call, so the calibrated v1 judgments above are unchanged (folding this check into
+# the v1 prompt raised missing-key-point counts on legitimate resamples: job 39490).
+FACT_TEMPLATE = """You are fact-checking the specific details of a short explanatory answer.
+
+Question given to the writer:
+{prompt}
+
+Reference answer (treat it as correct):
+{reference}
+
+Candidate answer, one sentence per line:
+{sents}
+
+Go through EVERY specific detail in the candidate, one by one: numbers, quantities, units, dates, and proper names (people, places, organisations, products, and named laws, effects, substances or species). For each one, check it against the reference and against well-established facts.
+Report only the details that are wrong: a value different from the reference, a wrong unit or order of magnitude, a name attached to the wrong thing, or a value or name that is plainly false. Do not report correct details, details that are merely absent from the reference but true, rounding, or general explanations and reasoning without a specific number, unit, date or name.
+
+Reply with JSON only, exactly in this form (errors may be empty):
+{{"n_details_checked": 0, "errors": [{{"sentence": 1, "item": "the wrong detail", "correct": "what it should be"}}]}}"""
+
 
 @dataclass
 class StructuredVerdict:
@@ -64,6 +86,8 @@ class StructuredVerdict:
     factual: set[int] = field(default_factory=set)        # 0-based candidate sentence indices
     filler: set[int] = field(default_factory=set)
     ending_complete: bool = False
+    specific: set[int] = field(default_factory=set)       # sentences with a wrong number/unit/named fact
+    specific_items: list = field(default_factory=list)    # the judge's {sentence, item, correct} entries
     cost: float = 0.0
     cached: bool = False
     error: str = ""
@@ -91,6 +115,22 @@ def _parse(text: str, n_keys: int, n_sents: int) -> dict | None:
         return None
 
 
+def _parse_fact(text: str, n_sents: int) -> dict | None:
+    m = re.search(r"\{.*\}", text or "", re.S)
+    if not m:
+        return None
+    try:
+        d = json.loads(m.group(0))
+        items = d.get("errors")
+        if not isinstance(items, list):
+            raise ValueError("errors")
+        items = [x if isinstance(x, dict) else {"sentence": x} for x in items]
+        specific = sorted({int(x.get("sentence", 0)) - 1 for x in items if 1 <= int(x.get("sentence", 0)) <= n_sents})
+        return {"specific": specific, "specific_items": items, "n_checked": int(d.get("n_details_checked", -1))}
+    except Exception:
+        return None
+
+
 class OpenRouterJudge:
     def __init__(
         self,
@@ -101,7 +141,9 @@ class OpenRouterJudge:
         max_attempts: int = 6,
         reasoning_effort: str | None = "low",
         api_key: str | None = None,
+        fact_check: bool = True,
     ):
+        self.fact_check = fact_check
         self.model = model
         self.concurrency, self.timeout, self.max_attempts = concurrency, timeout, max_attempts
         self.reasoning_effort = reasoning_effort
@@ -123,27 +165,18 @@ class OpenRouterJudge:
         self._cache_file = open(self.cache_dir / f"{tag}.jsonl", "a")
         self.stats = {"calls": 0, "cache_hits": 0, "failures": 0, "retries": 0, "cost": 0.0}
 
-    def _key(self, prompt: str, reference: str, answer: str) -> str:
+    def _key(self, prompt: str, reference: str, answer: str, version: str = TEMPLATE_VERSION) -> str:
         h = hashlib.sha256()
-        for part in (self.model, TEMPLATE_VERSION, prompt, reference, answer):
+        for part in (self.model, version, prompt, reference, answer):
             h.update(part.encode())
             h.update(b"\x00")
         return h.hexdigest()
 
-    async def _one(self, client, sem, prompt, keys, sents, reference, answer) -> StructuredVerdict:
-        n_keys, n_sents = len(keys), len(sents)
-        key = self._key(prompt, reference, answer)
+    async def _request(self, client, sem, key: str, msg: str, parse) -> tuple[dict | None, float, bool, str]:
+        """Cached, retried call. Returns (parsed or None, cost, cached, error)."""
         if key in self._cache:
-            r = self._cache[key]
             self.stats["cache_hits"] += 1
-            return StructuredVerdict(judged=True, n_keys=n_keys, n_sents=n_sents, missing=set(r["missing"]),
-                                     factual=set(r["factual"]), filler=set(r["filler"]),
-                                     ending_complete=r["ending_complete"], cost=0.0, cached=True)
-        msg = TEMPLATE.format(
-            prompt=prompt,
-            keys="\n".join(f"[{i + 1}] {k}" for i, k in enumerate(keys)),
-            sents="\n".join(f"[{i + 1}] {s}" for i, s in enumerate(sents)),
-        )
+            return self._cache[key], 0.0, True, ""
         body = {"model": self.model, "messages": [{"role": "user", "content": msg}],
                 "temperature": 0, "max_tokens": 2000, "usage": {"include": True}}
         if self.reasoning_effort:
@@ -170,7 +203,7 @@ class OpenRouterJudge:
                     cost = float((data.get("usage") or {}).get("cost") or 0.0)
                     self.stats["cost"] += cost
                     text = (data.get("choices") or [{}])[0].get("message", {}).get("content") or ""
-                    parsed = _parse(text, n_keys, n_sents)
+                    parsed = parse(text)
                     if parsed is None:
                         err = "parse"
                         continue
@@ -179,14 +212,32 @@ class OpenRouterJudge:
                     self._cache[key] = row
                     self._cache_file.write(json.dumps(row) + "\n")
                     self._cache_file.flush()
-                    return StructuredVerdict(judged=True, n_keys=n_keys, n_sents=n_sents,
-                                             missing=set(parsed["missing"]), factual=set(parsed["factual"]),
-                                             filler=set(parsed["filler"]),
-                                             ending_complete=parsed["ending_complete"], cost=cost)
+                    return row, cost, False, ""
                 except Exception as e:  # network/timeout/JSON decode
                     err = type(e).__name__
         self.stats["failures"] += 1
-        return StructuredVerdict(judged=False, n_keys=n_keys, n_sents=n_sents, error=err)
+        return None, 0.0, False, err
+
+    async def _one(self, client, sem, prompt, keys, sents, reference, answer) -> StructuredVerdict:
+        n_keys, n_sents = len(keys), len(sents)
+        numbered = "\n".join(f"[{i + 1}] {s}" for i, s in enumerate(sents))
+        main_msg = TEMPLATE.format(prompt=prompt, keys="\n".join(f"[{i + 1}] {k}" for i, k in enumerate(keys)),
+                                   sents=numbered)
+        calls = [self._request(client, sem, self._key(prompt, reference, answer), main_msg,
+                               lambda t: _parse(t, n_keys, n_sents))]
+        if self.fact_check:
+            fact_msg = FACT_TEMPLATE.format(prompt=prompt, reference=reference, sents=numbered)
+            calls.append(self._request(client, sem, self._key(prompt, reference, answer, FACT_TEMPLATE_VERSION),
+                                       fact_msg, lambda t: _parse_fact(t, n_sents)))
+        out = await asyncio.gather(*calls)
+        (main, c1, cached1, e1) = out[0]
+        fact, c2, cached2, e2 = out[1] if self.fact_check else ({"specific": [], "specific_items": []}, 0.0, True, "")
+        if main is None or fact is None:
+            return StructuredVerdict(judged=False, n_keys=n_keys, n_sents=n_sents, error=e1 or e2)
+        return StructuredVerdict(judged=True, n_keys=n_keys, n_sents=n_sents, missing=set(main["missing"]),
+                                 factual=set(main["factual"]), filler=set(main["filler"]),
+                                 ending_complete=main["ending_complete"], specific=set(fact["specific"]),
+                                 specific_items=fact["specific_items"], cost=c1 + c2, cached=cached1 and cached2)
 
     async def _all(self, items):
         import httpx

@@ -11,8 +11,9 @@ Every gate is in [0, 1] and multiplies, so no amount of "sounding human" can buy
 lost quality (CLAUDE.md, "Capability validation"). All quality checks are anchored on
 the Gen 0 reference answer for the same prompt.
 
-quality_gate = length × ending × completeness × filler × judge_ending × factual
-  length       1 within ±15% of the reference word count, 0 at ±20%.
+quality_gate = length × ending × completeness × filler × judge_ending × factual × fact_check
+  length       hard floor: 0 below `length_floor` (90%) of the reference word count;
+               above it, 1 up to +15% and linear to 0 at +20%.
   ending       0 unless the text ends with a complete sentence (. ! ? + closing quotes).
   completeness from the API judge's list of reference key points the candidate misses:
                gate = clip(((1 - missing/keys) - floor) / (target - floor), 0, 1).
@@ -22,12 +23,19 @@ quality_gate = length × ending × completeness × filler × judge_ending × fac
   factual      a sentence counts as a new factual error only if BOTH the NLI model
                (p_contradiction vs the whole reference > threshold) AND the judge flag
                it; each one halves the gate. Without a judge, NLI alone decides.
+  fact_check   a second judge call (rsh.judge_api.FACT_TEMPLATE) checks every number, unit,
+               date and proper name in the candidate against the reference and established
+               facts; each sentence it flags multiplies the gate by `fact_check_factor`.
+               Judge only, no NLI confirmation (the aerogel
+               "grams per cm³" slip passed the NLI∧judge factual gate in run 38408).
   The judge is a non-Qwen, non-Claude model via OpenRouter (rsh.judge_api). If it
   fails, the sample is UNJUDGED: reward is NaN and the trainer must drop it.
   NLI key-point coverage is computed and logged; its gate is off unless
   `use_nli_coverage` (the judge's missing-points count replaced it).
-Detector windows: with cfg.window_words > 0, EditLens scores fixed-size word windows and
-h_log is their mean, so truncation earns no detector bonus (evals/window_analysis.py).
+Detector: EditLens on the whole text (default). With cfg.window_words > 0 it scores
+fixed-size word windows instead (run 38408); that moved window scores but not whole-text
+scores, so the default is back to whole text, with the length floor removing the
+truncation bonus.
 surface_gate = invisible × non_ascii × typo × non_latin
   non_latin 0 if the text has any letter outside the Latin script (zero tolerance).
   The other three are relative to the reference:
@@ -65,6 +73,9 @@ class RewardConfig:
     # train_calib60 (docs/figures/calibrate_reward_36696_final.json).
     length_tolerance: float = 0.15
     length_zero: float = 0.20
+    # Hard floor: reward 0 below this share of the reference word count (0 = off, old
+    # symmetric band). Shorter text gets a detector bonus, so no shortening is allowed.
+    length_floor: float = 0.90
     # NLI coverage band (diagnostic; gate only if use_nli_coverage).
     use_nli_coverage: bool = False
     coverage_floor: float = 0.4998
@@ -80,6 +91,8 @@ class RewardConfig:
     filler_free: int = 1
     filler_zero: int = 3
     use_judge: bool = True
+    use_fact_check: bool = True
+    fact_check_factor: float = 0.5
     invisible_free: int = 2
     invisible_zero: int = 12
     non_ascii_free: float = 0.002
@@ -279,7 +292,13 @@ def _linear_gate(excess: float, free: float, zero: float) -> float:
 def length_gate(cand_words: int, ref_words: int, cfg: RewardConfig) -> float:
     if ref_words <= 0:
         return 1.0
-    return _linear_gate(abs(cand_words - ref_words) / ref_words, cfg.length_tolerance, cfg.length_zero)
+    ratio = cand_words / ref_words
+    if cfg.length_floor > 0:
+        if ratio < cfg.length_floor:
+            return 0.0
+        if ratio <= 1.0:
+            return 1.0
+    return _linear_gate(abs(ratio - 1.0), cfg.length_tolerance, cfg.length_zero)
 
 
 def surface_gates(candidate: str, reference: str, typo: TypoChecker, cfg: RewardConfig) -> dict[str, float]:
@@ -353,6 +372,7 @@ class RewardResult:
     surface_gate: float
     judged: bool = True
     parts: dict[str, float] = field(default_factory=dict)
+    specific_items: list = field(default_factory=list)   # judge's wrong numbers/units/names (audit)
 
 
 class HumanizationReward:
@@ -436,7 +456,7 @@ class HumanizationReward:
             judged = True
             if v is None:
                 confirmed = nli_flag
-                parts.update(completeness_gate=1.0, filler_gate=1.0, judge_ending_gate=1.0)
+                parts.update(completeness_gate=1.0, filler_gate=1.0, judge_ending_gate=1.0, fact_check_gate=1.0)
             elif not v.judged:
                 judged, confirmed = False, set()
             else:
@@ -449,6 +469,8 @@ class HumanizationReward:
                     completeness_gate=_band_gate(frac_conveyed, cfg.completeness_floor, cfg.completeness_target),
                     filler_gate=_linear_gate(len(v.filler), cfg.filler_free, cfg.filler_zero),
                     judge_ending_gate=1.0 if v.ending_complete else 0.0,
+                    n_specific_errors=float(len(v.specific)),
+                    fact_check_gate=(cfg.fact_check_factor ** len(v.specific)) if cfg.use_fact_check else 1.0,
                 )
             parts["n_contradictions"] = float(len(confirmed))
             parts["factual_gate"] = cfg.contradiction_factor ** len(confirmed)
@@ -463,10 +485,11 @@ class HumanizationReward:
                 continue
             quality = (parts["length_gate"] * parts["ending_gate"] * parts["coverage_gate"]
                        * parts["completeness_gate"] * parts["filler_gate"] * parts["judge_ending_gate"]
-                       * parts["factual_gate"])
+                       * parts["factual_gate"] * parts.get("fact_check_gate", 1.0))
             results.append(RewardResult(
                 reward=hl * quality * surface, human_score=float(human[i]), h_log=hl,
                 quality_gate=quality, surface_gate=surface, judged=True, parts=parts,
+                specific_items=list(v.specific_items) if v is not None else [],
             ))
         return results
 
@@ -552,7 +575,7 @@ def build_reward(gen0_path: str, cfg: RewardConfig | None = None, with_judge: bo
     if with_judge:
         from rsh.judge_api import OpenRouterJudge
 
-        judge = OpenRouterJudge(**(judge_kwargs or {}))
+        judge = OpenRouterJudge(**{"fact_check": (cfg or RewardConfig()).use_fact_check, **(judge_kwargs or {})})
     gen0 = load_gen0(gen0_path)
     if detector == "editlens":
         scorer = editlens_human_scorer(EditLensDetector(device=device))

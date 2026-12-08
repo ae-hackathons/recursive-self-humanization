@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 
 from rsh.detector import resolve_base
+from rsh.recursion import lora_rank_for_vllm
 
 # Qwen3 recommended sampling for non-thinking mode.
 DEFAULT_SAMPLING = dict(temperature=0.7, top_p=0.8, top_k=20, min_p=0.0)
@@ -80,7 +81,7 @@ def main() -> int:
         gpu_memory_utilization=args.gpu_mem,
         max_model_len=4096,
         enable_lora=args.lora is not None,
-        max_lora_rank=64,
+        max_lora_rank=lora_rank_for_vllm(args.lora) if args.lora else 64,   # stacked adapters: rank adds up
     )
     tok = llm.get_tokenizer()
     texts = [

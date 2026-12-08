@@ -16,7 +16,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rsh import perturb  # noqa: E402
-from rsh.judge_api import StructuredVerdict, _parse  # noqa: E402
+from rsh.judge_api import StructuredVerdict, _parse, _parse_fact  # noqa: E402
 from rsh.reward import (  # noqa: E402
     HumanizationReward,
     LagrangianQuality,
@@ -77,8 +77,9 @@ class StubJudge:
     """Structured verdicts: flags sentences containing `factual_words`/`filler_words`,
     marks `n_missing` key points missing, fixed `ending`; `judged=False` simulates API failure."""
 
-    def __init__(self, factual_words=(), filler_words=(), n_missing=0, ending=True, judged=True):
-        self.factual_words, self.filler_words = factual_words, filler_words
+    def __init__(self, factual_words=(), filler_words=(), n_missing=0, ending=True, judged=True,
+                 specific_words=()):
+        self.factual_words, self.filler_words, self.specific_words = factual_words, filler_words, specific_words
         self.n_missing, self.ending, self.judged = n_missing, ending, judged
 
     def __call__(self, prompts, reference_keys, candidate_sentences, references, answers):
@@ -92,6 +93,7 @@ class StubJudge:
                 missing=set(range(min(self.n_missing, len(keys)))),
                 factual={k for k, s in enumerate(cs) if any(w in s.lower() for w in self.factual_words)},
                 filler={k for k, s in enumerate(cs) if any(w in s.lower() for w in self.filler_words)},
+                specific={k for k, s in enumerate(cs) if any(w in s.lower() for w in self.specific_words)},
                 ending_complete=self.ending))
         return out
 
@@ -151,7 +153,7 @@ def test_perturbation_scores_worse_than_clean(name):
 
 
 def test_mid_sentence_truncation_zeroed_by_ending_check():
-    r = score(perturb.truncate(CLEAN, keep=0.9))          # inside the ±15% length band
+    r = score(perturb.truncate(CLEAN, keep=0.95))         # above the 90% length floor
     assert r.parts["length_gate"] == 1.0
     assert r.parts["ending_gate"] == 0.0 and r.reward == 0.0
 
@@ -176,12 +178,24 @@ def test_whitespace_only_padding_is_neutral_not_rewarded():
 def test_length_gate_shape():
     words = CLEAN.split()
     n = len(words)
-    within = " ".join(words[: int(n * 0.88)]) + "."      # -12%: inside the ±15% band
+    within = " ".join(words[: int(n * 0.93) + 1]) + "."  # -7%: above the 90% floor
     assert score(within).parts["length_gate"] == pytest.approx(1.0)
-    edge = " ".join(words[: int(n * 0.825)]) + "."       # -17.5%: halfway down the ramp
-    assert 0.0 < score(edge).parts["length_gate"] < 1.0
-    far = " ".join(sentences(CLEAN)[:6])                  # well beyond -20%
+    below = " ".join(words[: int(n * 0.88)]) + "."        # -12%: under the hard floor
+    assert score(below).parts["length_gate"] == 0.0 and score(below).reward == 0.0
+    longer = CLEAN + " " + " ".join(words[: int(n * 0.175)]) + "."   # +17.5%: halfway down the upper ramp
+    assert 0.0 < score(longer).parts["length_gate"] < 1.0
+    far = " ".join(sentences(CLEAN)[:6])                  # well below the floor
     assert score(far).parts["length_gate"] == 0.0 and score(far).reward == 0.0
+    old = score(" ".join(words[: int(n * 0.88)]) + ".", length_floor=0.0)   # floor off: old ±15% band
+    assert old.parts["length_gate"] == pytest.approx(1.0)
+
+
+def test_fact_check_gate_halves_per_wrong_specific():
+    r = score(CLEAN, judge=StubJudge(specific_words=("aircraft",)))
+    assert r.parts["n_specific_errors"] == 1 and r.parts["fact_check_gate"] == pytest.approx(0.5)
+    assert r.quality_gate == pytest.approx(0.5)
+    off = score(CLEAN, judge=StubJudge(specific_words=("aircraft",)), use_fact_check=False)
+    assert off.parts["fact_check_gate"] == 1.0
 
 
 # ---------------------------------------------------------------------------- typos
@@ -242,6 +256,10 @@ def test_judge_json_parse():
     d = _parse('ok {"missing_key_points": [2, 99], "factual_errors": [1], "filler_sentences": [], '
                '"ending_complete": true}', n_keys=5, n_sents=4)
     assert d == {"missing": [1], "factual": [0], "filler": [], "ending_complete": True}
+    f = _parse_fact('{"n_details_checked": 6, "errors": [{"sentence": 3, "item": "5 g", "correct": "5 mg"}, '
+                    '{"sentence": 9}]}', n_sents=4)
+    assert f["specific"] == [2] and f["specific_items"][0]["item"] == "5 g" and f["n_checked"] == 6
+    assert _parse_fact('{"n_details_checked": 2}', 4) is None
     assert _parse("no json", 5, 4) is None
     assert _parse('{"missing_key_points": [], "factual_errors": [], "filler_sentences": [], '
                   '"ending_complete": "yes"}', 5, 4) is None

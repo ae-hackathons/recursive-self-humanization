@@ -19,8 +19,12 @@ current policy samples `boost_samples` answers per train prompt; a judge-free up
 per prompt that passes every gate (quality ≥ `boost_min_quality`, surface = 1) is kept, and
 one SFT epoch on the kept answers updates the LoRA. Counts go to <out>/boost_log.jsonl.
 
-KL: the GRPO reference is the base model (adapter disabled). For Gen 1 the previous
-generation IS the base, so kl_to_prev_gen = kl_to_base; later generations must log both.
+KL: the GRPO reference is the starting policy with the new adapter disabled. For Gen 1 that
+is the base, so kl_to_prev_gen = kl_to_base. With --init-adapter (recursion, rsh.recursion)
+the run starts from the previous generation (its cumulative adapter merged in memory), TRL's
+KL is to the previous generation, and KL to base is estimated separately on rollout samples
+(rsh.recursion.BaseKL, base model on cuda:1). Checkpoints hold the new delta only; the final
+cumulative adapter (previous + new) is written to <out>/cumulative_adapter.
 Quality is always anchored to the Gen 0 references.
 """
 
@@ -171,6 +175,8 @@ def main() -> int:
     ap.add_argument("--control-calibration", default=None, help="rsh.control fit (random_control arm)")
     ap.add_argument("--reward-override", action="append", default=[],
                     help="RewardConfig field=value applied on top of the calibration (repeatable)")
+    ap.add_argument("--init-adapter", default=None,
+                    help="previous generation's cumulative LoRA: start from it (recursion)")
     args = ap.parse_args()
 
     import torch
@@ -200,6 +206,7 @@ def main() -> int:
         cur = getattr(rcfg, k)
         setattr(rcfg, k, (v.lower() in ("1", "true", "yes")) if isinstance(cur, bool) else type(cur)(v))
     (out / "config.json").write_text(json.dumps({"preset": args.preset, "arm": args.arm,
+                                                 "init_adapter": args.init_adapter,
                                                  "control_calibration": args.control_calibration, "pilot": asdict(pc), "reward": asdict(rcfg),
                                                  "gen0": args.gen0, "calibration": args.calibration,
                                                  "prompts": args.prompts}, indent=2))
@@ -226,6 +233,12 @@ def main() -> int:
                           control_calibration=args.control_calibration)
     rec = Recorder()
     state = {"step": 0}
+    chat_prompt = {r["pid"]: r["prompt"] for r in ds.to_list()}
+    base_kl = None
+    if args.init_adapter:
+        from rsh.recursion import BaseKL
+
+        base_kl = BaseKL(policy_path, device="cuda:1")
 
     def humanization_reward(prompts, completions, question, pid, reference, **kwargs):
         res = reward(question, completions, reference)
@@ -287,6 +300,11 @@ def main() -> int:
 
             window = [l for l in self.step_logs if l["step"] > st.global_step - pc.log_every]
             kl = [l["kl"] for l in window if "kl" in l]
+            kl_base = float(np.mean(kl)) if kl else float("nan")
+            if base_kl is not None and samples:
+                sub = random.Random(st.global_step).sample(samples, min(32, len(samples)))
+                kl_base = base_kl(trainer.model, tok, [chat_prompt[x["id"]] for x in sub],
+                                  [x["completion"] for x in sub])
             entry = {
                 "step": st.global_step, "minutes": (time.time() - self.t0) / 60,
                 "n_samples": len(rows), "n_unjudged": len(rows) - len(judged),
@@ -299,15 +317,16 @@ def main() -> int:
                 "ai_pct_win_mean": 100 * float(np.mean([r["ai_win"] for r in rows])) if rows else float("nan"),
                 "quality_gate": m("quality_gate"), "surface_gate": m("surface_gate"),
                 **{g: m(g) for g in ("length_gate", "ending_gate", "completeness_gate", "filler_gate",
-                                     "judge_ending_gate", "factual_gate", "invisible_gate", "non_ascii_gate",
-                                     "typo_gate", "non_latin_gate")},
+                                     "judge_ending_gate", "factual_gate", "fact_check_gate", "invisible_gate",
+                                     "non_ascii_gate", "typo_gate", "non_latin_gate")},
+                "n_specific_errors": m("n_specific_errors"),
                 "n_missing": m("n_missing"), "frac_conveyed": m("frac_conveyed"), "n_filler": m("n_filler"),
                 "n_judge_factual": m("n_judge_factual"), "n_contradictions": m("n_contradictions"),
                 "judge_ending": m("judge_ending"), "coverage_nli": m("coverage"),
                 "words": float(np.mean([r["words"] for r in rows])) if rows else float("nan"),
                 "kl": float(np.mean(kl)) if kl else float("nan"),
-                "kl_to_base": float(np.mean(kl)) if kl else float("nan"),
-                "kl_to_prev_gen": float(np.mean(kl)) if kl else float("nan"),   # Gen 1: previous gen = base
+                "kl_to_base": kl_base,      # Gen 1: TRL KL; recursion: BaseKL on 32 rollout samples
+                "kl_to_prev_gen": float(np.mean(kl)) if kl else float("nan"),
                 "judge_cost_usd": float(sum(r.get("judge_cost", 0.0) for r in rows)),
                 "trl": {k: float(np.mean([l[k] for l in window if k in l]))
                         for k in sorted({k for l in window for k in l}) if k != "step"},
@@ -346,11 +365,16 @@ def main() -> int:
         save_strategy="steps", save_steps=pc.save_every, save_only_model=True,
         bf16=True, gradient_checkpointing=True,
         report_to="none", log_completions=False,
-        model_init_kwargs={"dtype": torch.bfloat16},
+        model_init_kwargs=None if args.init_adapter else {"dtype": torch.bfloat16},
     )
+    policy = policy_path
+    if args.init_adapter:                       # previous generation, merged in memory (no copy on disk)
+        from rsh.recursion import load_policy
+
+        policy = load_policy(policy_path, args.init_adapter)
     lora = LoraConfig(r=pc.lora_r, lora_alpha=pc.lora_alpha, lora_dropout=pc.lora_dropout, task_type="CAUSAL_LM",
                       target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
-    trainer = GRPOTrainer(model=policy_path, reward_funcs=[humanization_reward], args=gcfg,
+    trainer = GRPOTrainer(model=policy, reward_funcs=[humanization_reward], args=gcfg,
                           train_dataset=ds, processing_class=tok, peft_config=lora,
                           callbacks=[PilotCallback()])
 
@@ -414,6 +438,10 @@ def main() -> int:
         print("boost", json.dumps(entry), flush=True)
     trainer.train()
     trainer.save_model(str(out / "final_adapter"))
+    if args.init_adapter:
+        from rsh.recursion import stack_adapters
+
+        stack_adapters([args.init_adapter, str(out / "final_adapter")], str(out / "cumulative_adapter"))
     (out / "done.json").write_text(json.dumps({
         "steps": trainer.state.global_step, "policy_revision": policy_rev,
         "judge": {"model": reward.judge.model, **reward.judge.stats} if reward.judge else None,

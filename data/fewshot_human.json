@@ -1,0 +1,10 @@
+{
+  "source": "pangram/editlens_iclr, train split, source=fineweb_edu, text_type=human_written. Texts are loaded at run time by text_id (not stored here: CC BY-NC-SA, research use). 'draft' for the rewrite template is the ai_edited row with the same source_id. Questions written by us; topics chosen not to overlap any train/eval/heldout prompt (checked by keyword).",
+  "selection": "fineweb_edu human texts of 170-270 words, <= 3 newlines, ending with a period, no URLs/boilerplate, with an ai_edited counterpart within 0.85-1.15x length; 3 explanatory ones picked by hand from a seeded shuffle (scratch script, seed 1).",
+  "strip_title_line": true,
+  "examples": [
+    {"text_id": "030607ff7103e371cb859d84c87d5326", "question": "How close are scientists to making invisibility cloaks out of metamaterials?"},
+    {"text_id": "373d514f0f6858cec7f0d2f16393383c", "question": "Why do dietitians recommend keeping a food journal?"},
+    {"text_id": "6a9f69db8435bac4b1a837aff65596c7", "question": "What can a gap in the dusty disk around a young star tell astronomers about planet formation?"}
+  ]
+}
