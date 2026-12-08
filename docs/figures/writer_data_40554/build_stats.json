@@ -1,0 +1,54 @@
+{
+  "source": "Pavithree/eli5 train.json: r/explainlikeimfive questions and answers, 2011-2019 (ELI5 / KILT long-form QA dump); per question the highest-scored answer that passes",
+  "n_raw_questions": 216147,
+  "min_answer_score": 2,
+  "n_after_filters": 26504,
+  "n_our_questions": 430,
+  "max_sim": 0.6,
+  "n_after_overlap": 25273,
+  "n_long_200plus": 10760,
+  "n_scored": 20760,
+  "max_ai_pct": 20.0,
+  "n_below_max_ai": 19850,
+  "roberta_ai_pct_pool": {
+    "median": 2.253261487931013,
+    "mean": 4.954031850121599,
+    "share_lt_20": 0.9561657032755299
+  },
+  "length_bins": {
+    "150-175": {
+      "gen0_share": 0.0,
+      "wanted": 0,
+      "available": 5518
+    },
+    "175-200": {
+      "gen0_share": 0.011627906976744186,
+      "wanted": 60,
+      "available": 3939
+    },
+    "200-225": {
+      "gen0_share": 0.14418604651162792,
+      "wanted": 750,
+      "available": 3997
+    },
+    "225-250": {
+      "gen0_share": 0.4604651162790698,
+      "wanted": 2394,
+      "available": 2870
+    },
+    "250-275": {
+      "gen0_share": 0.31627906976744186,
+      "wanted": 1645,
+      "available": 2008
+    },
+    "275-300": {
+      "gen0_share": 0.06744186046511629,
+      "wanted": 351,
+      "available": 1518
+    }
+  },
+  "n_kept": 5200,
+  "seed": 0,
+  "words_mean": 243.3548076923077,
+  "kept_roberta_ai_pct_median": 2.087582554668188
+}

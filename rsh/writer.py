@@ -1,8 +1,8 @@
 """Human-voice writer: a base model LoRA-trained to turn terse notes into human-written prose.
 
 Pipeline (each step a subcommand, all outputs JSONL under --out):
-  build     ELI5 answers (sentence-transformers/eli5, Reddit 2011-2018, i.e. before 2022) that read
-            like explanations: 150-300 words, clean prose (no URLs, markdown, lists, edits, Reddit
+  build     ELI5 answers (Pavithree/eli5 long-form dump, Reddit 2011-2019, i.e. before 2022) that read
+            like explanations, length-matched to Gen 0: 150-300 words, clean prose (no URLs, markdown, lists, edits, Reddit
             talk), not overlapping our 430 prompts (question embedding cosine < --max-sim), scored by
             EditLens-RoBERTa; keep < --max-ai AI, take --n texts (seeded).  -> texts.jsonl
   notes     terse bullet notes (keywords and short fragments, no copied sentences) for each text,
@@ -27,6 +27,7 @@ from pathlib import Path
 NOTES_MODEL = "google/gemini-2.5-flash-lite"
 COVERAGE_MODEL = "openai/gpt-oss-120b"            # same family as the reward judge (non-Qwen, non-Claude)
 WRITER_BASE = "Qwen/Qwen3-14B-Base"
+ELI5_REPO = "Pavithree/eli5"
 
 NOTES_PROMPT = (
     "Turn the text below into terse notes, the kind someone jots down before writing: bullet points of "
@@ -85,32 +86,42 @@ def write_jsonl(p, rows) -> None:
 # ----------------------------------------------------------------------------- build
 def cmd_build(a) -> None:
     import numpy as np
-    from datasets import load_dataset
 
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    ds = load_dataset("sentence-transformers/eli5", "pair", split="train")
-    stats = {"source": "sentence-transformers/eli5 (pair, train): ELI5 Reddit questions and answers, 2011-2018",
-             "n_raw": len(ds)}
+    from huggingface_hub import hf_hub_download
+
+    src = hf_hub_download(ELI5_REPO, "train.json", repo_type="dataset")
+    stats = {"source": f"{ELI5_REPO} train.json: r/explainlikeimfive questions and answers, 2011-2019 "
+                       "(ELI5 / KILT long-form QA dump); per question the highest-scored answer that passes",
+             "n_raw_questions": 0, "min_answer_score": a.min_score}
     seen, cands = set(), []
-    for r in ds:
-        q, t = clean_question(r["question"]), r["answer"].strip()
-        t = re.sub(r"[ \t]+", " ", t)
-        w = n_words(t)
-        if not (a.min_words <= w <= a.max_words):
-            continue
-        if BAD.search(t) or t.count("\n") > 6 or not re.search(r"[.!?][\"')]*$", t):
-            continue
-        letters = [c for c in t if c.isalpha()]
-        if not letters or sum(ord(c) > 127 for c in t) / len(t) > 0.005:
-            continue
+    for line in open(src):
+        r = json.loads(line)
+        stats["n_raw_questions"] += 1
+        q = clean_question(r["title"])
         if not re.match(r"^(how|why|what|when|where|which|is|are|do|does|can|could|would|will|should)\b", q, re.I):
             continue
         key = re.sub(r"\W+", " ", q.lower()).strip()
         if key in seen:
             continue
-        seen.add(key)
-        cands.append({"question": q, "text": t, "n_words": w})
+        ans = r["answers"]
+        best = None
+        for t, sc in sorted(zip(ans["text"], ans["score"]), key=lambda x: -x[1]):
+            t = re.sub(r"[ \t]+", " ", t.strip())
+            w = n_words(t)
+            if sc < a.min_score or not (a.min_words <= w <= a.max_words):
+                continue
+            if BAD.search(t) or t.count("\n") > 8 or not re.search(r"[.!?][\"')]*$", t):
+                continue
+            if sum(ord(c) > 127 for c in t) / len(t) > 0.005:
+                continue
+            best = {"question": q[:1].upper() + q[1:], "text": t, "n_words": w, "answer_score": int(sc),
+                    "q_id": r.get("q_id")}
+            break
+        if best:
+            seen.add(key)
+            cands.append(best)
     stats["n_after_filters"] = len(cands)
 
     # overlap with our 430 prompts: question embedding cosine
@@ -132,18 +143,35 @@ def cmd_build(a) -> None:
 
     rng = random.Random(a.seed)
     rng.shuffle(cands)
-    pool = cands[: a.pool]
+    # length-matched pool: prefer longer texts (ELI5 skews short; Gen 0 averages ~244 words)
+    long_ = [c for c in cands if c["n_words"] >= 200]
+    short = [c for c in cands if c["n_words"] < 200]
+    pool = long_[: a.pool * 3 // 4] + short[: a.pool // 4]
     from rsh.detector import make_detector
 
     det = make_detector("editlens_roberta", device="cuda")
     ai = det.score([c["text"] for c in pool])
-    for c, s in zip(pool, ai):
-        c["ai_pct_roberta"] = 100 * float(s)
-    keep = [c for c in pool if c["ai_pct_roberta"] < a.max_ai]
-    stats.update(n_scored=len(pool), max_ai_pct=a.max_ai, n_below_max_ai=len(keep),
+    for c, s_ in zip(pool, ai):
+        c["ai_pct_roberta"] = 100 * float(s_)
+    ok = [c for c in pool if c["ai_pct_roberta"] < a.max_ai]
+    stats.update(n_long_200plus=len(long_), n_scored=len(pool), max_ai_pct=a.max_ai, n_below_max_ai=len(ok),
                  roberta_ai_pct_pool={"median": float(np.median(ai) * 100), "mean": float(np.mean(ai) * 100),
                                       "share_lt_20": float(np.mean(np.array(ai) < 0.2))})
-    keep = keep[: a.n]
+    # match Gen 0's length histogram (25-word bins over [min, max]); shortfalls filled from the longest left
+    g0 = [n_words(r["answer"]) for r in load_jsonl(a.gen0)]
+    edges = list(range(a.min_words, a.max_words + 1, 25))
+    bin_of = lambda w: min(len(edges) - 2, max(0, (w - a.min_words) // 25))
+    g0b = [bin_of(min(max(w, a.min_words), a.max_words)) for w in g0]
+    want = {b: round(a.n * g0b.count(b) / len(g0b)) for b in range(len(edges) - 1)}
+    by_bin = {b: [c for c in ok if bin_of(c["n_words"]) == b] for b in want}
+    keep = [c for b in want for c in by_bin[b][: want[b]]]
+    used = {id(c) for c in keep}
+    rest = sorted([c for c in ok if id(c) not in used], key=lambda c: -c["n_words"])
+    keep += rest[: max(0, a.n - len(keep))]
+    rng.shuffle(keep)
+    stats["length_bins"] = {f"{edges[b]}-{edges[b] + 25}": {"gen0_share": g0b.count(b) / len(g0b),
+                                                            "wanted": want[b], "available": len(by_bin[b])}
+                            for b in want}
     for i, c in enumerate(keep):
         c["id"] = f"w{i:05d}"
     write_jsonl(out / "texts.jsonl", keep)
@@ -316,7 +344,9 @@ def main() -> int:
     b.add_argument("--max-words", type=int, default=300)
     b.add_argument("--max-sim", type=float, default=0.6)
     b.add_argument("--max-ai", type=float, default=20.0)
-    b.add_argument("--pool", type=int, default=14000)
+    b.add_argument("--pool", type=int, default=40000)
+    b.add_argument("--min-score", type=int, default=2)
+    b.add_argument("--gen0", default=str(Path.home() / "retreat-2026/data/gen0/36620/gen0_scored.jsonl"))
     b.add_argument("--n", type=int, default=5200)
     b.add_argument("--seed", type=int, default=0)
     n = sub.add_parser("notes")

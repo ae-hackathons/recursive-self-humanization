@@ -1,0 +1,7 @@
+{
+  "n_train": 4853,
+  "n_holdout": 200,
+  "max_span": 8,
+  "seed": 0,
+  "template": "Question: {question}\nNotes:\n{notes}\n\nAnswer ({words} words):\n"
+}

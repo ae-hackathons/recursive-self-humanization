@@ -1,0 +1,28 @@
+{
+  "config": {
+    "policy": "Qwen/Qwen3-14B-Base",
+    "seed": 0,
+    "epochs": 2,
+    "learning_rate": 0.0001,
+    "batch": 8,
+    "lora_r": 64,
+    "lora_alpha": 128,
+    "lora_dropout": 0.05
+  },
+  "policy_revision": "0b0bd3732e2c374d483664439ea334928b65f304",
+  "data": "/home/tom-taylor/retreat-2026/data/writer/40554/sft_train.jsonl",
+  "n_examples": 4853,
+  "raw": true,
+  "init_adapter": null,
+  "cumulative_adapter": "/home/tom-taylor/retreat-2026/checkpoints/writer/40555/adapter",
+  "log": [
+    {
+      "epoch": 1,
+      "loss": 1.3119026830993727
+    },
+    {
+      "epoch": 2,
+      "loss": 1.1047202716942084
+    }
+  ]
+}

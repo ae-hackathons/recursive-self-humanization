@@ -1,0 +1,16 @@
+a98e9d4b91dd67e0d9d7ff799e8f6ca30594bd56
+ M docs/summary_2026-12-08_grid.md
+ M evals/checkpoint_eval.py
+ M evals/probes/score.py
+ M evals/probes/select_sft.py
+ M rsh/gates.py
+ M rsh/openrouter.py
+ M rsh/reward.py
+ M rsh/sft.py
+ M rsh/train_grpo.py
+ M tests/test_reward.py
+?? jobs/grpo_midway.sbatch
+?? jobs/writer_data.sbatch
+?? jobs/writer_stage2.sbatch
+?? jobs/writer_train.sbatch
+?? rsh/writer.py

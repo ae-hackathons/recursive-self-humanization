@@ -1,0 +1,13 @@
+{
+  "model": "google/gemini-2.5-flash-lite",
+  "n_in": 5200,
+  "n_ok": 5196,
+  "failed": 4,
+  "cost_usd": 0.7314873999999997,
+  "bullets_mean": 26.29811393379523,
+  "notes_words_mean": 115.8346805234796,
+  "text_words_mean": 243.35565819861432,
+  "copied_span_median": 4.0,
+  "copied_span_p90": 6.0,
+  "share_copied_span_gt6": 0.0918013856812933
+}

@@ -1,0 +1,43 @@
+{
+  "n_items": 200,
+  "n_outputs": 400,
+  "writer": {
+    "roberta_ai_pct": {
+      "median": 4.28493544459343,
+      "mean": 7.860329009592533,
+      "share_lt_50": 0.995
+    },
+    "editlens3b_ai_pct": {
+      "median": 3.5293418914079666,
+      "mean": 6.546671459451318,
+      "share_lt_50": 0.9975
+    },
+    "length_ratio": {
+      "median": 0.9299310938845822,
+      "mean": 0.9277633272232303,
+      "share_within_15pct": 0.7775,
+      "share_within_30pct": 0.9975
+    },
+    "note_coverage": {
+      "mean": 0.982963505794415,
+      "median": 1.0,
+      "n_judged": 400
+    },
+    "finish_stop_share": 1.0
+  },
+  "originals": {
+    "roberta_ai_pct": {
+      "median": 2.128120418637991,
+      "mean": 3.6900560127105564,
+      "share_lt_50": 1.0
+    },
+    "editlens3b_ai_pct": {
+      "median": 2.0871478132903576,
+      "mean": 3.808337433554698,
+      "share_lt_50": 1.0
+    }
+  },
+  "coverage_judge": "openai/gpt-oss-120b",
+  "coverage_cost_usd": 0.16417953499999982,
+  "coverage_failures": 0
+}

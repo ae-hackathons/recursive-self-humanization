@@ -25,7 +25,7 @@ set -a; . "$PROJ/.env"; set +a   # OPENROUTER_API_KEY (chmod 600, never echoed)
 cd "$PROJ/repo"
 git rev-parse HEAD > "$OUT/git_commit.txt"; git status --short >> "$OUT/git_commit.txt"
 echo "gen0=$GEN0" > "$OUT/inputs.txt"
-$PY -m rsh.writer build --out "$OUT"
+$PY -m rsh.writer build --gen0 "$GEN0" --out "$OUT"
 $PY -m rsh.writer notes --inp "$OUT/texts.jsonl" --out "$OUT/notes.jsonl"
 $PY -m rsh.writer notes --gen0 --inp "$GEN0" --out "$OUT/gen0_notes.jsonl"
 $PY -m rsh.writer sftdata --notes "$OUT/notes.jsonl" --out "$OUT"
