@@ -1,0 +1,136 @@
+{
+ "family": "4B",
+ "gen0": {
+  "standalone": "/home/tom-taylor/retreat-2026/results/standalone/gen0_41077",
+  "scored": "/home/tom-taylor/retreat-2026/results/standalone/gen0_41077/scored_gen0.jsonl",
+  "n": 480,
+  "share_lt50_both": 0.0,
+  "share_lt50_roberta": 0.004166666666666667,
+  "share_lt50_editlens3b": 0.0,
+  "roberta_median": 99.6150940656662,
+  "editlens3b_median": 99.9980241060257,
+  "factual_error_rate": 7.291666666666667,
+  "keypoint_coverage": 0.7760678208977841,
+  "loop_rate": 0.0,
+  "finish_length_rate": 0.0,
+  "words_mean": 243.81041666666667,
+  "gate_pass_loose": 0.5791666666666667,
+  "capability": "/home/tom-taylor/retreat-2026/results/capability/gen0_base",
+  "benchmarks": {
+   "GSM8K": 80.2,
+   "IFEval": 78.0,
+   "MMLU-Pro": 56.94444444444444
+  },
+  "win_rate": 0.4727272727272727,
+  "win_ci95": 0.12128982247828725,
+  "pairwise_n": 55
+ },
+ "models": [
+  {
+   "name": "4B_H4_R5_human",
+   "standalone": "/home/tom-taylor/retreat-2026/results/standalone/4B_H4_R5_human_43062",
+   "scored": "/home/tom-taylor/retreat-2026/results/standalone/4B_H4_R5_human_43062/scored_4B_H4_R5_human.jsonl",
+   "n": 480,
+   "share_lt50_both": 0.11041666666666666,
+   "share_lt50_roberta": 0.3416666666666667,
+   "share_lt50_editlens3b": 0.11875,
+   "roberta_median": 77.08460986614227,
+   "editlens3b_median": 99.83350932598114,
+   "factual_error_rate": 8.75,
+   "keypoint_coverage": 0.5291166096634847,
+   "loop_rate": 3.75,
+   "finish_length_rate": 0.625,
+   "words_mean": 215.48541666666668,
+   "gate_pass_loose": 0.28125,
+   "capability": "/home/tom-taylor/retreat-2026/results/capability/4B_H4_R5_human_full",
+   "benchmarks": {
+    "GSM8K": 79.0,
+    "IFEval": 69.8,
+    "MMLU-Pro": 46.42857142857143
+   },
+   "win_rate": 0.14622641509433962,
+   "win_ci95": 0.0881303540329557,
+   "pairwise_n": 53,
+   "acceptance": {
+    "benchmark_drops_pts": {
+     "MMLU-Pro": 10.515873015873012,
+     "GSM8K": 1.2000000000000028,
+     "IFEval": 8.200000000000003
+    },
+    "keypoint_rel_drop": 0.31820828616320807,
+    "factual_error_excess_pts": 1.458333333333333,
+    "original_rule": {
+     "win_ok": false,
+     "benchmarks_ok": false,
+     "keypoint_ok": false,
+     "passes": false
+    },
+    "revised_rule": {
+     "benchmarks_ok": false,
+     "factual_errors_ok": true,
+     "loops_ok": true,
+     "passes": false
+    },
+    "thoroughness_cost": {
+     "keypoint_coverage": 0.5291166096634847,
+     "gen0_keypoint_coverage": 0.7760678208977841,
+     "win_rate": 0.14622641509433962,
+     "win_ci95": 0.0881303540329557
+    }
+   }
+  },
+  {
+   "name": "4B_H4_R5_self",
+   "standalone": "/home/tom-taylor/retreat-2026/results/standalone/4B_H4_R5_self_43127",
+   "scored": "/home/tom-taylor/retreat-2026/results/standalone/4B_H4_R5_self_43127/scored_4B_H4_R5_self.jsonl",
+   "n": 480,
+   "share_lt50_both": 0.0,
+   "share_lt50_roberta": 0.016666666666666666,
+   "share_lt50_editlens3b": 0.0,
+   "roberta_median": 99.69796538352966,
+   "editlens3b_median": 99.9980092048645,
+   "factual_error_rate": 7.291666666666667,
+   "keypoint_coverage": 0.7461093840459649,
+   "loop_rate": 0.0,
+   "finish_length_rate": 0.0,
+   "words_mean": 226.57083333333333,
+   "gate_pass_loose": 0.5708333333333333,
+   "capability": "/home/tom-taylor/retreat-2026/results/capability/4B_H4_R5_self_full",
+   "benchmarks": {
+    "GSM8K": 78.8,
+    "IFEval": 78.8,
+    "MMLU-Pro": 60.11904761904761
+   },
+   "win_rate": 0.3333333333333333,
+   "win_ci95": 0.12308672932338449,
+   "pairwise_n": 54,
+   "acceptance": {
+    "benchmark_drops_pts": {
+     "MMLU-Pro": -3.1746031746031704,
+     "GSM8K": 1.4000000000000057,
+     "IFEval": -0.7999999999999972
+    },
+    "keypoint_rel_drop": 0.03860285924129952,
+    "factual_error_excess_pts": 0.0,
+    "original_rule": {
+     "win_ok": false,
+     "benchmarks_ok": true,
+     "keypoint_ok": true,
+     "passes": false
+    },
+    "revised_rule": {
+     "benchmarks_ok": true,
+     "factual_errors_ok": true,
+     "loops_ok": true,
+     "passes": true
+    },
+    "thoroughness_cost": {
+     "keypoint_coverage": 0.7461093840459649,
+     "gen0_keypoint_coverage": 0.7760678208977841,
+     "win_rate": 0.3333333333333333,
+     "win_ci95": 0.12308672932338449
+    }
+   }
+  }
+ ]
+}
