@@ -58,6 +58,10 @@ def main() -> int:
     ap.add_argument("--band", default=BAND)
     ap.add_argument("--hard-floor", type=float, default=HARD_FLOOR)
     ap.add_argument("--percentile", type=float, default=25)
+    ap.add_argument("--completeness-percentile", type=float, default=None,
+                    help="completeness threshold percentile (default --percentile; run 3: 10)")
+    ap.add_argument("--filler-percentile", type=float, default=None,
+                    help="filler threshold percentile (default 100 - --percentile, i.e. 75)")
     ap.add_argument("--old-band", default="0.70:0.85:1.15:1.30", help="the stopped run's band (Gen 0 lengths)")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
@@ -79,15 +83,18 @@ def main() -> int:
     base = json.load(open(args.base_thresholds))
     thr = json.loads(json.dumps(base))
     v = np.array([r["parts"]["frac_conveyed"] for r in fit if r["judged"]])
-    c_thr = float(np.percentile(v, args.percentile, method="lower"))
+    c_pct = args.completeness_percentile if args.completeness_percentile is not None else args.percentile
+    f_pct = args.filler_percentile if args.filler_percentile is not None else 100 - args.percentile
+    c_thr = float(np.percentile(v, c_pct, method="lower"))
     thr["gates"]["completeness"].update(threshold=c_thr, frac_resamples_pass=float(np.mean(v >= c_thr)),
                                         gen0_threshold=base["gates"]["completeness"]["threshold"])
     f = np.array([r["parts"]["n_filler"] for r in fit if r["judged"]])
-    f_thr = float(np.percentile(f, 100 - args.percentile, method="higher"))
+    f_thr = float(np.percentile(f, f_pct, method="higher"))
     thr["gates"]["filler"].update(threshold=f_thr, frac_resamples_pass=float(np.mean(f <= f_thr)),
                                   gen0_threshold=base["gates"]["filler"]["threshold"])
     thr["start_anchor"] = {"answers": args.answers, "scored": args.scored, "n_fit": len(fit),
                            "n_fit_judged": int(len(v)), "percentile": args.percentile,
+                           "completeness_percentile": c_pct, "filler_percentile": f_pct,
                            "length_band": args.band, "length_hard_floor": args.hard_floor,
                            "length_ref": str(out / "length_ref.json")}
     (out / "thresholds_start.json").write_text(json.dumps(thr, indent=2))

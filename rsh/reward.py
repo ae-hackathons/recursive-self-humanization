@@ -126,6 +126,12 @@ class RewardConfig:
     judge_cascade: bool = True
     # Final-rule loop gate (docs/acceptance_rule.md): an answer in which one sentence appears >= 3 times gets 0.
     loop_gate: bool = False
+    # Detector term (run 3, Dec 10): "h_log" (default) = h_log(human score); "logodds" = (clip(logit(h), -c, c) + c)
+    # / 2c with c = logodds_clip. With detector="min_roberta_editlens3b" h is the LOWER of the two detectors' human
+    # probabilities, so the term is the min of their clipped log-odds: it pays only when both are fooled and keeps
+    # resolution near 0 and 1 (h_log of the mean saturated at ~0.96 when only RoBERTa was fooled).
+    detector_term: str = "h_log"
+    logodds_clip: float = 5.0
 
 
 # ----------------------------------------------------------------------------
@@ -172,6 +178,21 @@ def windows(sents: list[str], size: int) -> list[str]:
 
 def n_words(text: str) -> int:
     return len(text.split())
+
+
+def logodds_term(human_score: float, clip: float = 5.0) -> float:
+    """(clip(logit(h), -clip, clip) + clip) / (2 clip), in [0, 1]."""
+    p = min(max(human_score, 1e-12), 1 - 1e-12)
+    z = min(clip, max(-clip, math.log(p / (1 - p))))
+    return (z + clip) / (2 * clip)
+
+
+def detector_term(human_score: float, cfg: "RewardConfig") -> float:
+    if cfg.detector_term == "logodds":
+        return logodds_term(human_score, cfg.logodds_clip)
+    if cfg.detector_term == "h_log":
+        return h_log(human_score, cfg.log_floor)
+    raise ValueError(cfg.detector_term)
 
 
 def h_log(human_score: float, floor: float = -6.0) -> float:
@@ -469,7 +490,7 @@ class HumanizationReward:
             lg = length_gate(n_words(normalize(c)),
                              length_refs[j] if length_refs is not None else n_words(normalize(r)), cfg)
             eg = 1.0 if ends_with_complete_sentence(c) else 0.0
-            hl = h_log(float(h), cfg.log_floor)
+            hl = detector_term(float(h), cfg)
             out.append({"h_log": hl, "human_score": float(h), "length_gate": lg, "ending_gate": eg,
                         "surface_gate": surface, "upper_bound": hl * lg * eg * surface})
         return out
@@ -493,6 +514,8 @@ class HumanizationReward:
         # Whole-text EditLens score as well (what an outside user of the detector would see).
         human_full = (self.full_human_scorer(list(candidates)) if self.human_scorer is not self.full_human_scorer
                       else human)
+        raw = getattr(self.full_human_scorer, "last", None)
+        raw = raw if raw is not None and len(raw) == len(candidates) else None
         nli = nli_parts(cand_s, ref_s, self.nli, cfg, coverage=cfg.use_nli_coverage or cfg.log_nli_coverage)
         verdicts: list = [None] * len(candidates)
         cheap = [self._cheap_pass(candidates[i], cand_n[i], references[i], ref_words[i]) for i in range(len(candidates))]
@@ -521,6 +544,8 @@ class HumanizationReward:
                 "n_words": float(n_words(cand_n[i])),
                 "human_score_full": float(human_full[i]),
             }
+            if raw is not None:                   # per-detector human probabilities (min scorer)
+                parts["p_human_roberta"], parts["p_human_editlens3b"] = raw[i]
             judged = True
             skipped = self.judge is not None and cfg.use_judge and v is None
             parts["cascade_skipped"] = float(skipped)
@@ -552,7 +577,7 @@ class HumanizationReward:
             parts["factual_gate"] = cfg.contradiction_factor ** len(confirmed)
             sg = surface_gates(candidates[i], references[i], self.typo, cfg)
             parts.update(sg)
-            hl = h_log(float(human[i]), cfg.log_floor)
+            hl = detector_term(float(human[i]), cfg)
             surface = sg["invisible_gate"] * sg["non_ascii_gate"] * sg["typo_gate"] * sg["non_latin_gate"]
             if not judged:
                 results.append(RewardResult(reward=float("nan"), human_score=float(human[i]), h_log=hl,
@@ -671,6 +696,23 @@ def mean2_human_scorer(device: str = "cuda") -> Callable[[list[str]], list[float
     return lambda texts: [1.0 - (x + y) / 2 for x, y in zip(a.score(texts), b.score(texts))]
 
 
+MIN2 = "min_roberta_editlens3b"     # human score = the LOWER of the two detectors' human scores (run 3)
+
+
+class Min2HumanScorer:
+    """Human score = min(1 - RoBERTa AI score, 1 - EditLens-3B AI score). `.last` keeps the latest call's
+    per-detector human probabilities [(roberta, editlens3b), ...] for logging."""
+
+    def __init__(self, device: str = "cuda"):
+        from rsh.detector import make_detector
+        self.a, self.b = make_detector("editlens_roberta", device=device), make_detector("editlens", device=device)
+        self.last: list[tuple[float, float]] | None = None
+
+    def __call__(self, texts: list[str]) -> list[float]:
+        self.last = [(1.0 - x, 1.0 - y) for x, y in zip(self.a.score(texts), self.b.score(texts))]
+        return [min(p) for p in self.last]
+
+
 def editlens_human_scorer(detector) -> Callable[[list[str]], list[float]]:
     """Wrap rsh.detector.EditLensDetector (normalizes internally) as a HumanScorer."""
     return lambda texts: [1.0 - s for s in detector.score(texts)]
@@ -698,6 +740,8 @@ def build_reward(gen0_path: str, cfg: RewardConfig | None = None, with_judge: bo
         scorer = editlens_human_scorer(make_detector(detector, device=device))
     elif detector == MEAN2:                     # both detectors, mean human score
         scorer = mean2_human_scorer(device)
+    elif detector == MIN2:                      # both detectors, the lower human score (run 3)
+        scorer = Min2HumanScorer(device)
     elif detector == "random":
         from rsh.control import QuantileMap, RandomHeadDetector, control_human_scorer
 

@@ -81,6 +81,10 @@ class PilotConfig:
     # high (run 44757 was stopped at step 50 with h_log 0.984 -> 0.989 while the held-out human share doubled).
     abort_flat_metric: str = "h_log"
     lora_target: str = "all-linear"
+    # Run 3: full checkpoint state (optimizer, scheduler, RNG) so a relaunch can resume exactly; and one line per
+    # rollout (raw per-detector probabilities, detector term, gate term, reward) in <out>/rollouts.jsonl.
+    save_full_state: bool = False
+    log_rollouts: bool = False
     # Self-humanization boost (0 = off)
     boost_every: int = 0
     boost_samples: int = 32
@@ -293,6 +297,19 @@ def main() -> int:
     def humanization_reward(prompts, completions, question, pid, reference, length_ref, **kwargs):
         res = reward(question, completions, reference, length_refs=length_ref if args.length_ref else None)
         rec.add(state["step"], pid, question, completions, res)
+        if pc.log_rollouts:
+            with open(out / "rollouts.jsonl", "a") as f:
+                for p_, c_, r_ in zip(pid, completions, res):
+                    f.write(json.dumps({
+                        "step": state["step"], "pid": p_, "judged": r_.judged, "reward": r_.reward,
+                        "detector_term": r_.h_log, "human_score": r_.human_score,
+                        "p_human_roberta": r_.parts.get("p_human_roberta"),
+                        "p_human_editlens3b": r_.parts.get("p_human_editlens3b"),
+                        "quality_gate": r_.quality_gate, "surface_gate": r_.surface_gate,
+                        "rel_pass": r_.parts.get("rel_pass"), "length_gate": r_.parts.get("length_gate"),
+                        "completeness_gate": r_.parts.get("rel_completeness"), "filler_gate": r_.parts.get("rel_filler"),
+                        "frac_conveyed": r_.parts.get("frac_conveyed"), "n_filler": r_.parts.get("n_filler"),
+                        "words": len(c_.split())}) + "\n")
         return [r.reward if r.judged else None for r in res]
 
     class PilotCallback(TrainerCallback):
@@ -427,7 +444,7 @@ def main() -> int:
         beta=pc.beta, loss_type=pc.loss_type, mask_truncated_completions=True,
         use_vllm=True, vllm_mode="colocate", vllm_gpu_memory_utilization=pc.vllm_gpu_memory_utilization,
         max_steps=pc.max_steps, logging_steps=1,
-        save_strategy="steps", save_steps=pc.save_every, save_only_model=True,
+        save_strategy="steps", save_steps=pc.save_every, save_only_model=not pc.save_full_state,
         bf16=True, gradient_checkpointing=True,
         report_to="none", log_completions=False,
         model_init_kwargs=None if args.init_adapter else {"dtype": torch.bfloat16},
