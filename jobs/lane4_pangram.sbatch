@@ -12,10 +12,10 @@
 set -euo pipefail
 PROJ=$HOME/retreat-2026; R=$PROJ/results
 CAP=$1; T4=$2
-newest () { ls -dt $R/standalone/$1_[0-9]* 2>/dev/null | head -1; }
+newest () { ls -dt $R/standalone/$1_[0-9]* 2>/dev/null | head -1 || true; }
 src () { local d; d=$(newest "$1"); [ -n "$d" ] && f=$(ls "$d"/scored_$1.jsonl 2>/dev/null) && echo "$f"; true; }
 while true; do
-  P=$(ls -t $R/sft_v2/14B/pick_human_*.json 2>/dev/null | head -1)
+  P=$(ls -t $R/sft_v2/14B/pick_human_*.json 2>/dev/null | head -1 || true)
   T14=$([ -n "$P" ] && $PROJ/venv/bin/python -c "import json;p=json.load(open('$P'))['pick'];print(p.split('_',1)[1].rsplit('_',1)[0] if p else '')" || true)
   S=(); MISS=0
   for spec in "gen0_14B=14B_gen0" "human_14B=14B_${T14}_human" "self_14B=14B_${T14}_self" "human_4B=4B_${T4}_human" \
