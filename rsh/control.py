@@ -136,6 +136,9 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
     ap.add_argument("--window", type=int, default=64)
     ap.add_argument("--target-detector", default="editlens", help="rsh.detector name whose Gen 0 distribution to match")
+    ap.add_argument("--max-abs-spearman", type=float, default=None,
+                    help="neutral control: try seeds from --seed upward until |Spearman(raw, target human)| <= this")
+    ap.add_argument("--max-seeds", type=int, default=200)
     args = ap.parse_args()
 
     from rsh.detector import make_detector
@@ -151,14 +154,29 @@ def main() -> int:
         human = [1.0 - s for s in det.score(units)]
         del det
     rnd = RandomHeadDetector(seed=args.seed)
+    rho = lambda r: float(np.corrcoef(np.argsort(np.argsort(r)), np.argsort(np.argsort(human)))[0, 1])
     raw = rnd.score(units)
+    tried = [{"seed": args.seed, "spearman": rho(raw)}]
+    if args.max_abs_spearman is not None:
+        seed = args.seed
+        while abs(tried[-1]["spearman"]) > args.max_abs_spearman and len(tried) < args.max_seeds:
+            seed += 1
+            rnd.model.score = random_head(rnd.model.config.hidden_size, rnd.n_buckets, seed, rnd.device)
+            rnd.seed = seed
+            raw = rnd.score(units)
+            tried.append({"seed": seed, "spearman": rho(raw)})
+            print(f"seed {seed}: spearman {tried[-1]['spearman']:+.3f}", flush=True)
+        if abs(tried[-1]["spearman"]) > args.max_abs_spearman:
+            raise SystemExit(f"no seed within +/-{args.max_abs_spearman} after {len(tried)} tries")
+    args.seed = rnd.seed
     qm = QuantileMap.fit(raw, human)
     mapped = qm(raw)
     rank_corr = float(np.corrcoef(np.argsort(np.argsort(raw)), np.argsort(np.argsort(human)))[0, 1])
     Path(args.out).write_text(json.dumps({
         "seed": args.seed, "window": args.window, "target_detector": args.target_detector, "gen0": args.gen0, "n_units": len(units), "base": rnd.base_model_id,
         "base_revision": rnd.base_revision, "raw_mean": float(np.mean(raw)), "raw_std": float(np.std(raw)),
-        "spearman_raw_vs_editlens_human": rank_corr,
+        "spearman_raw_vs_editlens_human": rank_corr, "seed_search": tried if args.max_abs_spearman is not None else None,
+        "max_abs_spearman": args.max_abs_spearman,
         "mapped_log10_human_mean": float(np.mean(np.log10(np.clip(mapped, 1e-6, 1)))),
         "editlens_log10_human_mean": float(np.mean(np.log10(np.clip(human, 1e-6, 1)))),
         "qmap": qm.to_json()}, indent=2))

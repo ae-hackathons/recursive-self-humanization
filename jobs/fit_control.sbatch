@@ -16,6 +16,6 @@ mkdir -p "$OUT"
 source "$PROJ/venv/bin/activate"
 cd "$PROJ/repo"
 git rev-parse HEAD > "$OUT/git_commit.txt"
-# args: [gen0_jobid=36620] [target_detector=editlens] [window=64]  (job 39380: defaults)
+# args: [gen0_jobid=36620] [target_detector=editlens] [window=64] [max_abs_spearman: neutral-seed search]  (job 39380: defaults)
 python -m rsh.control --gen0 "$PROJ/data/gen0/${1:-36620}/gen0_scored.jsonl" --out "$OUT/random_control.json" \
-  --target-detector "${2:-editlens}" --window "${3:-64}"
+  --target-detector "${2:-editlens}" --window "${3:-64}" ${4:+--max-abs-spearman $4}
