@@ -1,0 +1,25 @@
+{
+  "name": "gen0_vs_ctrl_start",
+  "candidate": "/home/tom-taylor/retreat-2026/results/standalone/14B_gen0_43052/scored_14B_gen0.jsonl",
+  "start": "/home/tom-taylor/retreat-2026/results/standalone/14B_L3v2_lr5e5_control_43302/scored_14B_L3v2_lr5e5_control.jsonl",
+  "pairs_per_prompt": 4,
+  "start_offset": 0,
+  "judge_model": "anthropic/claude-sonnet-5.5",
+  "n_prompts": 60,
+  "n_judged": 60,
+  "n_pairs_judged": 240,
+  "win_rate_vs_start": 0.37083333333333335,
+  "ci95": [
+    0.30416666666666664,
+    0.44375
+  ],
+  "order_consistency": 0.8666666666666667,
+  "ties_share": 0.13333333333333333,
+  "judge_spend": {
+    "calls": 360,
+    "cache_hits": 120,
+    "failures": 0,
+    "retries": 0,
+    "cost": 0.8838479999999995
+  }
+}

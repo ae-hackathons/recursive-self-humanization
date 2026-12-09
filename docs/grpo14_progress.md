@@ -127,3 +127,33 @@ Held-out evals at step 50 (60 eval prompts × 8) vs the start [`grpo14_run2_step
 - **The abort was a false positive.** h_log is log-scaled (floor −6), so it saturates near 1 for any human score above about 0.5. The start already sat at 0.984, which left at most 0.016 of headroom: the "h_log flat" test could not tell real progress from none.
 - **Held-out human-likeness rose; it was not bought with padding.** On both detectors it went from 20.6% to 38.8% in 50 steps. Answers got shorter and dropped filler.
 - **Pangram 4 still labels every answer AI.**
+
+### Run 2, humanization arm relaunched from step 50 (job 45182, watcher 45183)
+
+- **Start point:** a fresh optimizer from start + checkpoint-50. The two LoRA adapters are stacked exactly (`checkpoints/grpo14/44757_humanization/init_start_plus_ck50`, rank 128); checkpoint-50 holds the adapter only, so this is not an exact resume. Steps are counted globally: relaunch step n = global step 50 + n. The watcher labels its evals by global step (100, 200, 350, final), matched to the control's.
+- **KL:** the GRPO KL penalty and `kl_to_prev_gen` are now measured from start + step 50. `kl_to_ref_adapter` logs KL to the SFT start, comparable with the control's `kl_to_base` trajectory, and `kl_to_base` is KL to Qwen3-14B.
+- **Unchanged:** the reward, the gates (`results/start_anchor/L3v2_gen1`) and the length references.
+- **Abort rule:** "reward rising while the detector signal is flat" now uses the plain mean training human score, which must rise by at least 0.01. h_log saturates near 1.
+- **Wall time:** 9 h, so the arm ends near the control's final step.
+
+### Held-out humanness: blind pairwise judge
+
+`evals/humanness_pairwise.py` runs at every checkpoint eval for both arms (`jobs/humanness.sbatch`, queued by the watchers).
+- **Question:** Claude Sonnet 5.5 via OpenRouter is asked "Which of these two answers was more likely written by a human?"
+- **Pairs:** the checkpoint's answer vs the starting model's answer to the same prompt, 60 eval prompts × 4 answer pairs. Each pair is judged in both orders.
+- **Score:** win rate over prompts, with a 95% bootstrap CI over prompts. About $1 per eval.
+- **Why 4 pairs:** a first version used one pair per prompt, and its control start-vs-start null came out at 0.64 [0.54, 0.74]. That run is kept in `results/humanness/one_pair_v0`.
+
+| Comparison (candidate vs start) | Win rate (candidate judged more human) [95% CI] | Order consistency |
+|---|---|---|
+| Null: humanization start vs itself (samples 0–3 vs 4–7) | 0.475 [0.421, 0.530] | 0.88 |
+| Null: control start vs itself | 0.566 [0.516, 0.615] | 0.85 |
+| 14B Gen 0 vs humanization start | 0.117 [0.069, 0.173] | 0.93 |
+| 14B Gen 0 vs control start | 0.371 [0.304, 0.444] | 0.87 |
+| **Run 2 step 50 vs humanization start** | **0.681 [0.619, 0.742]** | 0.87 |
+
+Sources: [`humanness/humanness_*.json`].
+
+- The judge clearly separates Gen 0 from the humanized start (0.12).
+- Step 50 is judged more human than its own start (0.68). This agrees with EditLens-3B and is independent of both open detectors.
+- The control's null sits slightly above 0.5. Treat about ±0.07 around 0.5 as the noise floor.

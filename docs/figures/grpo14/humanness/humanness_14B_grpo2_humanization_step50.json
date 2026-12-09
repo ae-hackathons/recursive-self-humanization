@@ -1,0 +1,25 @@
+{
+  "name": "14B_grpo2_humanization_step50",
+  "candidate": "/home/tom-taylor/retreat-2026/results/standalone/14B_grpo_humanization_final_45018/scored_14B_grpo_humanization_final.jsonl",
+  "start": "/home/tom-taylor/retreat-2026/results/standalone/14B_L3v2_lr5e5_gen1_43212/scored_14B_L3v2_lr5e5_gen1.jsonl",
+  "pairs_per_prompt": 4,
+  "start_offset": 0,
+  "judge_model": "anthropic/claude-sonnet-5.5",
+  "n_prompts": 60,
+  "n_judged": 60,
+  "n_pairs_judged": 240,
+  "win_rate_vs_start": 0.68125,
+  "ci95": [
+    0.61875,
+    0.7416666666666667
+  ],
+  "order_consistency": 0.8708333333333333,
+  "ties_share": 0.12916666666666668,
+  "judge_spend": {
+    "calls": 360,
+    "cache_hits": 120,
+    "failures": 0,
+    "retries": 0,
+    "cost": 0.8882600000000003
+  }
+}
