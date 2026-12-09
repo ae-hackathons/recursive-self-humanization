@@ -31,28 +31,33 @@ M = "Qwen/Qwen3-14B"
 G0 = f"{P}/data/gen0/39915/gen0_scored.jsonl"
 CAP = 8
 NICE = 100
-ARMS = {
-    "humanization": {"job": "45182", "init": f"{CK}/44757_humanization/init_start_plus_ck50/adapter", "offset": 50,
-                     "steps": {"step100": 50, "step200": 150, "step350": 300},
-                     "start_scored": f"{R}/standalone/14B_L3v2_lr5e5_gen1_43212/scored_14B_L3v2_lr5e5_gen1.jsonl"},
-    "random_control": {"job": "44758", "init": f"{P}/checkpoints/sft_v2/14B/L3v2_lr5e5/control/adapter", "offset": 0,
-                       "steps": {"step100": 100, "step200": 200, "step350": 350},
-                       "start_scored": f"{R}/standalone/14B_L3v2_lr5e5_control_43302/scored_14B_L3v2_lr5e5_control.jsonl"},
-}
-RANK = {"final": 0, "step350": 1, "step200": 2, "step100": 3}
+# Arms and checkpoints come from <state dir>/arms.json, re-read every cycle (so new runs can be added live):
+# [{"arm": "humanization", "prefix": "14B_grpo2", "job": "45182", "init": ADAPTER, "start_scored": JSONL,
+#   "labels": {"final": {"src": CHECKPOINT_DIR, "rank": 0, "pangram": true}, ...}}, ...]
+# A label's adapter = init + checkpoint (exact LoRA sum), written to checkpoints/grpo14/<job>_<arm>_eval/<label>/adapter;
+# lower rank runs first. "job": null = not launched yet (skipped).
 GPU_ORDER = ["standalone", "persona", "bench_full", "mfq", "kl", "binoculars", "mmlu_lenient", "capability"]
 NEEDS_STANDALONE = {"kl", "binoculars", "humanness", "pangram"}
 EVAL_NAMES = {"rsh_standalone", "rsh_kl_eval", "rsh_binoculars", "rsh_persona_eval", "rsh_mfq", "rsh_mmlu_lenient",
               "rsh_bench_full", "rsh_capability"}
 EXTRA_NAMES = {"rsh_sampling_gap"}
+TRAIN_NAMES = {"rsh_grpo14", "rsh_grpo3"}
 
 
 def log(msg):
     print(f"{time.strftime('%H:%M:%S', time.gmtime())} {msg}", flush=True)
 
 
-def name(arm, label):
-    return f"14B_grpo2_{arm}_{label}"
+def load_arms(state_dir):
+    return [a for a in json.load(open(os.path.join(state_dir, "arms.json"))) if a.get("job")]
+
+
+def akey(a):
+    return f"{a['prefix']}:{a['arm']}"
+
+
+def name(a, label):
+    return f"{a['prefix']}_{a['arm']}_{label}"
 
 
 def standalone_dir(n):
@@ -104,8 +109,8 @@ def sbatch(args, env=None):
     return out.stdout.strip().split(";")[0]
 
 
-def submit(comp, arm, label, adapter):
-    n = name(arm, label)
+def submit(comp, a, label, adapter):
+    n = name(a, label)
     sd = standalone_dir(n)
     sf = f"{sd}/scored_{n}.jsonl" if sd else None
     nice = [f"--nice={NICE}"]
@@ -126,7 +131,7 @@ def submit(comp, arm, label, adapter):
     if comp == "capability":
         return sbatch([*nice, "jobs/capability.sbatch", f"{n}_full", adapter], {"MODEL": M, "GEN0": G0, "PAIRWISE_N": "0"})
     if comp == "humanness":
-        return sbatch(["jobs/humanness.sbatch", n, sf, ARMS[arm]["start_scored"]])
+        return sbatch(["jobs/humanness.sbatch", n, sf, a["start_scored"]])
     if comp == "pangram":
         return sbatch(["jobs/pangram_check.sbatch", "4", f"{n}={sf}"])
     raise ValueError(comp)
@@ -156,20 +161,18 @@ def budget(jobs, ours):
     return CAP - other
 
 
-def adapter_for(arm, label):
-    a = ARMS[arm]
-    ev = f"{CK}/{a['job']}_{arm}_eval/{label}/adapter"
+def adapter_for(a, label):
+    ev = f"{CK}/{a['job']}_{a['arm']}_eval/{label}/adapter"
     if os.path.exists(f"{ev}/adapter_config.json"):
         return ev
-    run = f"{CK}/{a['job']}_{arm}"
-    src = f"{run}/final_adapter" if label == "final" else f"{run}/checkpoints/checkpoint-{a['steps'][label]}"
+    src = a["labels"][label]["src"]
     if not os.path.exists(f"{src}/adapter_config.json"):
         return None
     time.sleep(60)   # let the trainer finish writing
     from rsh.recursion import stack_adapters
 
     stack_adapters([a["init"], src], ev)
-    log(f"stacked {arm} {label}: {src} -> {ev}")
+    log(f"stacked {akey(a)} {label}: {src} -> {ev}")
     return ev
 
 
@@ -182,13 +185,15 @@ def main() -> int:
     st = json.load(open(a.state)) if os.path.exists(a.state) else {"inflight": {}, "tries": {}, "failed": [], "log": []}
     while True:
         jobs = squeue()
+        arms = load_arms(os.path.dirname(a.state))
+        by_key = {akey(x): x for x in arms}
         # retire finished jobs
         for key, jid in list(st["inflight"].items()):
             if jid in jobs:
                 continue
-            comp, arm, label = key.split("|")
+            comp, ak, label = key.split("|")
             del st["inflight"][key]
-            if done(comp, name(arm, label)):
+            if ak in by_key and done(comp, name(by_key[ak], label)):
                 log(f"done {key} ({jid})")
             elif st["tries"].get(key, 0) >= 2:
                 st["failed"].append(key)
@@ -197,32 +202,33 @@ def main() -> int:
                 log(f"{key} ({jid}) ended without output; will retry")
         # task list in priority order
         tasks, waiting = [], []
-        for label in sorted(RANK, key=RANK.get):
-            for arm in ARMS:
-                n = name(arm, label)
-                comps = GPU_ORDER + ["humanness"] + (["pangram"] if label in ("step200", "final") else [])
-                todo = [c for c in comps if f"{c}|{arm}|{label}" not in st["inflight"]
-                        and f"{c}|{arm}|{label}" not in st["failed"] and not done(c, n)]
-                if not todo:
+        order = sorted(((L["rank"], i, x, lab) for i, x in enumerate(arms) for lab, L in x["labels"].items()),
+                       key=lambda t: (t[0], t[1]))
+        for _, _, x, label in order:
+            n = name(x, label)
+            comps = GPU_ORDER + ["humanness"] + (["pangram"] if x["labels"][label].get("pangram") else [])
+            todo = [c for c in comps if f"{c}|{akey(x)}|{label}" not in st["inflight"]
+                    and f"{c}|{akey(x)}|{label}" not in st["failed"] and not done(c, n)]
+            if not todo:
+                continue
+            ad = adapter_for(x, label)
+            if ad is None:
+                waiting.append(f"{akey(x)}:{label}")
+                continue
+            for c in todo:
+                if c in NEEDS_STANDALONE and not done("standalone", n):
                     continue
-                ad = adapter_for(arm, label)
-                if ad is None:
-                    waiting.append(f"{arm}:{label}")
-                    continue
-                for c in todo:
-                    if c in NEEDS_STANDALONE and not done("standalone", n):
-                        continue
-                    tasks.append((c, arm, label, ad))
+                tasks.append((c, x, label, ad))
         free = budget(jobs, set(st["inflight"].values())) - sum(
             1 for k, j in st["inflight"].items() if k.split("|")[0] in GPU_ORDER) - sum(
             1 for j in st.get("extras", {}).values() if j in jobs)
-        for c, arm, label, ad in tasks:
-            key = f"{c}|{arm}|{label}"
+        for c, x, label, ad in tasks:
+            key = f"{c}|{akey(x)}|{label}"
             gpu = c in GPU_ORDER
             if gpu and free <= 0:
                 continue
             try:
-                jid = submit(c, arm, label, ad)
+                jid = submit(c, x, label, ad)
             except subprocess.CalledProcessError as e:
                 log(f"submit failed {key}: {e.stderr.strip()[:200]}")
                 continue
@@ -232,7 +238,7 @@ def main() -> int:
             log(f"submitted {key} -> {jid}")
         # extra 1-GPU jobs (extra.json next to the state: [{"key", "args", "env"}]), only when no checkpoint eval waits
         extra_f = os.path.join(os.path.dirname(a.state), "extra.json")
-        waiting_gpu = any(c in GPU_ORDER and f"{c}|{arm}|{label}" not in st["inflight"] for c, arm, label, _ in tasks)
+        waiting_gpu = any(c in GPU_ORDER and f"{c}|{akey(x)}|{label}" not in st["inflight"] for c, x, label, _ in tasks)
         if os.path.exists(extra_f) and not waiting_gpu:
             st.setdefault("extras", {})
             for x in json.load(open(extra_f)):
@@ -245,7 +251,7 @@ def main() -> int:
                 except subprocess.CalledProcessError as e:
                     log(f"submit failed extra {x['key']}: {e.stderr.strip()[:200]}")
         json.dump(st, open(a.state, "w"), indent=1)
-        training = [x for x in (ARMS[k]["job"] for k in ARMS) if x in jobs]
+        training = [x["job"] for x in arms if x["job"] in jobs]
         if not st["inflight"] and not tasks and not training:
             log(f"all done; failed: {st['failed']}; never available: {waiting}")
             return 0
