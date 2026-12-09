@@ -93,6 +93,9 @@ def build_requests(args) -> list[dict]:
     return reqs
 
 
+from rsh.recursion import lora_rank_for_vllm  # noqa: E402
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen3-4B")
@@ -111,7 +114,8 @@ def main() -> int:
     reqs = build_requests(args)
     path, rev = resolve_base(args.model)
     llm = LLM(model=path, seed=args.seed, gpu_memory_utilization=args.gpu_mem, max_model_len=4096,
-              enable_lora=args.lora is not None, max_lora_rank=64)
+              enable_lora=args.lora is not None,
+              max_lora_rank=lora_rank_for_vllm(args.lora) if args.lora else 64)   # stacked adapters: ranks add up
     tok = llm.get_tokenizer()
     lora = None
     if args.lora:
