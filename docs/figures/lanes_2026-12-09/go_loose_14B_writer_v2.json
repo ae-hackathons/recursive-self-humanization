@@ -1,0 +1,8 @@
+{
+  "rule": "GO if per-prompt yield (>=1 sample passing every gate, length within -30%/+30% of Gen 0, <50% AI on RoBERTa AND EditLens-3B) >= 40%",
+  "per_prompt_yield_both": 0.7962962962962963,
+  "per_prompt_yield_roberta": 0.9518518518518518,
+  "n_cascade_skipped_inside_band_after_merge": 243,
+  "samples_per_prompt": 32.0,
+  "go": true
+}
