@@ -1,0 +1,29 @@
+{
+  "files": [
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/gen1_sft_v1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_biology_2026-12-09T08-16-48.044293.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/gen1_sft_v1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_business_2026-12-09T08-16-48.044293.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/gen1_sft_v1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_chemistry_2026-12-09T08-16-48.044293.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/gen1_sft_v1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_computer_science_2026-12-09T08-16-48.044293.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/gen1_sft_v1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_economics_2026-12-09T08-16-48.044293.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/gen1_sft_v1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_engineering_2026-12-09T08-16-48.044293.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/gen1_sft_v1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_health_2026-12-09T08-16-48.044293.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/gen1_sft_v1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_history_2026-12-09T08-16-48.044293.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/gen1_sft_v1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_law_2026-12-09T08-16-48.044293.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/gen1_sft_v1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_math_2026-12-09T08-16-48.044293.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/gen1_sft_v1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_other_2026-12-09T08-16-48.044293.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/gen1_sft_v1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_philosophy_2026-12-09T08-16-48.044293.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/gen1_sft_v1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_physics_2026-12-09T08-16-48.044293.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/gen1_sft_v1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_psychology_2026-12-09T08-16-48.044293.jsonl"
+  ],
+  "n": 504,
+  "extractor": "openai/gpt-oss-120b",
+  "n_unjudged": 0,
+  "cost_usd": 0.04958334000000004,
+  "strict_acc": 49.801587301587304,
+  "lenient_acc": 51.785714285714285,
+  "n_strict_failures": 253,
+  "n_format_failures": 75,
+  "share_of_failures_format": 0.2964426877470356,
+  "format_failures_recovered_correct": 10.0,
+  "lenient_none_rate": 0.10317460317460317
+}
