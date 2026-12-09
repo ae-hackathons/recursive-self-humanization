@@ -620,8 +620,16 @@ class HFNLI:
         with torch.inference_mode():
             for s in range(0, len(pairs), self.batch_size):
                 chunk = pairs[s : s + self.batch_size]
-                enc = self.tok([p for p, _ in chunk], [h for _, h in chunk], truncation="only_first",
-                               max_length=512, padding=True, return_tensors="pt").to(self.device)
+                args = ([p for p, _ in chunk], [h for _, h in chunk])
+                try:
+                    enc = self.tok(*args, truncation="only_first", max_length=512, padding=True,
+                                   return_tensors="pt")
+                except Exception as e:  # a run-on hypothesis > max_length (jobs 41068, 41181)
+                    if "truncat" not in str(e).lower():
+                        raise
+                    enc = self.tok(*args, truncation="longest_first", max_length=512, padding=True,
+                                   return_tensors="pt")
+                enc = enc.to(self.device)
                 with torch.autocast("cuda", dtype=torch.bfloat16):
                     logits = self.model(**enc).logits
                 probs = torch.softmax(logits.float(), -1).cpu()
