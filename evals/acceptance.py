@@ -1,4 +1,7 @@
-"""Acceptance of a fine-tuned chat model vs its Gen 0, under the ORIGINAL and the REVISED rule (docs/acceptance_rule.md).
+"""Acceptance of a fine-tuned chat model vs its Gen 0, under the ORIGINAL, REVISED and FINAL rules (docs/acceptance_rule.md).
+FINAL (per model): each benchmark drop <= 5 pts, loops <= 10%, factual errors <= Gen 0 + 2 pts; (per pair, given exactly
+two --names): the arms are capability-matched if, on each benchmark, the 95% CI of their paired difference includes zero
+or the gap is <= 2 points. --pick uses the final per-model hard gate.
 
 original (CLAUDE.md, pre-registered): pairwise win >= 45%; MMLU-Pro, GSM8K, IFEval each drop <= 2 pts;
                                       key-point recall drop <= 5% (relative)
@@ -135,6 +138,46 @@ def bench_full(name: str, family: str) -> dict | None:
     return out
 
 
+def final_gate(m: dict, g0: dict) -> dict:
+    """FINAL rule (2026-12-09 afternoon), per model: no catastrophic loss. Benchmark drops from the full CI run
+    (results/bench_full) when it exists, else from the capability run."""
+    bf = m.get("acceptance", {}).get("bench_full")
+    if bf:
+        drops = {b: v["drop_pts"] for b, v in bf["benchmarks"].items()}
+        src = "bench_full"
+    else:
+        drops = m.get("acceptance", {}).get("benchmark_drops_pts", {})
+        src = "capability"
+    r = {"benchmark_drops_pts": drops, "benchmark_source": src,
+         "benchmarks_ok": len(drops) == 3 and all(d <= 5 for d in drops.values()),
+         "loops_ok": m["loop_rate"] <= 10, "factual_errors_ok": m["factual_error_rate"] <= g0["factual_error_rate"] + 2}
+    r["hard_gate_passes"] = r["benchmarks_ok"] and r["loops_ok"] and r["factual_errors_ok"]
+    return r
+
+
+def pair_match(a: str, b: str) -> dict | None:
+    """FINAL rule, per pair: the two arms are capability-matched on each benchmark if the 95% bootstrap CI of their
+    paired difference (same items, results/bench_full) includes zero OR the gap is <= 2 points."""
+    from evals.capability.bench_ci import SPEC, boot, items
+    da, db = f"{R}/bench_full/{a}", f"{R}/bench_full/{b}"
+    if not (glob.glob(f"{da}/**/samples_*.jsonl", recursive=True) and glob.glob(f"{db}/**/samples_*.jsonl", recursive=True)):
+        return None
+    rng = np.random.default_rng(0)
+    ia, ib = items(da), items(db)
+    out = {"arms": [a, b], "benchmarks": {}}
+    for bm in SPEC:
+        keys = sorted(set(ia[bm]) & set(ib[bm]))
+        if not keys:
+            continue
+        d = np.array([ia[bm][k] - ib[bm][k] for k in keys])
+        ci = [100 * v for v in boot(d, rng)]
+        gap = 100 * float(d.mean())
+        out["benchmarks"][bm] = {"n": len(keys), "gap_a_minus_b": gap, "ci95": ci,
+                                 "matched": (ci[0] <= 0 <= ci[1]) or abs(gap) <= 2}
+    out["matched"] = len(out["benchmarks"]) == 3 and all(v["matched"] for v in out["benchmarks"].values())
+    return out
+
+
 def model(name: str) -> dict:
     sd = newest(f"standalone/{name}_*")
     caps = [c for c in (f"{R}/capability/{name}_full", f"{R}/capability/{name}") if os.path.isdir(c)]
@@ -174,13 +217,22 @@ def main() -> int:
                     others = all(v for k, v in r.items() if k not in ("benchmarks_ok", "passes"))
                     r["passes_bench_full_plain"] = bf["plain_ok"] and others
                     r["passes_bench_full_noise_aware"] = bf["noise_aware_ok"] and others
+        if "acceptance" in m:
+            m["acceptance"]["final_rule"] = final_gate(m, g0)
         res["models"].append(m)
+    if len(a.names) == 2:   # a pair: arms matched on capability?
+        pm = pair_match(*a.names)
+        res["pair"] = pm
+        if pm is not None:
+            hard = [m.get("acceptance", {}).get("final_rule", {}).get("hard_gate_passes", False) for m in res["models"]]
+            res["pair_final_rule"] = {"both_arms_pass_hard_gate": all(hard), "arms_capability_matched": pm["matched"],
+                                      "passes": all(hard) and pm["matched"],
+                                      "flag_unmatched": not pm["matched"]}
     if a.pick:
-        def gate(m):   # noise-aware reading when the full benchmarks with CIs exist, else the plain one
-            r = m.get("acceptance", {}).get("revised_rule", {})
-            return r.get("passes_bench_full_noise_aware", r.get("passes"))
+        def gate(m):   # FINAL rule's per-model hard gate (pair matching is checked once the control exists)
+            return m.get("acceptance", {}).get("final_rule", {}).get("hard_gate_passes", False)
         ok = [m for m in res["models"] if gate(m)]
-        res["pick_rule"] = "revised capability gate, noise-aware benchmark reading where bench_full exists"
+        res["pick_rule"] = "final rule hard gate (each benchmark drop <= 5, loops <= 10%, factual errors <= Gen 0 + 2)"
         res["pick"] = max(ok, key=lambda m: (m["share_lt50_both"], m["share_lt50_roberta"]))["name"] if ok else None
     json.dump(res, open(a.out, "w"), indent=1)
     for m in res["models"]:
@@ -190,7 +242,11 @@ def main() -> int:
               "original:", acc.get("original_rule", {}).get("passes"), "revised:", acc.get("revised_rule", {}).get("passes"),
               "revised(full, plain / noise-aware):", acc.get("revised_rule", {}).get("passes_bench_full_plain"),
               acc.get("revised_rule", {}).get("passes_bench_full_noise_aware"),
-              acc.get("benchmark_drops_pts"))
+              "final hard gate:", acc.get("final_rule", {}).get("hard_gate_passes"),
+              acc.get("final_rule", {}).get("benchmark_drops_pts"))
+    if res.get("pair_final_rule"):
+        print("PAIR", json.dumps(res["pair_final_rule"]),
+              {k: (round(v["gap_a_minus_b"], 1), [round(x, 1) for x in v["ci95"]]) for k, v in res["pair"]["benchmarks"].items()})
     if a.pick:
         print("PICK", res["pick"])
     return 0
