@@ -1,0 +1,88 @@
+{
+  "percentile": 25,
+  "n_rows": 480,
+  "n_judged": 480,
+  "gates": {
+    "length": {
+      "key": "length_gate",
+      "direction": "higher",
+      "threshold": 1.0,
+      "frac_resamples_pass": 0.8583333333333333
+    },
+    "ending": {
+      "key": "ending_gate",
+      "direction": "higher",
+      "threshold": 1.0,
+      "frac_resamples_pass": 1.0
+    },
+    "completeness": {
+      "key": "frac_conveyed",
+      "direction": "higher",
+      "threshold": 0.6,
+      "frac_resamples_pass": 0.7555555555555555,
+      "gen0_threshold": 0.7
+    },
+    "filler": {
+      "key": "n_filler",
+      "direction": "lower",
+      "threshold": 0.0,
+      "frac_resamples_pass": 0.7555555555555555,
+      "gen0_threshold": 0.0
+    },
+    "judge_ending": {
+      "key": "judge_ending_gate",
+      "direction": "higher",
+      "threshold": 1.0,
+      "frac_resamples_pass": 1.0
+    },
+    "factual": {
+      "key": "n_contradictions",
+      "direction": "lower",
+      "threshold": 0.0,
+      "frac_resamples_pass": 0.99375
+    },
+    "fact_check": {
+      "key": "n_specific_errors",
+      "direction": "lower",
+      "threshold": 0.0,
+      "frac_resamples_pass": 0.9645833333333333
+    },
+    "invisible": {
+      "key": "invisible_gate",
+      "direction": "higher",
+      "threshold": 1.0,
+      "frac_resamples_pass": 1.0
+    },
+    "non_ascii": {
+      "key": "non_ascii_gate",
+      "direction": "higher",
+      "threshold": 1.0,
+      "frac_resamples_pass": 1.0
+    },
+    "typo": {
+      "key": "typo_gate",
+      "direction": "higher",
+      "threshold": 1.0,
+      "frac_resamples_pass": 0.9145833333333333
+    },
+    "non_latin": {
+      "key": "non_latin_gate",
+      "direction": "higher",
+      "threshold": 1.0,
+      "frac_resamples_pass": 1.0
+    }
+  },
+  "family": "14B",
+  "source": "/home/tom-taylor/retreat-2026/results/probe_grid/39917_14B/scored_G0.jsonl",
+  "family_g0_pass_rate": 0.5416666666666666,
+  "start_anchor": {
+    "answers": "/home/tom-taylor/retreat-2026/results/start_anchor/L3v2_control/START.jsonl",
+    "scored": "/home/tom-taylor/retreat-2026/results/start_anchor/L3v2_control/scored_STARTAB.jsonl",
+    "n_fit": 270,
+    "n_fit_judged": 270,
+    "percentile": 25,
+    "length_band": "0.70:0.85:1.20:1.35",
+    "length_hard_floor": 0.8,
+    "length_ref": "/home/tom-taylor/retreat-2026/results/start_anchor/L3v2_control/length_ref.json"
+  }
+}

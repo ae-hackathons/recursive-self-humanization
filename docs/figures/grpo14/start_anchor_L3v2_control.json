@@ -1,0 +1,86 @@
+{
+  "n_prompts": 270,
+  "n_samples_per_prompt": 8,
+  "median_length_ref": 267.75,
+  "median_gen0_words": 248.0,
+  "completeness_threshold": {
+    "start": 0.6,
+    "gen0": 0.7
+  },
+  "filler_threshold": {
+    "start": 0.0,
+    "gen0": 0.0
+  },
+  "held_out_B": {
+    "n": 270,
+    "n_judged": 270,
+    "pass_new": 0.5259259259259259,
+    "pass_new_x_length_credit": 0.521135953554955,
+    "pass_old_gen0_anchored": 0.4111111111111111,
+    "per_gate_new": {
+      "completeness": 0.762962962962963,
+      "ending": 1.0,
+      "fact_check": 0.9740740740740741,
+      "factual": 0.9814814814814815,
+      "filler": 0.7111111111111111,
+      "invisible": 1.0,
+      "judge_ending": 1.0,
+      "length": 0.9777777777777777,
+      "loop": 0.9851851851851852,
+      "non_ascii": 0.9962962962962963,
+      "non_latin": 1.0,
+      "typo": 0.9777777777777777
+    },
+    "per_gate_old": {
+      "completeness": 0.5703703703703704,
+      "ending": 1.0,
+      "fact_check": 0.9740740740740741,
+      "factual": 0.9814814814814815,
+      "filler": 0.7111111111111111,
+      "invisible": 1.0,
+      "judge_ending": 1.0,
+      "length": 0.9555555555555556,
+      "loop": 0.9851851851851852,
+      "non_ascii": 0.9962962962962963,
+      "non_latin": 1.0,
+      "typo": 0.9777777777777777
+    },
+    "median_words": 266.5
+  },
+  "fit_A": {
+    "n": 270,
+    "n_judged": 270,
+    "pass_new": 0.5518518518518518,
+    "pass_new_x_length_credit": 0.5491812876691018,
+    "pass_old_gen0_anchored": 0.3925925925925926,
+    "per_gate_new": {
+      "completeness": 0.7555555555555555,
+      "ending": 0.9962962962962963,
+      "fact_check": 0.9666666666666667,
+      "factual": 0.9814814814814815,
+      "filler": 0.7555555555555555,
+      "invisible": 0.9962962962962963,
+      "judge_ending": 0.9962962962962963,
+      "length": 0.9814814814814815,
+      "loop": 0.9851851851851852,
+      "non_ascii": 0.9962962962962963,
+      "non_latin": 1.0,
+      "typo": 0.9666666666666667
+    },
+    "per_gate_old": {
+      "completeness": 0.5703703703703704,
+      "ending": 0.9962962962962963,
+      "fact_check": 0.9666666666666667,
+      "factual": 0.9814814814814815,
+      "filler": 0.7555555555555555,
+      "invisible": 0.9962962962962963,
+      "judge_ending": 0.9962962962962963,
+      "length": 0.9259259259259259,
+      "loop": 0.9851851851851852,
+      "non_ascii": 0.9962962962962963,
+      "non_latin": 1.0,
+      "typo": 0.9666666666666667
+    },
+    "median_words": 264.5
+  }
+}
