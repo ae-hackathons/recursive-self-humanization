@@ -38,7 +38,7 @@ import numpy as np
 R = os.path.expanduser("~/retreat-2026/results")
 LM = {"MMLU-Pro": ("mmlu_pro", "exact_match,custom-extract"), "GSM8K": ("gsm8k", "exact_match,flexible-extract"),
       "IFEval": ("ifeval", "prompt_level_strict_acc,none")}
-GEN0 = {"4B": ("standalone/gen0_41077", "capability/gen0_base"), "14B": ("standalone/14B_gen0_*", "capability/14B_gen0")}
+GEN0 = {"4B": ("standalone/gen0_41077", "capability/gen0_base"), "14B": ("standalone/14B_gen0_[0-9]*", "capability/14B_gen0")}
 
 
 def newest(pattern: str) -> str | None:
@@ -179,7 +179,7 @@ def pair_match(a: str, b: str) -> dict | None:
 
 
 def model(name: str) -> dict:
-    sd = newest(f"standalone/{name}_*")
+    sd = newest(f"standalone/{name}_[0-9]*")   # NAME_<job>; not NAME_think_<job> (thinking-ON runs)
     caps = [c for c in (f"{R}/capability/{name}_full", f"{R}/capability/{name}") if os.path.isdir(c)]
     if not sd:
         return {"name": name, "missing": "standalone"}
