@@ -44,6 +44,10 @@ EXTRA=(--init-adapter "$INIT")
 [ "$ARM" = humanization ] && EXTRA+=(--detector mean_roberta_editlens3b)
 [ "$CTRL" != - ] && EXTRA+=(--control-calibration "$CTRL")
 [ -n "${SMOKE:-}" ] && EXTRA+=(--smoke)
+# The "reward rising while h_log is flat" abort guards against gaming the gates instead of the detector. In the control
+# arm the detector signal is random by design, so rising reward with flat h_log is expected: the guard is off there
+# (job 43586 was stopped by it at step 50).
+[ "$ARM" = random_control ] && EXTRA+=(--pilot-override abort_reward_rise=1000)
 python -m rsh.train_grpo --gen0 "$GEN0" --calibration "$CALIB" --out "$OUT" --preset strong --arm "$ARM" \
   --policy Qwen/Qwen3-14B --wall-hours "$WALL" --abort-pass-ratio 0.7 \
   --reward-override "gate_thresholds=$OUT/thresholds_used.json" --reward-override "length_soft_band=0.70:0.85:1.15:1.30" \
