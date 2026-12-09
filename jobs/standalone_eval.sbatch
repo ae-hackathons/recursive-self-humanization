@@ -4,6 +4,7 @@
 # (also with the loose -30%/+30% length band); per-prompt yield; full-length and length-matched
 # % AI distributions; length report vs the 90-115% band. 1 GPU.
 #   sbatch jobs/standalone_eval.sbatch <name> <lora_dir|base>
+# env FAMILY=4B (default) | 14B: Qwen3-14B chat with its own Gen 0, G0 resamples, gate thresholds and calibration.
 #SBATCH --job-name=rsh_standalone
 #SBATCH --wckey=retreat-2026
 #SBATCH --nodes=1
@@ -15,10 +16,14 @@
 set -euo pipefail
 PROJ=$HOME/retreat-2026
 NAME=$1; LORA=$2
-GRID=$PROJ/results/probe_grid/39916_4B
-THR=$GRID/grid/thresholds_4B.json
-GEN0=$PROJ/data/gen0/36620/gen0_scored.jsonl
-CALIB=$PROJ/results/calibrate_reward/36696_final/calibration.json
+FAMILY=${FAMILY:-4B}
+if [ "$FAMILY" = 14B ]; then
+  GRID=$PROJ/results/probe_grid/39917_14B; GEN0=$PROJ/data/gen0/39915/gen0_scored.jsonl; CALIB=$GRID/calibration_used.json
+else
+  GRID=$PROJ/results/probe_grid/39916_4B; GEN0=$PROJ/data/gen0/36620/gen0_scored.jsonl
+  CALIB=$PROJ/results/calibrate_reward/36696_final/calibration.json
+fi
+THR=$GRID/grid/thresholds_$FAMILY.json
 OUT=$PROJ/results/standalone/${NAME}_${SLURM_JOB_ID}
 export HF_HUB_CACHE=$PROJ/hf_cache
 SCRATCH=/tmp/rsh_${SLURM_JOB_ID}
@@ -30,14 +35,14 @@ PY=$PROJ/venv/bin/python
 set -a; . "$PROJ/.env"; set +a   # OPENROUTER_API_KEY (chmod 600, never echoed)
 cd "$PROJ/repo"
 git rev-parse HEAD > "$OUT/git_commit.txt"; git status --short >> "$OUT/git_commit.txt"
-echo "name=$NAME lora=$LORA" > "$OUT/inputs.txt"
+echo "name=$NAME lora=$LORA family=$FAMILY" > "$OUT/inputs.txt"
 cp "$GRID/scored_G0.jsonl" "$GRID/gen0_reference.jsonl" "$GRID/scored_gen0_reference.jsonl" "$OUT/"
 L=(); [ "$LORA" != base ] && L=(--lora "$LORA")
-$PY -m evals.probes.generate --size 4B --family chat --variants G0 --tag "$NAME" "${L[@]}" \
+$PY -m evals.probes.generate --size "$FAMILY" --family chat --variants G0 --tag "$NAME" "${L[@]}" \
   --prompts data/prompts/eval.jsonl --gen0 "$GEN0" --n 8 --seed 1 --gpu-mem 0.85 --out "$OUT"
 $PY -m evals.probes.score --gen0 "$GEN0" --calibration "$CALIB" --dir "$OUT" --variants "$NAME" \
   --extra-detectors editlens_roberta --examples 0
-$PY -m evals.probes.grid_report --family "4B=$OUT" --cells "$NAME" --out "$OUT/grid"
+$PY -m evals.probes.grid_report --family "$FAMILY=$OUT" --cells "$NAME" --out "$OUT/grid"
 $PY -m evals.probes.yield_extras --scored "$OUT/scored_$NAME.jsonl" --gen0 "$GEN0" --thresholds "$THR" \
   --out "$OUT/extras.json"
 $PY -m evals.probes.yield_extras --scored "$OUT/scored_$NAME.jsonl" --gen0 "$GEN0" --thresholds "$THR" \

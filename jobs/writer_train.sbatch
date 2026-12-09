@@ -3,7 +3,8 @@
 # eval (200 pairs x 2 samples: RoBERTa / EditLens-3B % AI, length match, note coverage); then the
 # probe: Gen 0 (Qwen3-4B) notes -> writer, asking for Gen 0's length, 60 eval prompts x 8 samples,
 # scored like the grid (judge factcheck-v2, EditLens-3B, RoBERTa) under the 4B relative gates. 1 GPU.
-#   sbatch jobs/writer_train.sbatch <writer_data_jobid> [grid_dir=39916_4B] [shuffle=0|1]
+#   sbatch jobs/writer_train.sbatch <writer_data_jobid> [grid_dir=39916_4B] [shuffle=0|1] [notes_file=notes.jsonl]
+# notes_file: e.g. notes_aug.jsonl (writer v2: note augmentation on train pairs; held-out pairs keep human notes)
 # shuffle=1: notes in random bullet order (training and held-out); no Gen 0 probe here (writer_probe.sbatch).
 #SBATCH --job-name=rsh_writer_train
 #SBATCH --wckey=retreat-2026
@@ -31,11 +32,11 @@ PY=$PROJ/venv/bin/python
 set -a; . "$PROJ/.env"; set +a   # OPENROUTER_API_KEY (chmod 600, never echoed)
 cd "$PROJ/repo"
 git rev-parse HEAD > "$OUT/git_commit.txt"; git status --short >> "$OUT/git_commit.txt"
-SHUF=${3:-0}
-echo "data=$DATA grid=$GRID gen0=$GEN0 shuffle=$SHUF" > "$OUT/inputs.txt"
+SHUF=${3:-0}; NOTESF=${4:-notes.jsonl}
+echo "data=$DATA grid=$GRID gen0=$GEN0 shuffle=$SHUF notes=$NOTESF" > "$OUT/inputs.txt"
 TRAIN=$DATA/sft_train.jsonl; SH=()
 if [ "$SHUF" = 1 ]; then
-  $PY -m rsh.writer sftdata --notes "$DATA/notes.jsonl" --out "$OUT" --shuffle-notes
+  $PY -m rsh.writer sftdata --notes "$DATA/$NOTESF" --out "$OUT" --shuffle-notes
   TRAIN=$OUT/sft_train_shuffled.jsonl; SH=(--shuffle-notes)
 fi
 

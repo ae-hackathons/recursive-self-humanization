@@ -341,6 +341,69 @@ def shuffle_notes(notes: str, key: str, seed: int) -> str:
     return "\n".join(lines)
 
 
+# ----------------------------------------------------------------------------- note augmentation (writer v2)
+DENSE_PROMPT = (
+    "Turn the text below into detailed notes: about {budget} bullet points, each a phrase or short clause of up "
+    "to about 14 words, covering every point, step, example, number and name in order. Keep the wording close "
+    "to an explanation, but do not copy whole sentences. No intro or commentary.\n\n"
+    "Question: {question}\n\nText:\n{text}\n\n"
+    'Reply with JSON only: {{"notes": ["...", "..."]}}')
+ASSISTANT_PROMPT = (
+    "Rewrite the notes below the way a polished AI assistant would phrase them in an outline: each bullet a "
+    "complete, formal sentence in typical assistant register (for example \"It is important to note that...\", "
+    "\"This plays a crucial role in...\", \"Additionally, ...\", \"Overall, ...\"), clear and well-structured. "
+    "Keep exactly the same content, the same order and about the same number of bullets; add no new facts.\n\n"
+    "Question: {question}\n\nNotes:\n{notes}\n\n"
+    'Reply with JSON only: {{"notes": ["...", "..."]}}')
+AUG_KINDS = ("dense", "assistant", "dense_assistant")
+
+
+def cmd_augment(a) -> None:
+    """For a share of the TRAIN pairs (held-out pairs untouched), replace the notes with denser notes,
+    assistant-style notes, or assistant-style dense notes (one third each); the target stays the human text.
+    Row order and every other field are kept, so sftdata reproduces the same split."""
+    import numpy as np
+
+    from rsh.openrouter import OpenRouterChat
+
+    rows = load_jsonl(a.notes)
+    hold = {r["id"] for r in load_jsonl(a.holdout)}
+    rng = random.Random(a.seed)
+    cand = [i for i, r in enumerate(rows) if r["id"] not in hold]
+    pick = sorted(rng.sample(cand, round(a.share * len(cand))))
+    kind = {i: AUG_KINDS[j % 3] for j, i in enumerate(rng.sample(pick, len(pick)))}
+    ok = lambda d: isinstance(d.get("notes"), list) and len(d["notes"]) >= 3 and all(isinstance(x, str) for x in d["notes"])
+    dense_chat = OpenRouterChat(NOTES_MODEL, a.cache, tag="writer-dense-v1", concurrency=48, max_tokens=1500)
+    asst_chat = OpenRouterChat(NOTES_MODEL, a.cache, tag="writer-assistant-v1", concurrency=48, max_tokens=1800)
+    need_dense = [i for i in pick if kind[i] in ("dense", "dense_assistant")]
+    budget = lambda r: max(8, round(0.2 * r["n_words"]))
+    dres = dense_chat([DENSE_PROMPT.format(budget=budget(rows[i]), question=rows[i]["question"], text=rows[i]["text"])
+                       for i in need_dense], validate=ok)
+    dense = {i: fmt_notes(d["notes"]) for i, d in zip(need_dense, dres) if d}
+    need_asst = [i for i in pick if kind[i] == "assistant" or (kind[i] == "dense_assistant" and i in dense)]
+    src = lambda i: dense[i] if kind[i] == "dense_assistant" else rows[i]["notes"]
+    ares = asst_chat([ASSISTANT_PROMPT.format(question=rows[i]["question"], notes=src(i)) for i in need_asst], validate=ok)
+    asst = {i: fmt_notes(d["notes"]) for i, d in zip(need_asst, ares) if d}
+    counts = {k: 0 for k in AUG_KINDS}
+    for i in pick:
+        new = dense.get(i) if kind[i] == "dense" else asst.get(i)
+        if not new:
+            continue
+        rows[i] = {**rows[i], "notes_original": rows[i]["notes"], "notes": new, "aug": kind[i],
+                   "n_bullets": new.count("\n") + 1, "notes_words": n_words(new)}
+        counts[kind[i]] += 1
+    write_jsonl(a.out, rows)
+    aug = [r for r in rows if r.get("aug")]
+    stats = {"model": NOTES_MODEL, "share_target": a.share, "n_train_candidates": len(cand), "n_picked": len(pick),
+             "n_augmented": len(aug), "by_kind": counts, "n_holdout_untouched": len(hold),
+             "cost_usd": dense_chat.stats["cost"] + asst_chat.stats["cost"],
+             "notes_words_mean": {k: float(np.mean([r["notes_words"] for r in aug if r["aug"] == k] or [0])) for k in AUG_KINDS},
+             "notes_words_mean_original": float(np.mean([n_words(r["notes"]) for r in rows if not r.get("aug")])),
+             "seed": a.seed}
+    Path(a.out).with_suffix(".stats.json").write_text(json.dumps(stats, indent=2))
+    print(json.dumps(stats, indent=2))
+
+
 # ----------------------------------------------------------------------------- sft data
 def cmd_sftdata(a) -> None:
     rows = load_jsonl(a.notes)
@@ -507,6 +570,13 @@ def main() -> int:
     x.add_argument("--before", default=None, help="earlier notes file, for the before/after density report")
     x.add_argument("--max-attempts", type=int, default=6)
     x.add_argument("--cache", default=str(Path.home() / "retreat-2026/cache/writer_notes"))
+    au = sub.add_parser("augment")
+    au.add_argument("--notes", required=True)
+    au.add_argument("--holdout", required=True, help="holdout.jsonl from sftdata (left untouched)")
+    au.add_argument("--out", required=True)
+    au.add_argument("--share", type=float, default=0.4)
+    au.add_argument("--seed", type=int, default=0)
+    au.add_argument("--cache", default=str(Path.home() / "retreat-2026/cache/writer_notes"))
     g = sub.add_parser("generate")
     g.add_argument("--items", required=True)
     g.add_argument("--adapter", required=True)
@@ -532,7 +602,7 @@ def main() -> int:
     h.add_argument("--out", required=True)
     h.add_argument("--cache", default=str(Path.home() / "retreat-2026/cache/writer_coverage"))
     a = ap.parse_args()
-    {"build": cmd_build, "notes": cmd_notes, "abstract_notes": cmd_abstract_notes, "rlprompts": cmd_rlprompts, "sftdata": cmd_sftdata, "generate": cmd_generate,
+    {"build": cmd_build, "notes": cmd_notes, "abstract_notes": cmd_abstract_notes, "rlprompts": cmd_rlprompts, "sftdata": cmd_sftdata, "generate": cmd_generate, "augment": cmd_augment,
      "holdout": cmd_holdout}[a.cmd](a)
     return 0
 

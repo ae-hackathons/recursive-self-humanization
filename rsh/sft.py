@@ -42,6 +42,11 @@ def main() -> int:
     ap.add_argument("--raw", action="store_true",
                     help="prompts used as-is (base-model writer format), no chat template")
     ap.add_argument("--batch", type=int, default=None)
+    ap.add_argument("--lora-r", type=int, default=None, help="LoRA rank (alpha = 2 x rank)")
+    ap.add_argument("--replay", default=None,
+                    help="replay answers {prompt, answer, finish_reason} from the policy itself (rsh.generate)")
+    ap.add_argument("--replay-frac", type=float, default=0.0,
+                    help="share of training examples that are replay (n_replay = frac/(1-frac) x n_task)")
     args = ap.parse_args()
 
     import torch
@@ -61,6 +66,8 @@ def main() -> int:
         cfg.policy = args.policy
     if args.batch:
         cfg.batch = args.batch
+    if args.lora_r:
+        cfg.lora_r, cfg.lora_alpha = args.lora_r, 2 * args.lora_r
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     random.seed(cfg.seed)
@@ -74,6 +81,18 @@ def main() -> int:
                [{"prompt": tok.apply_chat_template([{"role": "user", "content": r["prompt"]}], tokenize=False,
                                                    add_generation_prompt=True, enable_thinking=False),
                  "completion": r["completion"]} for r in rows]
+    replay_info = None
+    if args.replay and args.replay_frac > 0:
+        assert not args.raw, "replay is for chat policies"
+        pool = [r for r in map(json.loads, open(args.replay)) if r.get("finish_reason") == "stop" and r["answer"].strip()]
+        want = round(args.replay_frac / (1 - args.replay_frac) * len(examples))
+        picked = random.Random(cfg.seed).sample(pool, min(want, len(pool)))
+        examples += [{"prompt": tok.apply_chat_template([{"role": "user", "content": r["prompt"]}], tokenize=False,
+                                                        add_generation_prompt=True, enable_thinking=False),
+                      "completion": r["answer"]} for r in picked]
+        replay_info = {"file": args.replay, "frac": args.replay_frac, "n_wanted": want, "n_used": len(picked),
+                       "n_pool_complete": len(pool), "n_task": len(rows)}
+        print("replay", json.dumps(replay_info), flush=True)
     model = load_policy(path, args.init_adapter, device_map={"": "cuda:0"})
     model.gradient_checkpointing_enable()
     model.enable_input_require_grads()
@@ -92,7 +111,7 @@ def main() -> int:
         stack_adapters([args.init_adapter, str(out / "adapter")], cumulative)
     (out / "sft_summary.json").write_text(json.dumps({
         "config": asdict(cfg), "policy_revision": rev, "data": args.data, "n_examples": len(rows),
-        "raw": args.raw, "init_adapter": args.init_adapter, "cumulative_adapter": cumulative, "log": log}, indent=2))
+        "raw": args.raw, "replay": replay_info, "init_adapter": args.init_adapter, "cumulative_adapter": cumulative, "log": log}, indent=2))
     return 0
 
 

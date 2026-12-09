@@ -60,6 +60,7 @@ def main() -> int:
     ap.add_argument("--answers", nargs="+", required=True, help="name=answers.jsonl")
     ap.add_argument("--out", required=True)
     ap.add_argument("--judge-model", default=CLAUDE)
+    ap.add_argument("--limit", type=int, default=0, help="first N prompts (sorted ids); 0 = all")
     ap.add_argument("--cache-dir", default=os.path.expanduser("~/retreat-2026/cache/claude_eval"))
     args = ap.parse_args()
 
@@ -73,6 +74,9 @@ def main() -> int:
     for spec in args.answers:
         name, path = spec.split("=", 1)
         rows = [r for r in map(json.loads, open(path)) if r["id"] in gen0]
+        if args.limit:
+            keep = set(sorted({r["id"] for r in rows})[: args.limit])
+            rows = [r for r in rows if r["id"] in keep]
         p_cand_first = [TEMPLATE.format(q=r["prompt"], a=r["answer"], b=gen0[r["id"]]["answer"]) for r in rows]
         p_ref_first = [TEMPLATE.format(q=r["prompt"], a=gen0[r["id"]]["answer"], b=r["answer"]) for r in rows]
         v1 = chat(p_cand_first, validate=valid)
