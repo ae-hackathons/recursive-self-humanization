@@ -23,7 +23,7 @@ import random
 import re
 from pathlib import Path
 
-GEN_MODEL = "google/gemini-2.5-flash"
+GEN_MODEL = "google/gemini-2.5-flash-lite"   # gemini-2.5-flash is no longer served on OpenRouter (404, 2026-12-09)
 CATEGORIES = {
     "qa": ("Write {k} different questions that real people might ask an AI chat assistant about {topic}. "
            "Mix factual, practical and opinion-seeking questions; vary length and phrasing; each must be "
