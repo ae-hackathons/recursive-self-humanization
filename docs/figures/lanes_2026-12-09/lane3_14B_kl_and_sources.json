@@ -1,0 +1,12 @@
+{
+ "kl_14B_L3v2_lr5e5_control.json": {
+  "kl_per_token_mean": 0.6613560381077104,
+  "kl_per_token_se_bootstrap_prompts": 0.007814198871016193
+ },
+ "kl_14B_L3v2_lr5e5_gen1.json": {
+  "kl_per_token_mean": 0.6983096574352016,
+  "kl_per_token_se_bootstrap_prompts": 0.015407849742535803
+ },
+ "control_persona_stats": "/home/tom-taylor/retreat-2026/results/persona/14B_L3v2_lr5e5_control/43310/stats.json",
+ "gen0_persona_stats": "/home/tom-taylor/retreat-2026/results/persona/14B_gen0/43055/stats.json"
+}
