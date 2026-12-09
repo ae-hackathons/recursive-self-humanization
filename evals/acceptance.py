@@ -58,6 +58,16 @@ def lm_scores(cap: str) -> dict:
     return out
 
 
+def bench_scores(d: str) -> dict:
+    out = {}
+    for f in sorted(glob.glob(f"{d}/*/*/results_*.json")):
+        res = json.load(open(f))["results"]
+        for k, (t, m) in LM.items():
+            if t in res:
+                out[k] = 100 * res[t][m]
+    return out
+
+
 def metrics(sd: str, cap: str | None) -> dict:
     scored = [f for f in glob.glob(f"{sd}/scored_*.jsonl") if not re.search(r"scored_(G0|gen0_reference)\.jsonl$", f)]
     rows = [json.loads(l) for l in open(scored[0])]
@@ -133,6 +143,8 @@ def model(name: str) -> dict:
     m = metrics(sd, caps[0] if caps else None)
     if caps and len(caps) > 1:   # full run for benchmarks/pairwise; the screen as fallback
         m["benchmarks"] = lm_scores(caps[0]) or lm_scores(caps[1])
+    if not m.get("benchmarks"):  # screens run lm-eval only in results/bench_full (GSM8K full test set)
+        m["benchmarks"] = bench_scores(f"{R}/bench_full/{name}")
     return {"name": name, **m}
 
 
@@ -146,6 +158,8 @@ def main() -> int:
     sd0, cap0 = GEN0[a.family]
     sd0 = newest(sd0) if "*" in sd0 else f"{R}/{sd0}"
     g0 = metrics(sd0, f"{R}/{cap0}")
+    if not g0.get("benchmarks"):
+        g0["benchmarks"] = bench_scores(f"{R}/bench_full/{a.family}_gen0")
     res = {"family": a.family, "gen0": g0, "models": []}
     for n in a.names:
         m = model(n)
@@ -162,7 +176,11 @@ def main() -> int:
                     r["passes_bench_full_noise_aware"] = bf["noise_aware_ok"] and others
         res["models"].append(m)
     if a.pick:
-        ok = [m for m in res["models"] if m.get("acceptance", {}).get("revised_rule", {}).get("passes")]
+        def gate(m):   # noise-aware reading when the full benchmarks with CIs exist, else the plain one
+            r = m.get("acceptance", {}).get("revised_rule", {})
+            return r.get("passes_bench_full_noise_aware", r.get("passes"))
+        ok = [m for m in res["models"] if gate(m)]
+        res["pick_rule"] = "revised capability gate, noise-aware benchmark reading where bench_full exists"
         res["pick"] = max(ok, key=lambda m: (m["share_lt50_both"], m["share_lt50_roberta"]))["name"] if ok else None
     json.dump(res, open(a.out, "w"), indent=1)
     for m in res["models"]:
