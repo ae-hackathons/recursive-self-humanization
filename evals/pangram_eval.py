@@ -64,6 +64,8 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--model", default="pangram-4")
     ap.add_argument("--cap-usd", type=Decimal, default=Decimal("30"))
+    ap.add_argument("--cap-new-usd", type=Decimal, default=None,
+                    help="cap on NEW spend in this run (overrides --cap-usd: cap = spent so far + this)")
     ap.add_argument("--limit", type=int, default=100, help="max texts per answer set")
     args = ap.parse_args()
 
@@ -79,10 +81,14 @@ def main() -> int:
     ledger_p.write_text(json.dumps(ledger, indent=2))
     baseline = Decimal(ledger["baseline_balance_usd"])
     print(f"balance {bal} (baseline {baseline}, spent so far {baseline - bal})", flush=True)
+    spent_before = baseline - bal
+    if args.cap_new_usd is not None:
+        args.cap_usd = spent_before + args.cap_new_usd
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    summary = {"model": args.model, "cap_usd": str(args.cap_usd), "sets": {}}
+    summary = {"model": args.model, "cap_usd": str(args.cap_usd), "spent_before_usd": str(spent_before),
+               "cap_new_usd": str(args.cap_new_usd), "sets": {}}
     calls = 0
     calls_at_check = 0
     stopped = None
@@ -124,9 +130,10 @@ def main() -> int:
         if stopped:
             break
     bal = Decimal(client.get_balance()["available_balance_usd"])
-    summary.update(new_calls=calls, balance_usd=str(bal), project_spend_usd=str(baseline - bal), stopped=stopped)
+    summary.update(new_calls=calls, balance_usd=str(bal), project_spend_usd=str(baseline - bal),
+                   run_spend_usd=str(baseline - bal - spent_before), stopped=stopped)
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
-    print(json.dumps({k: summary[k] for k in ("new_calls", "balance_usd", "project_spend_usd", "stopped")}))
+    print(json.dumps({k: summary[k] for k in ("new_calls", "balance_usd", "project_spend_usd", "run_spend_usd", "stopped")}))
     return 0
 
 
