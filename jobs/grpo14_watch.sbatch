@@ -1,7 +1,7 @@
 #!/bin/bash
 # Dose-response evals for one 14B GRPO arm (CPU watcher): when checkpoint-<step> appears for each step in STEPS (and
 # the final adapter when the run ends), stack it onto the starting SFT adapter (exact LoRA sum, rsh.recursion; adapter
-# only) and queue, at that checkpoint: standalone eval (RoBERTa + EditLens-3B, gates, loops, key points), full CI
+# only) and queue, at that checkpoint, as ONE serial 1-GPU chain per arm (Dec 9 evening, to stay within the 8-GPU cap): standalone eval (RoBERTa + EditLens-3B, gates, loops, key points), full CI
 # benchmarks, capability (pairwise on 60, perplexity), MMLU-Pro strict/lenient, persona/moral suite, MFQ-30, KL to Gen 0,
 # Binoculars (zero-shot, held out); Pangram 4 on 25 held-out answers at step 200 and at the final checkpoint.
 #   sbatch jobs/grpo14_watch.sbatch <grpo_jobid> <arm> <init_adapter> [steps="100 200 350"] [name_prefix=14B_grpo]
@@ -25,18 +25,24 @@ unset SLURM_MEM_PER_NODE SLURM_MEM_PER_CPU SLURM_MEM_PER_GPU SLURM_CPUS_PER_TASK
 cd "$PROJ/repo"
 mkdir -p "$EV"
 G0=$PROJ/data/gen0/39915/gen0_scored.jsonl; M=Qwen/Qwen3-14B
+# env CHAIN_AFTER=<jobid>: start this arm's serial eval chain after that job (e.g. evals already queued).
+CHAIN=${CHAIN_AFTER:-}; NICE=${EVAL_NICE:-100}
+dep () { [ -n "$CHAIN" ] && echo "--dependency=afterany:$CHAIN"; return 0; }
 queue () {   # $1 = label, $2 = checkpoint dir with adapter files
   local L=$1 CK=$2 A=$EV/$1/adapter N=${PFX}_${ARM}_${1}
   [ -f "$A/adapter_config.json" ] || $PY -c "from rsh.recursion import stack_adapters; stack_adapters(['$INIT','$CK'],'$A')"
-  local S; S=$(FAMILY=14B sbatch --parsable jobs/standalone_eval.sbatch "$N" "$A")
-  sbatch --parsable jobs/bench_full.sbatch "$N" "$A" "$M" >/dev/null
-  MODEL=$M GEN0=$G0 PAIRWISE_N=0 sbatch --parsable jobs/capability.sbatch "${N}_full" "$A" >/dev/null
-  sbatch --parsable jobs/mmlu_lenient.sbatch "$N" "$A" "$M" >/dev/null
-  MODEL=$M sbatch --parsable jobs/persona_eval.sbatch "$N" "$A" >/dev/null
-  sbatch --parsable jobs/mfq.sbatch "$M" "${PFX}_${ARM}_${1}=$A" >/dev/null
-  MODEL=$M sbatch --parsable --dependency=afterok:$S jobs/kl_eval.sbatch "$N=$A" >/dev/null
-  local SF=$PROJ/results/standalone/${N}_${S}/scored_${N}.jsonl
-  sbatch --parsable --dependency=afterok:$S jobs/binoculars.sbatch score "$SF" "$PROJ/results/binoculars/${N}.json" >/dev/null
+  # Every GPU eval of this arm runs on ONE GPU at a time: a serial chain (afterany on the previous one; across
+  # checkpoints too), at lower priority (--nice) than GRPO training. Order: standalone first (later steps read it).
+  local S SF=""
+  S=$(FAMILY=14B sbatch --parsable --nice=$NICE $(dep) jobs/standalone_eval.sbatch "$N" "$A"); CHAIN=$S
+  SF=$PROJ/results/standalone/${N}_${S}/scored_${N}.jsonl
+  CHAIN=$(MODEL=$M sbatch --parsable --nice=$NICE $(dep) jobs/kl_eval.sbatch "$N=$A")
+  CHAIN=$(sbatch --parsable --nice=$NICE $(dep) jobs/binoculars.sbatch score "$SF" "$PROJ/results/binoculars/${N}.json")
+  CHAIN=$(MODEL=$M sbatch --parsable --nice=$NICE $(dep) jobs/persona_eval.sbatch "$N" "$A")
+  CHAIN=$(sbatch --parsable --nice=$NICE $(dep) jobs/mfq.sbatch "$M" "${PFX}_${ARM}_${1}=$A")
+  CHAIN=$(sbatch --parsable --nice=$NICE $(dep) jobs/mmlu_lenient.sbatch "$N" "$A" "$M")
+  CHAIN=$(sbatch --parsable --nice=$NICE $(dep) jobs/bench_full.sbatch "$N" "$A" "$M")
+  CHAIN=$(MODEL=$M GEN0=$G0 PAIRWISE_N=0 sbatch --parsable --nice=$NICE $(dep) jobs/capability.sbatch "${N}_full" "$A")
   if [ -n "${START_SCORED:-}" ]; then
     sbatch --parsable --dependency=afterok:$S jobs/humanness.sbatch "$N" "$SF" "$START_SCORED" >/dev/null
   fi
