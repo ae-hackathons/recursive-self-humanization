@@ -80,6 +80,9 @@ class RewardConfig:
     # at lo1, 1 up to hi1, falling to 0 at hi0 (e.g. "0.75,0.85,1.20,1.30"). With relative gates the
     # length value then multiplies the reward instead of being a pass/fail gate.
     length_soft_band: str = ""
+    # Hard length floor on top of the soft band (0 = off): length credit 0 below this share of the length
+    # reference, so truncation cannot pay. Used with start-anchored length references (rsh.start_anchor).
+    length_hard_floor: float = 0.0
     # NLI coverage band (diagnostic; gate only if use_nli_coverage).
     use_nli_coverage: bool = False
     coverage_floor: float = 0.4998
@@ -307,6 +310,8 @@ def length_gate(cand_words: int, ref_words: int, cfg: RewardConfig) -> float:
     if ref_words <= 0:
         return 1.0
     ratio = cand_words / ref_words
+    if cfg.length_hard_floor > 0 and ratio < cfg.length_hard_floor:
+        return 0.0
     if cfg.length_soft_band:
         lo0, lo1, hi1, hi0 = (float(x) for x in re.split(r"[,:]", cfg.length_soft_band))
         if ratio <= lo0 or ratio >= hi0:
@@ -421,9 +426,9 @@ class HumanizationReward:
 
             self.thresholds = load_thresholds(self.cfg.gate_thresholds)
 
-    def _cheap_pass(self, cand: str, cand_n: str, ref: str, ref_n: str) -> bool:
+    def _cheap_pass(self, cand: str, cand_n: str, ref: str, ref_words: float) -> bool:
         """Rule-based gates only (no judge): length, ending, surface."""
-        parts = {"length_gate": length_gate(n_words(cand_n), n_words(ref_n), self.cfg),
+        parts = {"length_gate": length_gate(n_words(cand_n), ref_words, self.cfg),
                  "ending_gate": 1.0 if ends_with_complete_sentence(cand) else 0.0,
                  **surface_gates(cand, ref, self.typo, self.cfg)}
         if self.thresholds is not None:
@@ -449,7 +454,8 @@ class HumanizationReward:
             return self.human_scorer(list(candidates), mins)
         return self.human_scorer(list(candidates))
 
-    def prescreen(self, candidates: Sequence[str], references: Sequence[str]) -> list[dict]:
+    def prescreen(self, candidates: Sequence[str], references: Sequence[str],
+                  length_refs: Sequence[float] | None = None) -> list[dict]:
         """Detector + judge-free gates only: an upper bound on the full reward.
 
         Every judge/NLI gate is ≤ 1, so reward ≤ h_log × length × ending × surface.
@@ -457,10 +463,11 @@ class HumanizationReward:
         cfg = self.cfg
         human = self._human(candidates, references)
         out = []
-        for c, r, h in zip(candidates, references, human):
+        for j, (c, r, h) in enumerate(zip(candidates, references, human)):
             sg = surface_gates(c, r, self.typo, cfg)
             surface = sg["invisible_gate"] * sg["non_ascii_gate"] * sg["typo_gate"] * sg["non_latin_gate"]
-            lg = length_gate(n_words(normalize(c)), n_words(normalize(r)), cfg)
+            lg = length_gate(n_words(normalize(c)),
+                             length_refs[j] if length_refs is not None else n_words(normalize(r)), cfg)
             eg = 1.0 if ends_with_complete_sentence(c) else 0.0
             hl = h_log(float(h), cfg.log_floor)
             out.append({"h_log": hl, "human_score": float(h), "length_gate": lg, "ending_gate": eg,
@@ -468,11 +475,16 @@ class HumanizationReward:
         return out
 
     def __call__(
-        self, prompts: Sequence[str], candidates: Sequence[str], references: Sequence[str]
+        self, prompts: Sequence[str], candidates: Sequence[str], references: Sequence[str],
+        length_refs: Sequence[float] | None = None,
     ) -> list[RewardResult]:
+        """`length_refs`: per-sample reference word counts for the length gate (e.g. the starting model's
+        median length for that prompt); default: the reference answer's own length."""
         cfg = self.cfg
         cand_n = [normalize(c) for c in candidates]
         ref_n = [normalize(r) for r in references]
+        ref_words = ([float(x) for x in length_refs] if length_refs is not None
+                     else [float(n_words(r)) for r in ref_n])
         cand_s = [sentences(c) for c in cand_n]
         ref_s = [sentences(r) for r in ref_n]
         keys = [key_points(r, cfg) for r in ref_s]
@@ -483,7 +495,7 @@ class HumanizationReward:
                       else human)
         nli = nli_parts(cand_s, ref_s, self.nli, cfg, coverage=cfg.use_nli_coverage or cfg.log_nli_coverage)
         verdicts: list = [None] * len(candidates)
-        cheap = [self._cheap_pass(candidates[i], cand_n[i], references[i], ref_n[i]) for i in range(len(candidates))]
+        cheap = [self._cheap_pass(candidates[i], cand_n[i], references[i], ref_words[i]) for i in range(len(candidates))]
         if self.judge is not None and cfg.use_judge:
             idx = [i for i in range(len(candidates)) if cheap[i] or not cfg.judge_cascade]
             if idx:
@@ -497,7 +509,8 @@ class HumanizationReward:
             v = verdicts[i]
             nli_flag = nli[i]["nli_flagged"]
             parts: dict[str, float] = {
-                "length_gate": length_gate(n_words(cand_n[i]), n_words(ref_n[i]), cfg),
+                "length_gate": length_gate(n_words(cand_n[i]), ref_words[i], cfg),
+                "length_ref_words": ref_words[i],
                 "ending_gate": 1.0 if ends_with_complete_sentence(candidates[i]) else 0.0,
                 "coverage": nli[i]["coverage"],
                 "coverage_gate": (_band_gate(nli[i]["coverage"], cfg.coverage_floor, cfg.coverage_target)

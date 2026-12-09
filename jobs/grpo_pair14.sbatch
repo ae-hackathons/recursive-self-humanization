@@ -38,8 +38,16 @@ source "$PROJ/venv/bin/activate"
 set -a; . "$PROJ/.env"; set +a   # OPENROUTER_API_KEY (chmod 600, never echoed)
 cd "$PROJ/repo"
 git rev-parse HEAD > "$OUT/git_commit.txt"; git status --short >> "$OUT/git_commit.txt"
+# ANCHOR=results/start_anchor/<tag> (rsh.start_anchor): gates re-anchored on the STARTING model: completeness threshold
+# from its own answers, length band 0.70:0.85:1.20:1.35 around its per-prompt median length, hard floor at 80%.
+BAND=0.70:0.85:1.15:1.30; ANCH=()
+if [ -n "${ANCHOR:-}" ]; then
+  THR=$ANCHOR/thresholds_start.json; BAND=0.70:0.85:1.20:1.35
+  cp "$ANCHOR/length_ref.json" "$ANCHOR/anchor_report.json" "$OUT/"
+  ANCH=(--length-ref "$OUT/length_ref.json" --reward-override length_hard_floor=0.8)
+fi
 cp "$CALIB" "$OUT/calibration_used.json"; cp "$THR" "$OUT/thresholds_used.json"
-echo "arm=$ARM init=$INIT control_calibration=$CTRL wall=$WALL" > "$OUT/inputs.txt"
+echo "arm=$ARM init=$INIT control_calibration=$CTRL wall=$WALL anchor=${ANCHOR:-}" > "$OUT/inputs.txt"
 EXTRA=(--init-adapter "$INIT")
 [ "$ARM" = humanization ] && EXTRA+=(--detector mean_roberta_editlens3b)
 [ "$CTRL" != - ] && EXTRA+=(--control-calibration "$CTRL")
@@ -50,6 +58,7 @@ EXTRA=(--init-adapter "$INIT")
 [ "$ARM" = random_control ] && EXTRA+=(--pilot-override abort_reward_rise=1000)
 python -m rsh.train_grpo --gen0 "$GEN0" --calibration "$CALIB" --out "$OUT" --preset strong --arm "$ARM" \
   --policy Qwen/Qwen3-14B --wall-hours "$WALL" --abort-pass-ratio 0.7 \
-  --reward-override "gate_thresholds=$OUT/thresholds_used.json" --reward-override "length_soft_band=0.70:0.85:1.15:1.30" \
-  --reward-override loop_gate=true --pilot-override boost_every=0 --pilot-override save_every=50 "${EXTRA[@]}"
+  --reward-override "gate_thresholds=$OUT/thresholds_used.json" --reward-override "length_soft_band=$BAND" \
+  --reward-override loop_gate=true --pilot-override boost_every=0 --pilot-override save_every=50 "${EXTRA[@]}" \
+  ${ANCH[@]+"${ANCH[@]}"}
 echo "results: $OUT"

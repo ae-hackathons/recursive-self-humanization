@@ -187,6 +187,9 @@ def main() -> int:
     ap.add_argument("--raw-prompts", default=None,
                     help="writer RL: jsonl {id, prompt, writer_prompt}; the policy sees writer_prompt as-is (no chat "
                          "template), the judge sees prompt; replaces --prompts")
+    ap.add_argument("--length-ref", default=None,
+                    help="JSON {prompt id: median words} of the STARTING model's own answers (rsh.start_anchor): the "
+                         "length gate and the length-drift abort use it instead of the Gen 0 reference length")
     ap.add_argument("--reward-device", default="cuda:1", help="detector + NLI (+ base-KL model) device")
     ap.add_argument("--pilot-override", action="append", default=[],
                     help="PilotConfig field=value applied on top of the preset (repeatable), e.g. boost_every=0")
@@ -234,6 +237,7 @@ def main() -> int:
                                                  "init_adapter": args.init_adapter,
                                                  "control_calibration": args.control_calibration, "pilot": asdict(pc), "reward": asdict(rcfg),
                                                  "gen0": args.gen0, "calibration": args.calibration,
+                                                 "length_ref": args.length_ref,
                                                  "prompts": args.raw_prompts or args.prompts,
                                                  "raw_prompts": bool(args.raw_prompts)}, indent=2))
 
@@ -243,6 +247,7 @@ def main() -> int:
 
     gen0 = load_gen0(args.gen0)
     gen0_words = float(np.mean([len(r["answer"].split()) for r in gen0.values()]))
+    length_ref = {k: float(v) for k, v in json.load(open(args.length_ref)).items()} if args.length_ref else None
     policy_path, policy_rev = resolve_base(pc.policy)
     tok = AutoTokenizer.from_pretrained(policy_path)
     items = [json.loads(line) for line in open(args.raw_prompts or args.prompts)]
@@ -254,7 +259,11 @@ def main() -> int:
     ds = Dataset.from_list([{
         "prompt": as_policy_prompt(it),
         "question": it["prompt"], "pid": it["id"], "reference": gen0[it["id"]]["answer"],
+        "length_ref": length_ref[it["id"]] if length_ref is not None else 0.0,   # 0.0 = unused
     } for it in items])
+    if length_ref is not None:
+        # length-drift abort: relative to the starting model's own length, not Gen 0's
+        gen0_words = float(np.mean([length_ref[it["id"]] for it in items]))
 
     reward = build_reward(args.gen0, cfg=rcfg, device=args.reward_device,
                           detector=args.detector if args.arm == "humanization" else "random",
@@ -268,8 +277,8 @@ def main() -> int:
 
         base_kl = BaseKL(policy_path, device=args.reward_device)
 
-    def humanization_reward(prompts, completions, question, pid, reference, **kwargs):
-        res = reward(question, completions, reference)
+    def humanization_reward(prompts, completions, question, pid, reference, length_ref, **kwargs):
+        res = reward(question, completions, reference, length_refs=length_ref if args.length_ref else None)
         rec.add(state["step"], pid, question, completions, res)
         return [r.reward if r.judged else None for r in res]
 
@@ -432,7 +441,9 @@ def main() -> int:
                     n_trunc += 1
                     continue
                 cands.append((i, o.text))
-        pre = reward.prescreen([c for _, c in cands], [rows[i]["reference"] for i, _ in cands])
+        lr_of = (lambda i: rows[i]["length_ref"]) if args.length_ref else None
+        pre = reward.prescreen([c for _, c in cands], [rows[i]["reference"] for i, _ in cands],
+                               [lr_of(i) for i, _ in cands] if lr_of else None)
         by_prompt: dict[int, list] = defaultdict(list)
         for (i, c), p in zip(cands, pre):
             if p["upper_bound"] > 0:
@@ -440,7 +451,8 @@ def main() -> int:
         shortlist = [(i, c) for i, lst in by_prompt.items()
                      for _, c in sorted(lst, key=lambda x: -x[0])[: pc.boost_prescreen_k]]
         res = reward([rows[i]["question"] for i, _ in shortlist], [c for _, c in shortlist],
-                     [rows[i]["reference"] for i, _ in shortlist]) if shortlist else []
+                     [rows[i]["reference"] for i, _ in shortlist],
+                     [lr_of(i) for i, _ in shortlist] if lr_of else None) if shortlist else []
         best: dict[int, tuple] = {}
         n_pass = 0
         for (i, c), r in zip(shortlist, res):
