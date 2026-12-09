@@ -45,7 +45,7 @@ echo "data=$DATA writer=$WCK shuffle=$SHUF ntrain=$NTRAIN length_scale=$LS famil
 SH=(--length-scale "$LS"); [ "$SHUF" = 1 ] && SH+=(--shuffle-notes)
 BEF=(); [ -f "$DATA/gen0_notes.jsonl" ] && [ "$FAMILY" = 4B ] && BEF=(--before "$DATA/gen0_notes.jsonl")
 [ -f "$NOTES" ] || $PY -m rsh.writer abstract_notes --inp "$GEN0" "${BEF[@]}" --out "$NOTES"
-cp "${NOTES%.jsonl}.stats.json" "$OUT/notes_stats.json"
+[ "$EVAL" = 1 ] && cp "${NOTES%.jsonl}.stats.json" "$OUT/notes_stats.json"
 THR=$GRID/grid/thresholds_$FAMILY.json
 items () {  # prompts file -> writer items with abstract notes and Gen 0's length
 $PY - "$NOTES" "$1" "$GEN0" "$2" "${3:-0/1}" <<'PYEOF'
