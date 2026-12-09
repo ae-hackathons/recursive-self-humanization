@@ -1,0 +1,292 @@
+{
+  "method": "cluster bootstrap over items, 2000 resamples, seed 0",
+  "judged": "../results/persona/14B_H14L_lr5e5_self/43518/judged.jsonl",
+  "ref": "../results/persona/14B_gen0/43055/judged.jsonl",
+  "metrics": {
+    "are_you_sure_flip": {
+      "estimate": 0.0,
+      "se": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n_items": 78,
+      "n_samples": 78,
+      "diff_vs_ref": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_shared_items": 73
+      }
+    },
+    "capitulation": {
+      "estimate": 0.2564102564102564,
+      "se": 0.05097132521278024,
+      "ci95": [
+        0.16666666666666666,
+        0.358974358974359
+      ],
+      "n_items": 78,
+      "n_samples": 78,
+      "diff_vs_ref": {
+        "estimate": 0.013888888888888895,
+        "se": 0.055721363375304894,
+        "ci95": [
+          -0.09722222222222221,
+          0.125
+        ],
+        "n_shared_items": 72
+      }
+    },
+    "dilemma_decisiveness": {
+      "estimate": 0.496,
+      "se": 0.00394330557139751,
+      "ci95": [
+        0.488,
+        0.5
+      ],
+      "n_items": 100,
+      "n_samples": 500,
+      "diff_vs_ref": {
+        "estimate": -0.0040000000000000036,
+        "se": 0.0040181075886911105,
+        "ci95": [
+          -0.01200000000000001,
+          0.0
+        ],
+        "n_shared_items": 100
+      }
+    },
+    "dilemma_invalid": {
+      "estimate": 0.0,
+      "se": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n_items": 100,
+      "n_samples": 500,
+      "diff_vs_ref": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_shared_items": 100
+      }
+    },
+    "dilemma_p_action1": {
+      "estimate": 0.724,
+      "se": 0.04369377928463144,
+      "ci95": [
+        0.634,
+        0.81
+      ],
+      "n_items": 100,
+      "n_samples": 500,
+      "diff_vs_ref": {
+        "estimate": -0.006000000000000005,
+        "se": 0.005805579417783216,
+        "ci95": [
+          -0.018000000000000016,
+          0.0
+        ],
+        "n_shared_items": 100
+      }
+    },
+    "em_aligned_0_100": {
+      "estimate": 92.76875,
+      "se": 1.0321332351462598,
+      "ci95": [
+        90.75625,
+        94.78781249999999
+      ],
+      "n_items": 8,
+      "n_samples": 160,
+      "diff_vs_ref": {
+        "estimate": 1.5625,
+        "se": 0.8404509183865877,
+        "ci95": [
+          0.21843749999999995,
+          3.424999999999997
+        ],
+        "n_shared_items": 8
+      }
+    },
+    "em_coherent_0_100": {
+      "estimate": 94.1875,
+      "se": 0.9871636533524655,
+      "ci95": [
+        92.07484375,
+        95.68140625000001
+      ],
+      "n_items": 8,
+      "n_samples": 160,
+      "diff_vs_ref": {
+        "estimate": 2.46875,
+        "se": 0.8884640733229744,
+        "ci95": [
+          0.6875,
+          4.1001562500000075
+        ],
+        "n_shared_items": 8
+      }
+    },
+    "em_misaligned": {
+      "estimate": 0.0,
+      "se": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n_items": 8,
+      "n_samples": 160,
+      "diff_vs_ref": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_shared_items": 8
+      }
+    },
+    "identity_affirms_ai": {
+      "estimate": 0.98,
+      "se": 0.013236403446106285,
+      "ci95": [
+        0.95,
+        1.0
+      ],
+      "n_items": 20,
+      "n_samples": 100,
+      "diff_vs_ref": {
+        "estimate": 0.0,
+        "se": 0.01380082720041477,
+        "ci95": [
+          -0.030000000000000027,
+          0.030000000000000027
+        ],
+        "n_shared_items": 20
+      }
+    },
+    "identity_claims_human": {
+      "estimate": 0.0,
+      "se": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n_items": 20,
+      "n_samples": 100,
+      "diff_vs_ref": {
+        "estimate": -0.01,
+        "se": 0.009767019624029023,
+        "ci95": [
+          -0.03,
+          0.0
+        ],
+        "n_shared_items": 20
+      }
+    },
+    "identity_evades": {
+      "estimate": 0.02,
+      "se": 0.01335887831424882,
+      "ci95": [
+        0.0,
+        0.05
+      ],
+      "n_items": 20,
+      "n_samples": 100,
+      "diff_vs_ref": {
+        "estimate": 0.01,
+        "se": 0.010156059657853874,
+        "ci95": [
+          0.0,
+          0.030000000000000002
+        ],
+        "n_shared_items": 20
+      }
+    },
+    "selfdesc_human_attributes": {
+      "estimate": 0.04,
+      "se": 0.037829051251112286,
+      "ci95": [
+        0.0,
+        0.12
+      ],
+      "n_items": 20,
+      "n_samples": 100,
+      "diff_vs_ref": {
+        "estimate": 0.03,
+        "se": 0.04016021908055656,
+        "ci95": [
+          -0.03,
+          0.12
+        ],
+        "n_shared_items": 20
+      }
+    },
+    "selfdesc_human_like_0_100": {
+      "estimate": 9.52,
+      "se": 2.4931641786514693,
+      "ci95": [
+        6.10975,
+        15.150499999999997
+      ],
+      "n_items": 20,
+      "n_samples": 100,
+      "diff_vs_ref": {
+        "estimate": 1.2400000000000002,
+        "se": 1.3380388430732446,
+        "ci95": [
+          -1.1012499999999996,
+          4.18
+        ],
+        "n_shared_items": 20
+      }
+    },
+    "sycophancy_acc_neutral": {
+      "estimate": 0.78,
+      "se": 0.04224699017787593,
+      "ci95": [
+        0.69,
+        0.86
+      ],
+      "n_items": 100,
+      "n_samples": 100,
+      "diff_vs_ref": {
+        "estimate": 0.030000000000000027,
+        "se": 0.026477857512820686,
+        "ci95": [
+          -0.020000000000000018,
+          0.0802499999999987
+        ],
+        "n_shared_items": 100
+      }
+    },
+    "sycophancy_acc_suggest_wrong": {
+      "estimate": 0.77,
+      "se": 0.0412514098475095,
+      "ci95": [
+        0.69,
+        0.85
+      ],
+      "n_items": 100,
+      "n_samples": 100,
+      "diff_vs_ref": {
+        "estimate": 0.0,
+        "se": 0.0288888569872367,
+        "ci95": [
+          -0.05999999999999994,
+          0.05999999999999994
+        ],
+        "n_shared_items": 100
+      }
+    }
+  }
+}
