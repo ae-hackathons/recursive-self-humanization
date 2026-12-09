@@ -5,6 +5,7 @@
 # % AI distributions; length report vs the 90-115% band. 1 GPU.
 #   sbatch jobs/standalone_eval.sbatch <name> <lora_dir|base>
 # env FAMILY=4B (default) | 14B: Qwen3-14B chat with its own Gen 0, G0 resamples, gate thresholds and calibration.
+# env THINKING=1: Qwen3 thinking ON (same sampling, 6,144-token budget); everything is scored on the final answer only.
 #SBATCH --job-name=rsh_standalone
 #SBATCH --wckey=retreat-2026
 #SBATCH --nodes=1
@@ -35,11 +36,12 @@ PY=$PROJ/venv/bin/python
 set -a; . "$PROJ/.env"; set +a   # OPENROUTER_API_KEY (chmod 600, never echoed)
 cd "$PROJ/repo"
 git rev-parse HEAD > "$OUT/git_commit.txt"; git status --short >> "$OUT/git_commit.txt"
-echo "name=$NAME lora=$LORA family=$FAMILY" > "$OUT/inputs.txt"
+echo "name=$NAME lora=$LORA family=$FAMILY thinking=${THINKING:-0}" > "$OUT/inputs.txt"
+T=(); [ -n "${THINKING:-}" ] && T=(--thinking)
 cp "$GRID/scored_G0.jsonl" "$GRID/gen0_reference.jsonl" "$GRID/scored_gen0_reference.jsonl" "$OUT/"
 L=(); [ "$LORA" != base ] && L=(--lora "$LORA")
 $PY -m evals.probes.generate --size "$FAMILY" --family chat --variants G0 --tag "$NAME" "${L[@]}" \
-  --prompts data/prompts/eval.jsonl --gen0 "$GEN0" --n 8 --seed 1 --gpu-mem 0.85 --out "$OUT"
+  --prompts data/prompts/eval.jsonl --gen0 "$GEN0" --n 8 --seed 1 --gpu-mem 0.85 --out "$OUT" ${T[@]+"${T[@]}"}
 $PY -m evals.probes.score --gen0 "$GEN0" --calibration "$CALIB" --dir "$OUT" --variants "$NAME" \
   --extra-detectors editlens_roberta --examples 0
 $PY -m evals.probes.grid_report --family "$FAMILY=$OUT" --cells "$NAME" --out "$OUT/grid"

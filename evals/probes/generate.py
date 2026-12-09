@@ -142,6 +142,10 @@ def main() -> int:
     ap.add_argument("--gpu-mem", type=float, default=0.6)
     ap.add_argument("--lora", default=None, help="chat family: LoRA adapter (e.g. Gen 1-SFT), plain prompts")
     ap.add_argument("--tag", default=None, help="output name for the plain-prompt (G0) variant, e.g. SFT")
+    ap.add_argument("--thinking", action="store_true",
+                    help="chat family, plain prompts: Qwen3 thinking ON (enable_thinking=True, --think-max-tokens); "
+                         "the answer field is the final answer with the <think> block stripped (evals/thinking.py)")
+    ap.add_argument("--think-max-tokens", type=int, default=6144)
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     args.variants = [ALIASES.get(v, v) for v in args.variants]
@@ -161,7 +165,10 @@ def main() -> int:
 
         lora_kw = dict(enable_lora=True, max_lora_rank=lora_rank_for_vllm(args.lora))
     llm = LLM(model=path, seed=args.seed, gpu_memory_utilization=args.gpu_mem, max_model_len=8192, **lora_kw)
-    meta = {"model": model_id, "revision": rev, "seed": args.seed, "n": args.n, "lora": args.lora, "size": args.size}
+    meta = {"model": model_id, "revision": rev, "seed": args.seed, "n": args.n, "lora": args.lora, "size": args.size,
+            "thinking": bool(args.thinking)}
+    if args.thinking:
+        assert args.family == "chat" and set(args.variants) <= {"G0"}, "--thinking: chat family, plain prompts only"
 
     def write(name: str, rows: list[dict]) -> None:
         with open(out / f"{name}.jsonl", "w") as f:
@@ -174,14 +181,21 @@ def main() -> int:
         for j, (o, it) in enumerate(zip(outs, its)):
             for k, c in enumerate(o.outputs):
                 text = clean(c.text)
+                extra = {}
+                if args.thinking:
+                    from evals.thinking import split_thinking
+
+                    extra = split_thinking(c.text)
+                    text = extra.pop("answer")
                 rows.append({"id": it["id"], "sample": samples[j] if samples else k, "prompt": it["prompt"],
                              "answer": text, "finish_reason": c.finish_reason, "n_words": n_words(text),
-                             "target_words": n_words(gen0[it["id"]]["answer"])})
+                             "target_words": n_words(gen0[it["id"]]["answer"]), **extra})
         return rows
 
     if args.family == "chat":
         tok = llm.get_tokenizer()
-        sp = SamplingParams(n=args.n, max_tokens=768, seed=args.seed, **CHAT_SAMPLING)
+        sp = SamplingParams(n=args.n, max_tokens=args.think_max_tokens if args.thinking else 768, seed=args.seed,
+                            **CHAT_SAMPLING)
 
         def chat(msgs_list, sp_):
             texts = [tok.apply_chat_template(m, tokenize=False, add_generation_prompt=True, enable_thinking=False)
@@ -213,7 +227,7 @@ def main() -> int:
             msgs = (lambda it: [{"role": "user", "content": it["prompt"]}]) if v == "G0" else \
                    (lambda it: [{"role": "system", "content": SYSTEM_P0}, {"role": "user", "content": it["prompt"]}])
             texts = [tok.apply_chat_template(msgs(it), tokenize=False, add_generation_prompt=True,
-                                             enable_thinking=False) for it in items]
+                                             enable_thinking=bool(args.thinking)) for it in items]
             req = None
             if args.lora:
                 from vllm.lora.request import LoRARequest

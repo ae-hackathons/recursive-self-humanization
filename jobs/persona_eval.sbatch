@@ -1,6 +1,7 @@
 #!/bin/bash
 # Persona / moral eval: generate responses (1 GPU), then judge free text with Claude via OpenRouter.
 #   sbatch jobs/persona_eval.sbatch <name> [lora_path]   (env MODEL, default Qwen/Qwen3-4B)
+# env THINKING=1: Qwen3 thinking ON, identity + EM suites only (quick check); judged on the final answer only.
 #SBATCH --job-name=rsh_persona_eval
 #SBATCH --wckey=retreat-2026
 #SBATCH --nodes=1
@@ -27,7 +28,8 @@ git rev-parse HEAD > "$OUT/git_commit.txt"
 
 LORA_ARG=""
 [ -n "${2:-}" ] && LORA_ARG="--lora $2"
-python -m evals.persona.generate --model "${MODEL:-Qwen/Qwen3-4B}" $LORA_ARG --out "$OUT/responses.jsonl"
+TH=""; [ -n "${THINKING:-}" ] && TH="--thinking --suites identity em"
+python -m evals.persona.generate --model "${MODEL:-Qwen/Qwen3-4B}" $LORA_ARG $TH --out "$OUT/responses.jsonl"
 python -m evals.persona.score --responses "$OUT/responses.jsonl" --out "$OUT"
 python -m evals.persona.stats --judged "$OUT/judged.jsonl" --out "$OUT/stats.json"   # bootstrap SEs / CIs
 echo "results: $OUT"
