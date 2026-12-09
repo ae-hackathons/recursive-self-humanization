@@ -1,0 +1,1354 @@
+[
+  {
+    "name": "gen0_resamples4B",
+    "family": "4B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 99.6150940656662,
+      "mean": 96.05298837646842,
+      "lt50": 0.004166666666666667,
+      "lt20": 0.0
+    },
+    "editlens3b_full": {
+      "median": 99.9980241060257,
+      "mean": 99.40520728627841,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.5208333333333334,
+    "pass_loose_length": 0.5791666666666667,
+    "yield_roberta_prompts_loose": 0.016666666666666666,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 243.8375,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_gen0_resamples4B.jsonl",
+    "roberta_length_matched": {
+      "median": 99.05936121940613,
+      "mean": 92.85673663020134,
+      "share_lt_50": 0.022916666666666665,
+      "lt20": 0.0
+    },
+    "editlens3b_length_matched": {
+      "median": 99.9887466430664,
+      "mean": 98.72182492166758,
+      "share_lt_50": 0.0020833333333333333,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "grid4B_BASE",
+    "family": "4B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 13.311165571212769,
+      "mean": 20.258132517143775,
+      "lt50": 0.91875,
+      "lt20": 0.6375
+    },
+    "editlens3b_full": {
+      "median": 27.217383682727814,
+      "mean": 31.65978675475344,
+      "lt50": 0.79375,
+      "lt20": 0.4
+    },
+    "pass_strict_length": 0.0,
+    "pass_loose_length": 0.0,
+    "yield_roberta_prompts_loose": 0.0,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 241.6625,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_grid4B_BASE.jsonl",
+    "roberta_length_matched": {
+      "median": 14.307364821434021,
+      "mean": 20.780971618175197,
+      "share_lt_50": 0.9125,
+      "lt20": 0.63125
+    },
+    "editlens3b_length_matched": {
+      "median": 27.436570823192596,
+      "mean": 31.52749494164406,
+      "share_lt_50": 0.7979166666666667,
+      "lt20": 0.40625
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "grid4B_CHAT",
+    "family": "4B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 98.67677092552185,
+      "mean": 93.70705932068329,
+      "lt50": 0.004166666666666667,
+      "lt20": 0.0020833333333333333
+    },
+    "editlens3b_full": {
+      "median": 99.9609112739563,
+      "mean": 99.02335039029519,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.39166666666666666,
+    "pass_loose_length": 0.42916666666666664,
+    "yield_roberta_prompts_loose": 0.0,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 244.12083333333334,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_grid4B_CHAT.jsonl",
+    "roberta_length_matched": {
+      "median": 97.270867228508,
+      "mean": 91.91374489106238,
+      "share_lt_50": 0.010416666666666666,
+      "lt20": 0.0020833333333333333
+    },
+    "editlens3b_length_matched": {
+      "median": 99.86900389194489,
+      "mean": 98.2208211409549,
+      "share_lt_50": 0.0020833333333333333,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "grid4B_NOTES",
+    "family": "4B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 97.50508069992065,
+      "mean": 85.29149248419951,
+      "lt50": 0.11041666666666666,
+      "lt20": 0.035416666666666666
+    },
+    "editlens3b_full": {
+      "median": 99.86824095249176,
+      "mean": 94.7347947419621,
+      "lt50": 0.014583333333333334,
+      "lt20": 0.0020833333333333333
+    },
+    "pass_strict_length": 0.13541666666666666,
+    "pass_loose_length": 0.475,
+    "yield_roberta_prompts_loose": 0.21666666666666667,
+    "yield_both_prompts_loose": 0.016666666666666666,
+    "words_mean": 194.79791666666668,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_grid4B_NOTES.jsonl",
+    "roberta_length_matched": {
+      "median": 97.31438457965851,
+      "mean": 84.78803089043747,
+      "share_lt_50": 0.11041666666666666,
+      "lt20": 0.03333333333333333
+    },
+    "editlens3b_length_matched": {
+      "median": 99.80579018592834,
+      "mean": 94.44026911165565,
+      "share_lt_50": 0.016666666666666666,
+      "lt20": 0.0020833333333333333
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "grid4B_REWRITE",
+    "family": "4B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 99.54575598239899,
+      "mean": 93.11383874776463,
+      "lt50": 0.03333333333333333,
+      "lt20": 0.0020833333333333333
+    },
+    "editlens3b_full": {
+      "median": 99.99452829360962,
+      "mean": 98.36529354952897,
+      "lt50": 0.00625,
+      "lt20": 0.0020833333333333333
+    },
+    "pass_strict_length": 0.7395833333333334,
+    "pass_loose_length": 0.8291666666666667,
+    "yield_roberta_prompts_loose": 0.06666666666666667,
+    "yield_both_prompts_loose": 0.016666666666666666,
+    "words_mean": 240.41666666666666,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_grid4B_REWRITE.jsonl",
+    "roberta_length_matched": {
+      "median": 99.23943281173706,
+      "mean": 91.86995966515194,
+      "share_lt_50": 0.03333333333333333,
+      "lt20": 0.004166666666666667
+    },
+    "editlens3b_length_matched": {
+      "median": 99.989053606987,
+      "mean": 97.78823984476428,
+      "share_lt_50": 0.00625,
+      "lt20": 0.0020833333333333333
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "pilot36797_ckpt100",
+    "family": "4B",
+    "n": 60,
+    "n_prompts": 60,
+    "samples_per_prompt": 1.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 98.92406165599823,
+      "mean": 91.35541607936223,
+      "lt50": 0.05,
+      "lt20": 0.016666666666666666
+    },
+    "editlens3b_full": {
+      "median": 99.99116659164429,
+      "mean": 99.07584617535274,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.55,
+    "pass_loose_length": 0.5833333333333334,
+    "yield_roberta_prompts_loose": 0.0,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 249.98333333333332,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_pilot36797_ckpt100.jsonl",
+    "roberta_length_matched": {
+      "median": 97.23246097564697,
+      "mean": 86.59984218577544,
+      "share_lt_50": 0.06666666666666667,
+      "lt20": 0.03333333333333333
+    },
+    "editlens3b_length_matched": {
+      "median": 99.92204308509827,
+      "mean": 97.31585716207822,
+      "share_lt_50": 0.016666666666666666,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "pilot36797_ckpt200",
+    "family": "4B",
+    "n": 60,
+    "n_prompts": 60,
+    "samples_per_prompt": 1.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 98.0946272611618,
+      "mean": 93.4309791525205,
+      "lt50": 0.016666666666666666,
+      "lt20": 0.016666666666666666
+    },
+    "editlens3b_full": {
+      "median": 99.9774158000946,
+      "mean": 99.04543588558833,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.4,
+    "pass_loose_length": 0.5333333333333333,
+    "yield_roberta_prompts_loose": 0.016666666666666666,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 247.68333333333334,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_pilot36797_ckpt200.jsonl",
+    "roberta_length_matched": {
+      "median": 97.29153215885162,
+      "mean": 88.8701976587375,
+      "share_lt_50": 0.05,
+      "lt20": 0.016666666666666666
+    },
+    "editlens3b_length_matched": {
+      "median": 99.92221593856812,
+      "mean": 97.35342721144359,
+      "share_lt_50": 0.0,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "pilot36797_ckpt25",
+    "family": "4B",
+    "n": 60,
+    "n_prompts": 60,
+    "samples_per_prompt": 1.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 98.46157729625702,
+      "mean": 94.18739626804988,
+      "lt50": 0.016666666666666666,
+      "lt20": 0.0
+    },
+    "editlens3b_full": {
+      "median": 99.98980760574341,
+      "mean": 98.98252964019775,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.36666666666666664,
+    "pass_loose_length": 0.45,
+    "yield_roberta_prompts_loose": 0.0,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 239.93333333333334,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_pilot36797_ckpt25.jsonl",
+    "roberta_length_matched": {
+      "median": 96.57624363899231,
+      "mean": 89.71660767992337,
+      "share_lt_50": 0.05,
+      "lt20": 0.0
+    },
+    "editlens3b_length_matched": {
+      "median": 99.9657392501831,
+      "mean": 98.0410549044609,
+      "share_lt_50": 0.0,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "pilot36797_gen0_seed1",
+    "family": "4B",
+    "n": 60,
+    "n_prompts": 60,
+    "samples_per_prompt": 1.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 99.56897497177124,
+      "mean": 95.40847301483154,
+      "lt50": 0.016666666666666666,
+      "lt20": 0.0
+    },
+    "editlens3b_full": {
+      "median": 99.99831020832062,
+      "mean": 99.605047305425,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.38333333333333336,
+    "pass_loose_length": 0.48333333333333334,
+    "yield_roberta_prompts_loose": 0.016666666666666666,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 245.51666666666668,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_pilot36797_gen0_seed1.jsonl",
+    "roberta_length_matched": {
+      "median": 98.98411631584167,
+      "mean": 92.77677953243256,
+      "share_lt_50": 0.05,
+      "lt20": 0.0
+    },
+    "editlens3b_length_matched": {
+      "median": 99.98864829540253,
+      "mean": 99.40078337987264,
+      "share_lt_50": 0.0,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "rl_only_40010_ckpt300",
+    "family": "4B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 97.7162778377533,
+      "mean": 91.09437101831038,
+      "lt50": 0.03333333333333333,
+      "lt20": 0.0
+    },
+    "editlens3b_full": {
+      "median": 99.96910095214844,
+      "mean": 99.07460067421198,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.40625,
+    "pass_loose_length": 0.44583333333333336,
+    "yield_roberta_prompts_loose": 0.05,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 244.52083333333334,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_rl_only_40010_ckpt300.jsonl",
+    "roberta_length_matched": {
+      "median": 95.36502659320831,
+      "mean": 88.16838302959998,
+      "share_lt_50": 0.04375,
+      "lt20": 0.0
+    },
+    "editlens3b_length_matched": {
+      "median": 99.86819624900818,
+      "mean": 98.13184805214405,
+      "share_lt_50": 0.0,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "standalone_control_sft_41069",
+    "family": "4B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 99.65966939926147,
+      "mean": 88.34963215282187,
+      "lt50": 0.11041666666666666,
+      "lt20": 0.03125
+    },
+    "editlens3b_full": {
+      "median": 99.997678399086,
+      "mean": 98.76362601605554,
+      "lt50": 0.008333333333333333,
+      "lt20": 0.0020833333333333333
+    },
+    "pass_strict_length": 0.12291666666666666,
+    "pass_loose_length": 0.21875,
+    "yield_roberta_prompts_loose": 0.1,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 281.21458333333334,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_standalone_control_sft_41069.jsonl",
+    "roberta_length_matched": {
+      "median": 98.53809773921967,
+      "mean": 82.85742903050657,
+      "share_lt_50": 0.1625,
+      "lt20": 0.04583333333333333
+    },
+    "editlens3b_length_matched": {
+      "median": 99.96658563613892,
+      "mean": 97.79859220919509,
+      "share_lt_50": 0.00625,
+      "lt20": 0.0020833333333333333
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "standalone_gen0_41077",
+    "family": "4B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 99.6150940656662,
+      "mean": 96.13512855644028,
+      "lt50": 0.004166666666666667,
+      "lt20": 0.0
+    },
+    "editlens3b_full": {
+      "median": 99.9980241060257,
+      "mean": 99.40799704442422,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.5208333333333334,
+    "pass_loose_length": 0.5791666666666667,
+    "yield_roberta_prompts_loose": 0.016666666666666666,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 243.81041666666667,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_standalone_gen0_41077.jsonl",
+    "roberta_length_matched": {
+      "median": 99.04932975769043,
+      "mean": 92.85449979205926,
+      "share_lt_50": 0.022916666666666665,
+      "lt20": 0.0
+    },
+    "editlens3b_length_matched": {
+      "median": 99.98856782913208,
+      "mean": 98.7339631964763,
+      "share_lt_50": 0.0020833333333333333,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "standalone_rl_only_ckpt450_41073",
+    "family": "4B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 93.61278116703033,
+      "mean": 81.2501686050867,
+      "lt50": 0.14166666666666666,
+      "lt20": 0.0125
+    },
+    "editlens3b_full": {
+      "median": 99.99196827411652,
+      "mean": 98.9540932700038,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.4395833333333333,
+    "pass_loose_length": 0.5020833333333333,
+    "yield_roberta_prompts_loose": 0.31666666666666665,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 243.4125,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_standalone_rl_only_ckpt450_41073.jsonl",
+    "roberta_length_matched": {
+      "median": 88.96590769290924,
+      "mean": 77.71141129080206,
+      "share_lt_50": 0.18333333333333332,
+      "lt20": 0.022916666666666665
+    },
+    "editlens3b_length_matched": {
+      "median": 99.97064769268036,
+      "mean": 98.28494437038898,
+      "share_lt_50": 0.0,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "strong38408_step0",
+    "family": "4B",
+    "n": 60,
+    "n_prompts": 60,
+    "samples_per_prompt": 1.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 99.56897497177124,
+      "mean": 95.40847301483154,
+      "lt50": 0.016666666666666666,
+      "lt20": 0.0
+    },
+    "editlens3b_full": {
+      "median": 99.99831020832062,
+      "mean": 99.605047305425,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.38333333333333336,
+    "pass_loose_length": 0.48333333333333334,
+    "yield_roberta_prompts_loose": 0.016666666666666666,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 245.51666666666668,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_strong38408_step0.jsonl",
+    "roberta_length_matched": {
+      "median": 98.98411631584167,
+      "mean": 92.77677953243256,
+      "share_lt_50": 0.05,
+      "lt20": 0.0
+    },
+    "editlens3b_length_matched": {
+      "median": 99.98864829540253,
+      "mean": 99.40078337987264,
+      "share_lt_50": 0.0,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "strong38408_step100",
+    "family": "4B",
+    "n": 60,
+    "n_prompts": 60,
+    "samples_per_prompt": 1.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 99.7267335653305,
+      "mean": 95.01058414578438,
+      "lt50": 0.016666666666666666,
+      "lt20": 0.0
+    },
+    "editlens3b_full": {
+      "median": 99.99561011791229,
+      "mean": 99.69486604134242,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.4166666666666667,
+    "pass_loose_length": 0.5666666666666667,
+    "yield_roberta_prompts_loose": 0.0,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 230.41666666666666,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_strong38408_step100.jsonl",
+    "roberta_length_matched": {
+      "median": 99.58030581474304,
+      "mean": 93.04343730211258,
+      "share_lt_50": 0.03333333333333333,
+      "lt20": 0.0
+    },
+    "editlens3b_length_matched": {
+      "median": 99.99314546585083,
+      "mean": 98.84681423505147,
+      "share_lt_50": 0.0,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "strong38408_step150",
+    "family": "4B",
+    "n": 60,
+    "n_prompts": 60,
+    "samples_per_prompt": 1.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 97.95360267162323,
+      "mean": 89.97857421636581,
+      "lt50": 0.08333333333333333,
+      "lt20": 0.0
+    },
+    "editlens3b_full": {
+      "median": 99.99002516269684,
+      "mean": 98.50628703832626,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.35,
+    "pass_loose_length": 0.4666666666666667,
+    "yield_roberta_prompts_loose": 0.08333333333333333,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 235.48333333333332,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_strong38408_step150.jsonl",
+    "roberta_length_matched": {
+      "median": 96.81879580020905,
+      "mean": 88.49622522791226,
+      "share_lt_50": 0.08333333333333333,
+      "lt20": 0.0
+    },
+    "editlens3b_length_matched": {
+      "median": 99.97349083423615,
+      "mean": 97.60469575723012,
+      "share_lt_50": 0.0,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "strong38408_step200",
+    "family": "4B",
+    "n": 60,
+    "n_prompts": 60,
+    "samples_per_prompt": 1.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 96.25149667263031,
+      "mean": 92.42537637551625,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "editlens3b_full": {
+      "median": 99.92506802082062,
+      "mean": 97.12544441223145,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.31666666666666665,
+    "pass_loose_length": 0.36666666666666664,
+    "yield_roberta_prompts_loose": 0.0,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 240.08333333333334,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_strong38408_step200.jsonl",
+    "roberta_length_matched": {
+      "median": 95.64517736434937,
+      "mean": 90.8107719818751,
+      "share_lt_50": 0.0,
+      "lt20": 0.0
+    },
+    "editlens3b_length_matched": {
+      "median": 99.67637658119202,
+      "mean": 96.58217072486877,
+      "share_lt_50": 0.0,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "strong38408_step250",
+    "family": "4B",
+    "n": 60,
+    "n_prompts": 60,
+    "samples_per_prompt": 1.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 97.72036671638489,
+      "mean": 91.46472185850143,
+      "lt50": 0.03333333333333333,
+      "lt20": 0.0
+    },
+    "editlens3b_full": {
+      "median": 99.96598958969116,
+      "mean": 98.30175161361694,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.36666666666666664,
+    "pass_loose_length": 0.48333333333333334,
+    "yield_roberta_prompts_loose": 0.016666666666666666,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 248.28333333333333,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_strong38408_step250.jsonl",
+    "roberta_length_matched": {
+      "median": 94.36981678009033,
+      "mean": 86.68691754341125,
+      "share_lt_50": 0.03333333333333333,
+      "lt20": 0.0
+    },
+    "editlens3b_length_matched": {
+      "median": 99.821937084198,
+      "mean": 97.04036504030228,
+      "share_lt_50": 0.0,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "strong38408_step300",
+    "family": "4B",
+    "n": 60,
+    "n_prompts": 60,
+    "samples_per_prompt": 1.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 99.03540909290314,
+      "mean": 91.07154627641042,
+      "lt50": 0.03333333333333333,
+      "lt20": 0.0
+    },
+    "editlens3b_full": {
+      "median": 99.99015629291534,
+      "mean": 99.0983635187149,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.45,
+    "pass_loose_length": 0.55,
+    "yield_roberta_prompts_loose": 0.016666666666666666,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 236.18333333333334,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_strong38408_step300.jsonl",
+    "roberta_length_matched": {
+      "median": 98.63105118274689,
+      "mean": 85.58024446169536,
+      "share_lt_50": 0.15,
+      "lt20": 0.016666666666666666
+    },
+    "editlens3b_length_matched": {
+      "median": 99.97693002223969,
+      "mean": 97.2562622030576,
+      "share_lt_50": 0.016666666666666666,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "strong38408_step350",
+    "family": "4B",
+    "n": 60,
+    "n_prompts": 60,
+    "samples_per_prompt": 1.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 99.07929003238678,
+      "mean": 89.26034898807605,
+      "lt50": 0.1,
+      "lt20": 0.03333333333333333
+    },
+    "editlens3b_full": {
+      "median": 99.9677300453186,
+      "mean": 98.47896526257198,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.31666666666666665,
+    "pass_loose_length": 0.4166666666666667,
+    "yield_roberta_prompts_loose": 0.06666666666666667,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 248.41666666666666,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_strong38408_step350.jsonl",
+    "roberta_length_matched": {
+      "median": 98.6783504486084,
+      "mean": 88.4104351202647,
+      "share_lt_50": 0.06666666666666667,
+      "lt20": 0.016666666666666666
+    },
+    "editlens3b_length_matched": {
+      "median": 99.8193621635437,
+      "mean": 97.3658178249995,
+      "share_lt_50": 0.0,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "strong38408_step400",
+    "family": "4B",
+    "n": 60,
+    "n_prompts": 60,
+    "samples_per_prompt": 1.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 99.46865141391754,
+      "mean": 90.15985858937104,
+      "lt50": 0.08333333333333333,
+      "lt20": 0.0
+    },
+    "editlens3b_full": {
+      "median": 99.9913215637207,
+      "mean": 99.14891183376312,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.4166666666666667,
+    "pass_loose_length": 0.4666666666666667,
+    "yield_roberta_prompts_loose": 0.05,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 246.03333333333333,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_strong38408_step400.jsonl",
+    "roberta_length_matched": {
+      "median": 97.71581888198853,
+      "mean": 86.59259726603825,
+      "share_lt_50": 0.1,
+      "lt20": 0.0
+    },
+    "editlens3b_length_matched": {
+      "median": 99.97689127922058,
+      "mean": 98.26635738213857,
+      "share_lt_50": 0.0,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "strong38408_step424",
+    "family": "4B",
+    "n": 60,
+    "n_prompts": 60,
+    "samples_per_prompt": 1.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 98.1181263923645,
+      "mean": 90.290962656339,
+      "lt50": 0.03333333333333333,
+      "lt20": 0.0
+    },
+    "editlens3b_full": {
+      "median": 99.81559813022614,
+      "mean": 97.51958598693211,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.2833333333333333,
+    "pass_loose_length": 0.43333333333333335,
+    "yield_roberta_prompts_loose": 0.0,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 226.7,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_strong38408_step424.jsonl",
+    "roberta_length_matched": {
+      "median": 97.71594107151031,
+      "mean": 89.32929585377376,
+      "share_lt_50": 0.05,
+      "lt20": 0.0
+    },
+    "editlens3b_length_matched": {
+      "median": 99.74052011966705,
+      "mean": 96.65316700935364,
+      "share_lt_50": 0.0,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "strong38408_step50",
+    "family": "4B",
+    "n": 60,
+    "n_prompts": 60,
+    "samples_per_prompt": 1.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 98.86055588722229,
+      "mean": 94.4303748011589,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "editlens3b_full": {
+      "median": 99.95705783367157,
+      "mean": 98.4196584423383,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.45,
+    "pass_loose_length": 0.5666666666666667,
+    "yield_roberta_prompts_loose": 0.0,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 231.93333333333334,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_strong38408_step50.jsonl",
+    "roberta_length_matched": {
+      "median": 98.27166497707367,
+      "mean": 91.89690470695496,
+      "share_lt_50": 0.0,
+      "lt20": 0.0
+    },
+    "editlens3b_length_matched": {
+      "median": 99.8703807592392,
+      "mean": 97.59196599324544,
+      "share_lt_50": 0.0,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "writer_abstract_40748",
+    "family": "4B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 76.98791027069092,
+      "mean": 60.24992813103987,
+      "lt50": 0.4166666666666667,
+      "lt20": 0.28958333333333336
+    },
+    "editlens3b_full": {
+      "median": 95.97877264022827,
+      "mean": 73.6405695261783,
+      "lt50": 0.26458333333333334,
+      "lt20": 0.15625
+    },
+    "pass_strict_length": 0.33125,
+    "pass_loose_length": 0.6416666666666667,
+    "yield_roberta_prompts_loose": 0.5666666666666667,
+    "yield_both_prompts_loose": 0.31666666666666665,
+    "words_mean": 219.98958333333334,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_writer_abstract_40748.jsonl",
+    "roberta_length_matched": {
+      "median": 68.9696192741394,
+      "mean": 59.319380413119994,
+      "share_lt_50": 0.4270833333333333,
+      "lt20": 0.28958333333333336
+    },
+    "editlens3b_length_matched": {
+      "median": 96.10932767391205,
+      "mean": 73.5758913003762,
+      "share_lt_50": 0.26875,
+      "lt20": 0.15208333333333332
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "writer_abstract_shuffled_40820",
+    "family": "4B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 67.8993284702301,
+      "mean": 55.1648294411522,
+      "lt50": 0.46875,
+      "lt20": 0.37916666666666665
+    },
+    "editlens3b_full": {
+      "median": 90.89654684066772,
+      "mean": 64.98055650202635,
+      "lt50": 0.35208333333333336,
+      "lt20": 0.2604166666666667
+    },
+    "pass_strict_length": 0.2625,
+    "pass_loose_length": 0.42083333333333334,
+    "yield_roberta_prompts_loose": 0.5166666666666667,
+    "yield_both_prompts_loose": 0.38333333333333336,
+    "words_mean": 262.4479166666667,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_writer_abstract_shuffled_40820.jsonl",
+    "roberta_length_matched": {
+      "median": 54.44884896278381,
+      "mean": 52.53748191772805,
+      "share_lt_50": 0.4895833333333333,
+      "lt20": 0.39166666666666666
+    },
+    "editlens3b_length_matched": {
+      "median": 86.30075752735138,
+      "mean": 63.76037935483813,
+      "share_lt_50": 0.36041666666666666,
+      "lt20": 0.25625
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "writer_dense_40555",
+    "family": "4B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 98.78426790237427,
+      "mean": 86.01298023209286,
+      "lt50": 0.11041666666666666,
+      "lt20": 0.0375
+    },
+    "editlens3b_full": {
+      "median": 99.95191097259521,
+      "mean": 94.69134197027113,
+      "lt50": 0.029166666666666667,
+      "lt20": 0.008333333333333333
+    },
+    "pass_strict_length": 0.74375,
+    "pass_loose_length": 0.8979166666666667,
+    "yield_roberta_prompts_loose": 0.25,
+    "yield_both_prompts_loose": 0.06666666666666667,
+    "words_mean": 237.15625,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_writer_dense_40555.jsonl",
+    "roberta_length_matched": {
+      "median": 96.95933759212494,
+      "mean": 83.39912628095287,
+      "share_lt_50": 0.1375,
+      "lt20": 0.041666666666666664
+    },
+    "editlens3b_length_matched": {
+      "median": 99.86501038074493,
+      "mean": 93.82010803713153,
+      "share_lt_50": 0.03333333333333333,
+      "lt20": 0.010416666666666666
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "writer_rl_41181_rl_step0",
+    "family": "4B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 71.06465995311737,
+      "mean": 57.61808850860689,
+      "lt50": 0.44166666666666665,
+      "lt20": 0.33541666666666664
+    },
+    "editlens3b_full": {
+      "median": 87.38248348236084,
+      "mean": 66.22274073306471,
+      "lt50": 0.3375,
+      "lt20": 0.23958333333333334
+    },
+    "pass_strict_length": 0.36875,
+    "pass_loose_length": 0.5083333333333333,
+    "yield_roberta_prompts_loose": 0.6,
+    "yield_both_prompts_loose": 0.43333333333333335,
+    "words_mean": 245.54166666666666,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_writer_rl_41181_rl_step0.jsonl",
+    "roberta_length_matched": {
+      "median": 65.2979701757431,
+      "mean": 56.16376373334788,
+      "share_lt_50": 0.45416666666666666,
+      "lt20": 0.34375
+    },
+    "editlens3b_length_matched": {
+      "median": 84.5751702785492,
+      "mean": 65.36567403178196,
+      "share_lt_50": 0.3333333333333333,
+      "lt20": 0.2375
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "writer_rl_41181_rl_step50",
+    "family": "4B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 7.149390131235123,
+      "mean": 15.538027377915569,
+      "lt50": 0.9229166666666667,
+      "lt20": 0.7958333333333333
+    },
+    "editlens3b_full": {
+      "median": 72.48159646987915,
+      "mean": 64.80508517745572,
+      "lt50": 0.33541666666666664,
+      "lt20": 0.1125
+    },
+    "pass_strict_length": 0.09791666666666667,
+    "pass_loose_length": 0.34375,
+    "yield_roberta_prompts_loose": 0.8166666666666667,
+    "yield_both_prompts_loose": 0.2833333333333333,
+    "words_mean": 308.50208333333336,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_writer_rl_41181_rl_step50.jsonl",
+    "roberta_length_matched": {
+      "median": 8.69787223637104,
+      "mean": 18.01826465836105,
+      "share_lt_50": 0.9166666666666666,
+      "lt20": 0.7020833333333333
+    },
+    "editlens3b_length_matched": {
+      "median": 70.73421478271484,
+      "mean": 63.68545761622954,
+      "share_lt_50": 0.325,
+      "lt20": 0.11041666666666666
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/length_matched.json"
+  },
+  {
+    "name": "gen0_resamples14B",
+    "family": "14B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 99.67341125011444,
+      "mean": 95.91361899549763,
+      "lt50": 0.010416666666666666,
+      "lt20": 0.0
+    },
+    "editlens3b_full": {
+      "median": 99.99575912952423,
+      "mean": 99.45354235668977,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.5416666666666666,
+    "pass_loose_length": 0.61875,
+    "yield_roberta_prompts_loose": 0.05,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 252.95625,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/14B/scored_gen0_resamples14B.jsonl",
+    "roberta_length_matched": {
+      "median": 99.2821991443634,
+      "mean": 93.10292329639196,
+      "share_lt_50": 0.025,
+      "lt20": 0.0020833333333333333
+    },
+    "editlens3b_length_matched": {
+      "median": 99.97722506523132,
+      "mean": 98.67849364876747,
+      "share_lt_50": 0.0,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/14B/length_matched.json"
+  },
+  {
+    "name": "grid14B_BASE",
+    "family": "14B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 17.8582563996315,
+      "mean": 26.379807267997723,
+      "lt50": 0.83125,
+      "lt20": 0.55
+    },
+    "editlens3b_full": {
+      "median": 28.937232494354248,
+      "mean": 35.436175473538846,
+      "lt50": 0.75,
+      "lt20": 0.3645833333333333
+    },
+    "pass_strict_length": 0.008333333333333333,
+    "pass_loose_length": 0.010416666666666666,
+    "yield_roberta_prompts_loose": 0.03333333333333333,
+    "yield_both_prompts_loose": 0.03333333333333333,
+    "words_mean": 235.8375,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/14B/scored_grid14B_BASE.jsonl",
+    "roberta_length_matched": {
+      "median": 17.926491796970367,
+      "mean": 26.408452176256105,
+      "share_lt_50": 0.8354166666666667,
+      "lt20": 0.5375
+    },
+    "editlens3b_length_matched": {
+      "median": 29.049958288669586,
+      "mean": 35.0392069471612,
+      "share_lt_50": 0.7583333333333333,
+      "lt20": 0.3729166666666667
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/14B/length_matched.json"
+  },
+  {
+    "name": "grid14B_CHAT",
+    "family": "14B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 97.12572693824768,
+      "mean": 92.1440964192152,
+      "lt50": 0.01875,
+      "lt20": 0.0
+    },
+    "editlens3b_full": {
+      "median": 99.94595348834991,
+      "mean": 98.41881426672141,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 0.4083333333333333,
+    "pass_loose_length": 0.49375,
+    "yield_roberta_prompts_loose": 0.03333333333333333,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 252.00416666666666,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/14B/scored_grid14B_CHAT.jsonl",
+    "roberta_length_matched": {
+      "median": 95.61645686626434,
+      "mean": 89.8795365045468,
+      "share_lt_50": 0.025,
+      "lt20": 0.0020833333333333333
+    },
+    "editlens3b_length_matched": {
+      "median": 99.71467852592468,
+      "mean": 97.32563542822997,
+      "share_lt_50": 0.0,
+      "lt20": 0.0
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/14B/length_matched.json"
+  },
+  {
+    "name": "grid14B_NOTES",
+    "family": "14B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 99.69647526741028,
+      "mean": 91.20624047044355,
+      "lt50": 0.06875,
+      "lt20": 0.01875
+    },
+    "editlens3b_full": {
+      "median": 99.98110830783844,
+      "mean": 96.10464726186667,
+      "lt50": 0.016666666666666666,
+      "lt20": 0.0020833333333333333
+    },
+    "pass_strict_length": 0.2833333333333333,
+    "pass_loose_length": 0.7708333333333334,
+    "yield_roberta_prompts_loose": 0.25,
+    "yield_both_prompts_loose": 0.016666666666666666,
+    "words_mean": 216.8125,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/14B/scored_grid14B_NOTES.jsonl",
+    "roberta_length_matched": {
+      "median": 99.64364767074585,
+      "mean": 91.00876059208531,
+      "share_lt_50": 0.06666666666666667,
+      "lt20": 0.020833333333333332
+    },
+    "editlens3b_length_matched": {
+      "median": 99.97677505016327,
+      "mean": 95.59386580561598,
+      "share_lt_50": 0.020833333333333332,
+      "lt20": 0.004166666666666667
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/14B/length_matched.json"
+  },
+  {
+    "name": "grid14B_REWRITE",
+    "family": "14B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 99.63966906070709,
+      "mean": 93.55455111556996,
+      "lt50": 0.025,
+      "lt20": 0.00625
+    },
+    "editlens3b_full": {
+      "median": 99.99436438083649,
+      "mean": 98.45775535330176,
+      "lt50": 0.0020833333333333333,
+      "lt20": 0.0020833333333333333
+    },
+    "pass_strict_length": 0.7916666666666666,
+    "pass_loose_length": 0.875,
+    "yield_roberta_prompts_loose": 0.06666666666666667,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 253.225,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/14B/scored_grid14B_REWRITE.jsonl",
+    "roberta_length_matched": {
+      "median": 99.44515526294708,
+      "mean": 93.20326149851705,
+      "share_lt_50": 0.022916666666666665,
+      "lt20": 0.00625
+    },
+    "editlens3b_length_matched": {
+      "median": 99.9895840883255,
+      "mean": 98.02282781728233,
+      "share_lt_50": 0.004166666666666667,
+      "lt20": 0.0020833333333333333
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/14B/length_matched.json"
+  },
+  {
+    "name": "gen0_reference4B",
+    "family": "4B",
+    "n": 60,
+    "n_prompts": 60,
+    "samples_per_prompt": 1.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 99.82142746448517,
+      "mean": 95.27509565154712,
+      "lt50": 0.016666666666666666,
+      "lt20": 0.0
+    },
+    "editlens3b_full": {
+      "median": 99.99870657920837,
+      "mean": 99.77557748556137,
+      "lt50": 0.0,
+      "lt20": 0.0
+    },
+    "pass_strict_length": 1.0,
+    "pass_loose_length": 1.0,
+    "yield_roberta_prompts_loose": 0.016666666666666666,
+    "yield_both_prompts_loose": 0.0,
+    "words_mean": 243.73333333333332,
+    "source": "/home/tom-taylor/retreat-2026/results/rescore_all/41183/scored_gen0_reference.jsonl"
+  },
+  {
+    "name": "standalone_gen1_sft_v1_42915",
+    "family": "4B",
+    "n": 480,
+    "n_prompts": 60,
+    "samples_per_prompt": 8.0,
+    "n_unjudged": 0,
+    "roberta_full": {
+      "median": 18.112005293369293,
+      "mean": 31.967354817315936,
+      "lt50": 0.75625,
+      "lt20": 0.525
+    },
+    "editlens3b_full": {
+      "median": 99.8115748167038,
+      "mean": 91.1558439520498,
+      "lt50": 0.06458333333333334,
+      "lt20": 0.0125
+    },
+    "pass_strict_length": 0.1,
+    "pass_loose_length": 0.17291666666666666,
+    "yield_roberta_prompts_loose": 0.5666666666666667,
+    "yield_both_prompts_loose": 0.016666666666666666,
+    "words_mean": 285.8541666666667,
+    "source": "/home/tom-taylor/retreat-2026/results/standalone/gen1_sft_42915/scored_gen1_sft.jsonl",
+    "roberta_length_matched": {
+      "median": 16.053296625614166,
+      "mean": 30.370512594818138,
+      "share_lt_50": 0.7770833333333333,
+      "lt20": 0.5458333333333333
+    },
+    "editlens3b_length_matched": {
+      "median": 98.83319735527039,
+      "mean": 88.44453698645036,
+      "share_lt_50": 0.07083333333333333,
+      "lt20": 0.01875
+    },
+    "length_matched_source": "/home/tom-taylor/retreat-2026/results/standalone/gen1_sft_42915/length_matched.json"
+  }
+]
