@@ -25,7 +25,8 @@ def main() -> int:
     a = ap.parse_args()
     d = Path(a.dir)
     load = lambda p: [json.loads(l) for l in open(p)]
-    thr = load_thresholds(d / "grid" / "thresholds_4B.json")
+    tf = next((d / "grid").glob("thresholds_*.json"))   # the family's own (4B or 14B)
+    thr, fam = load_thresholds(tf), tf.stem.split("_")[-1]
     items = {r["id"]: r for r in load(d / a.items)} if (d / a.items).exists() else {}
     ref = {r["id"]: r for r in load(d / "scored_gen0_reference.jsonl")}
     rows = load(d / f"scored_{a.cell}.jsonl")
@@ -47,7 +48,7 @@ def main() -> int:
     for lab, r in picks:
         g, q = ref[r["id"]], items.get(r["id"], {})
         out.append(f"\n## {r['id']}: {q.get('question', r['prompt'][:100])}\n\n*{lab}*\n")
-        out.append(f"\n### Gen 0 (Qwen3-4B): RoBERTa {g[ROB]:.1f}%, 3B {g['ai_pct']:.1f}%, "
+        out.append(f"\n### Gen 0 (Qwen3-{fam}): RoBERTa {g[ROB]:.1f}%, 3B {g['ai_pct']:.1f}%, "
                    f"{len(g['answer'].split())} words\n\n{g['answer']}\n")
         if q.get("notes"):
             out.append(f"\n### Notes given to the writer ({q['notes'].count(chr(10)) + 1} bullets)\n\n{q['notes']}\n")
