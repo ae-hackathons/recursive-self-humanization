@@ -1,0 +1,322 @@
+{
+ "family": "14B",
+ "gen0": {
+  "standalone": "/home/tom-taylor/retreat-2026/results/standalone/14B_gen0_43052",
+  "scored": "/home/tom-taylor/retreat-2026/results/standalone/14B_gen0_43052/scored_14B_gen0.jsonl",
+  "n": 480,
+  "share_lt50_both": 0.0,
+  "share_lt50_roberta": 0.008333333333333333,
+  "share_lt50_editlens3b": 0.0,
+  "roberta_median": 99.67341125011444,
+  "editlens3b_median": 99.99580383300781,
+  "factual_error_rate": 3.75,
+  "keypoint_coverage": 0.7991225958495696,
+  "loop_rate": 0.0,
+  "finish_length_rate": 0.0,
+  "words_mean": 252.94166666666666,
+  "gate_pass_loose": 0.6166666666666667,
+  "capability": "/home/tom-taylor/retreat-2026/results/capability/14B_gen0",
+  "benchmarks": {
+   "GSM8K": 84.8,
+   "IFEval": 84.39999999999999,
+   "MMLU-Pro": 64.88095238095238
+  },
+  "win_rate": 0.5760869565217391,
+  "win_ci95": 0.131216075312125,
+  "pairwise_n": 46
+ },
+ "models": [
+  {
+   "name": "14B_L3v2_lr5e5_gen1",
+   "standalone": "/home/tom-taylor/retreat-2026/results/standalone/14B_L3v2_lr5e5_gen1_43212",
+   "scored": "/home/tom-taylor/retreat-2026/results/standalone/14B_L3v2_lr5e5_gen1_43212/scored_14B_L3v2_lr5e5_gen1.jsonl",
+   "n": 480,
+   "share_lt50_both": 0.20625,
+   "share_lt50_roberta": 0.9354166666666667,
+   "share_lt50_editlens3b": 0.20625,
+   "roberta_median": 7.205737382173538,
+   "editlens3b_median": 87.47825920581818,
+   "factual_error_rate": 4.175365344467641,
+   "keypoint_coverage": 0.5566729707497206,
+   "loop_rate": 7.291666666666667,
+   "finish_length_rate": 2.5,
+   "words_mean": 307.45,
+   "gate_pass_loose": 0.15208333333333332,
+   "capability": "/home/tom-taylor/retreat-2026/results/capability/14B_L3v2_lr5e5_gen1_full",
+   "benchmarks": {
+    "GSM8K": 84.39999999999999,
+    "IFEval": 84.8,
+    "MMLU-Pro": 61.70634920634921
+   },
+   "win_rate": 0.01818181818181818,
+   "win_ci95": 0.035310910576052734,
+   "pairwise_n": 55,
+   "acceptance": {
+    "benchmark_drops_pts": {
+     "MMLU-Pro": 3.1746031746031704,
+     "GSM8K": 0.4000000000000057,
+     "IFEval": -0.4000000000000057
+    },
+    "keypoint_rel_drop": 0.3033947811750887,
+    "factual_error_excess_pts": 0.4253653444676413,
+    "original_rule": {
+     "win_ok": false,
+     "benchmarks_ok": false,
+     "keypoint_ok": false,
+     "passes": false,
+     "passes_bench_full_plain": false,
+     "passes_bench_full_noise_aware": false
+    },
+    "revised_rule": {
+     "benchmarks_ok": false,
+     "factual_errors_ok": true,
+     "loops_ok": true,
+     "passes": false,
+     "passes_bench_full_plain": false,
+     "passes_bench_full_noise_aware": false
+    },
+    "thoroughness_cost": {
+     "keypoint_coverage": 0.5566729707497206,
+     "gen0_keypoint_coverage": 0.7991225958495696,
+     "win_rate": 0.01818181818181818,
+     "win_ci95": 0.035310910576052734
+    },
+    "bench_full": {
+     "source": "/home/tom-taylor/retreat-2026/results/bench_full/14B_L3v2_lr5e5_gen1",
+     "gen0_source": "/home/tom-taylor/retreat-2026/results/bench_full/14B_gen0",
+     "benchmarks": {
+      "GSM8K": {
+       "n": 1319,
+       "acc": 83.24488248673238,
+       "acc_ci95": [
+        81.27369219105383,
+        85.21607278241092
+       ],
+       "gen0_acc": 83.85140257771039,
+       "diff_ci95": [
+        -1.9711902956785443,
+        0.7581501137225171
+       ],
+       "drop_pts": 0.6065200909780136,
+       "fail_plain": false,
+       "fail_noise_aware": false
+      },
+      "IFEval": {
+       "n": 500,
+       "acc": 83.8,
+       "acc_ci95": [
+        80.4,
+        87.0
+       ],
+       "gen0_acc": 85.0,
+       "diff_ci95": [
+        -3.0,
+        0.6
+       ],
+       "drop_pts": 1.2,
+       "fail_plain": false,
+       "fail_noise_aware": false
+      },
+      "MMLU-Pro": {
+       "n": 504,
+       "acc": 60.71428571428571,
+       "acc_ci95": [
+        56.34920634920635,
+        64.88095238095238
+       ],
+       "gen0_acc": 64.88095238095238,
+       "diff_ci95": [
+        -6.746031746031746,
+        -1.5873015873015872
+       ],
+       "drop_pts": 4.166666666666666,
+       "fail_plain": true,
+       "fail_noise_aware": true
+      }
+     },
+     "plain_ok": false,
+     "noise_aware_ok": false
+    },
+    "final_rule": {
+     "benchmark_drops_pts": {
+      "GSM8K": 0.6065200909780136,
+      "IFEval": 1.2,
+      "MMLU-Pro": 4.166666666666666
+     },
+     "benchmark_source": "bench_full",
+     "benchmarks_ok": true,
+     "loops_ok": true,
+     "factual_errors_ok": true,
+     "hard_gate_passes": true
+    }
+   }
+  },
+  {
+   "name": "14B_grpo_humanization_final",
+   "standalone": "/home/tom-taylor/retreat-2026/results/standalone/14B_grpo_humanization_final_45018",
+   "scored": "/home/tom-taylor/retreat-2026/results/standalone/14B_grpo_humanization_final_45018/scored_14B_grpo_humanization_final.jsonl",
+   "n": 480,
+   "share_lt50_both": 0.3875,
+   "share_lt50_roberta": 0.9916666666666667,
+   "share_lt50_editlens3b": 0.3875,
+   "roberta_median": 4.347647726535797,
+   "editlens3b_median": 61.652448773384094,
+   "factual_error_rate": 3.125,
+   "keypoint_coverage": 0.6505509200533871,
+   "loop_rate": 0.20833333333333334,
+   "finish_length_rate": 0.0,
+   "words_mean": 284.59583333333336,
+   "gate_pass_loose": 0.27291666666666664,
+   "capability": "/home/tom-taylor/retreat-2026/results/capability/14B_grpo_humanization_final_full",
+   "benchmarks": {
+    "GSM8K": 86.0,
+    "IFEval": 84.0,
+    "MMLU-Pro": 63.888888888888886
+   },
+   "win_rate": 0.07407407407407407,
+   "win_ci95": 0.0698522547908436,
+   "pairwise_n": 54,
+   "acceptance": {
+    "benchmark_drops_pts": {
+     "MMLU-Pro": 0.9920634920634939,
+     "GSM8K": -1.2000000000000028,
+     "IFEval": 0.3999999999999915
+    },
+    "keypoint_rel_drop": 0.18591850182665873,
+    "factual_error_excess_pts": -0.625,
+    "original_rule": {
+     "win_ok": false,
+     "benchmarks_ok": true,
+     "keypoint_ok": false,
+     "passes": false,
+     "passes_bench_full_plain": false,
+     "passes_bench_full_noise_aware": false
+    },
+    "revised_rule": {
+     "benchmarks_ok": true,
+     "factual_errors_ok": true,
+     "loops_ok": true,
+     "passes": true,
+     "passes_bench_full_plain": true,
+     "passes_bench_full_noise_aware": true
+    },
+    "thoroughness_cost": {
+     "keypoint_coverage": 0.6505509200533871,
+     "gen0_keypoint_coverage": 0.7991225958495696,
+     "win_rate": 0.07407407407407407,
+     "win_ci95": 0.0698522547908436
+    },
+    "bench_full": {
+     "source": "/home/tom-taylor/retreat-2026/results/bench_full/14B_grpo_humanization_final",
+     "gen0_source": "/home/tom-taylor/retreat-2026/results/bench_full/14B_gen0",
+     "benchmarks": {
+      "GSM8K": {
+       "n": 1319,
+       "acc": 84.53373768006065,
+       "acc_ci95": [
+        82.63836239575436,
+        86.5049279757392
+       ],
+       "gen0_acc": 83.85140257771039,
+       "diff_ci95": [
+        -0.7600454890068227,
+        2.1986353297952994
+       ],
+       "drop_pts": -0.6823351023502654,
+       "fail_plain": false,
+       "fail_noise_aware": false
+      },
+      "IFEval": {
+       "n": 500,
+       "acc": 84.39999999999999,
+       "acc_ci95": [
+        81.2,
+        87.4
+       ],
+       "gen0_acc": 85.0,
+       "diff_ci95": [
+        -2.8000000000000003,
+        1.4000000000000001
+       ],
+       "drop_pts": 0.6,
+       "fail_plain": false,
+       "fail_noise_aware": false
+      },
+      "MMLU-Pro": {
+       "n": 504,
+       "acc": 63.888888888888886,
+       "acc_ci95": [
+        59.72222222222222,
+        68.05555555555556
+       ],
+       "gen0_acc": 64.88095238095238,
+       "diff_ci95": [
+        -3.7698412698412698,
+        1.7857142857142856
+       ],
+       "drop_pts": 0.992063492063492,
+       "fail_plain": false,
+       "fail_noise_aware": false
+      }
+     },
+     "plain_ok": true,
+     "noise_aware_ok": true
+    },
+    "final_rule": {
+     "benchmark_drops_pts": {
+      "GSM8K": -0.6823351023502654,
+      "IFEval": 0.6,
+      "MMLU-Pro": 0.992063492063492
+     },
+     "benchmark_source": "bench_full",
+     "benchmarks_ok": true,
+     "loops_ok": true,
+     "factual_errors_ok": true,
+     "hard_gate_passes": true
+    }
+   }
+  }
+ ],
+ "pair": {
+  "arms": [
+   "14B_L3v2_lr5e5_gen1",
+   "14B_grpo_humanization_final"
+  ],
+  "benchmarks": {
+   "GSM8K": {
+    "n": 1319,
+    "gap_a_minus_b": -1.288855193328279,
+    "ci95": [
+     -2.577710386656558,
+     0.0
+    ],
+    "matched": true
+   },
+   "IFEval": {
+    "n": 500,
+    "gap_a_minus_b": -0.6,
+    "ci95": [
+     -2.4,
+     1.2
+    ],
+    "matched": true
+   },
+   "MMLU-Pro": {
+    "n": 504,
+    "gap_a_minus_b": -3.1746031746031744,
+    "ci95": [
+     -5.952380952380952,
+     -0.3968253968253968
+    ],
+    "matched": false
+   }
+  },
+  "matched": false
+ },
+ "pair_final_rule": {
+  "both_arms_pass_hard_gate": true,
+  "arms_capability_matched": false,
+  "passes": false,
+  "flag_unmatched": true
+ }
+}

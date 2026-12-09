@@ -1,0 +1,194 @@
+{
+ "humanization_final": {
+  "n": 24,
+  "pangram_labels": {
+   "AI": 24
+  },
+  "pct_label_ai": 100.0,
+  "pct_label_mixed": 0.0,
+  "pct_label_human": 0.0,
+  "mean_fraction_ai": 1.0,
+  "pct_is_humanized": 0.0,
+  "roberta_median": 5.389148555696011,
+  "roberta_lt50": 100.0,
+  "editlens3b_median": 54.911211133003235,
+  "editlens3b_lt50": 45.83333333333333,
+  "per_sample": [
+   {
+    "id": "p0019_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 3.518238291144371,
+    "editlens3b": 23.11622053384781
+   },
+   {
+    "id": "p0053_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 5.587520822882652,
+    "editlens3b": 10.729050636291504
+   },
+   {
+    "id": "p0063_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.995500899851322,
+    "editlens3b": 29.317665100097656
+   },
+   {
+    "id": "p0065_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.3864706978201866,
+    "editlens3b": 39.32825326919556
+   },
+   {
+    "id": "p0102_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.765524037182331,
+    "editlens3b": 15.688447654247284
+   },
+   {
+    "id": "p0127_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 5.2215442061424255,
+    "editlens3b": 39.78969156742096
+   },
+   {
+    "id": "p0137_s6",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 11.230788379907608,
+    "editlens3b": 51.83851718902588
+   },
+   {
+    "id": "p0138_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 14.710770547389984,
+    "editlens3b": 48.40301275253296
+   },
+   {
+    "id": "p0159_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 6.740906834602356,
+    "editlens3b": 76.19960308074951
+   },
+   {
+    "id": "p0171_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.9902972280979156,
+    "editlens3b": 12.595978379249573
+   },
+   {
+    "id": "p0182_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 12.673355638980865,
+    "editlens3b": 73.44596982002258
+   },
+   {
+    "id": "p0194_s4",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 6.309810280799866,
+    "editlens3b": 80.3629219532013
+   },
+   {
+    "id": "p0220_s0",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 5.556752905249596,
+    "editlens3b": 81.87772631645203
+   },
+   {
+    "id": "p0228_s0",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 16.47098660469055,
+    "editlens3b": 58.901041746139526
+   },
+   {
+    "id": "p0230_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.572128362953663,
+    "editlens3b": 76.93461775779724
+   },
+   {
+    "id": "p0252_s6",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 10.234598070383072,
+    "editlens3b": 76.85995697975159
+   },
+   {
+    "id": "p0259_s0",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 8.359751105308533,
+    "editlens3b": 91.28715395927429
+   },
+   {
+    "id": "p0281_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.4204133078455925,
+    "editlens3b": 28.84671688079834
+   },
+   {
+    "id": "p0316_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.4795806035399437,
+    "editlens3b": 99.44667220115662
+   },
+   {
+    "id": "p0346_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.0764032378792763,
+    "editlens3b": 27.861106395721436
+   },
+   {
+    "id": "p0347_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 17.796146869659424,
+    "editlens3b": 66.29542708396912
+   },
+   {
+    "id": "p0376_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.779526077210903,
+    "editlens3b": 33.058688044548035
+   },
+   {
+    "id": "p0383_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.4053895846009254,
+    "editlens3b": 57.98390507698059
+   },
+   {
+    "id": "p0387_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 7.678057253360748,
+    "editlens3b": 66.4588212966919
+   }
+  ]
+ },
+ "_pangram_run": {
+  "model": "pangram-4",
+  "new_calls": 24,
+  "run_spend_usd": "3.90000",
+  "stopped": "cap reached before humanization_final/p0405_s3: spent 84.40000",
+  "cap_usd": "85.10000"
+ }
+}

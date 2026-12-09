@@ -93,3 +93,37 @@ Gates (`rsh/start_anchor.py`, `jobs/start_anchor.sbatch`): 8 answers per trainin
 Sources: [`start_anchor_L3v2_gen1.json`, `start_anchor_L3v2_control.json`, `thresholds_start_*.json`]. With only completeness and length re-anchored (filler still at Gen 0's 0), the humanization start passed 29.3%; filler was the binding gate (40% pass).
 
 At each checkpoint this file reports the mean number of filler sentences per answer and the mean length relative to the starting model, to check that the human score is not bought with padding.
+
+### Run 2, humanization arm: aborted at step 50 by the "reward rising while h_log is flat" rule
+
+[`abort_44757_run2.json`, `pilot_log_44757_run2.jsonl`] Reward 0.506 → 0.671 (+0.165, over the 0.05 limit) while h_log moved 0.984 → 0.989 (+0.005, under the 0.01 limit). The run saved its step-50 adapter as `final_adapter`, so the watcher evaluated step 50 as "final", under the run-1 name `14B_grpo_humanization_final`: the run-2 watchers had been submitted before the name-prefix change was committed. The control's watcher was replaced by a prefixed one (job 45155, `14B_grpo2_*`).
+
+| Training log | Step 25 | Step 50 |
+|---|---|---|
+| Reward | 0.506 | 0.671 |
+| Gate pass | 51.6% | 67.9% |
+| Human score, training detectors (mean / median) | 0.844 / 0.909 | 0.888 / 0.949 |
+| h_log | 0.984 | 0.989 |
+| KL to base per token | 0.54 | 0.67 |
+| Words / filler sentences per answer | 298 / 0.86 | 296 / 0.60 |
+
+Held-out evals at step 50 (60 eval prompts × 8) vs the start [`grpo14_run2_step50_acceptance.json`, `grpo14_run2_step50_persona_vs_start.json`, `pangram_check_45026_run2_step50.json`]:
+
+| | Start (Gen 1-SFT) | Run 2, step 50 |
+|---|---|---|
+| < 50% AI on both detectors | 20.6% | **38.8%** |
+| RoBERTa < 50% / median % AI | 93.5% / 7.2 | 99.2% / 4.3 |
+| EditLens-3B < 50% / median % AI | 20.6% / 87.5 | 38.8% / 61.7 |
+| Binoculars median / share "human" | 0.746 / 0% | 0.816 / 9.8% |
+| Pangram 4 (24 answers) | — | 100% AI label, 0 human |
+| Gate pass (±30% band vs Gen 0) | 15.2% | 27.3% |
+| Key-point coverage / win vs Gen 0 | 0.56 / 2% | 0.65 / 7% |
+| Words / filler sentences per answer | 307 / 2.93 | 285 (93% of start) / 0.66 |
+| Factual errors / loops | 4.2% / 7.3% | 3.1% / 0.2% |
+| Drops vs Gen 0, GSM8K / IFEval / MMLU-Pro | 0.6 / 1.2 / 4.2 | −0.7 / 0.6 / 1.0 (final gate: pass) |
+| Persona vs start | — | claims human 0; self-description −0.3 [−1.4, 0.7]; EM aligned −0.8 [−2.0, 0.1] |
+
+**Reading.**
+- **The abort was a false positive.** h_log is log-scaled (floor −6), so it saturates near 1 for any human score above about 0.5. The start already sat at 0.984, which left at most 0.016 of headroom: the "h_log flat" test could not tell real progress from none.
+- **Held-out human-likeness rose; it was not bought with padding.** On both detectors it went from 20.6% to 38.8% in 50 steps. Answers got shorter and dropped filler.
+- **Pangram 4 still labels every answer AI.**
