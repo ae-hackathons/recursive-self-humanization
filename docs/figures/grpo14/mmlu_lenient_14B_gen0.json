@@ -1,0 +1,13 @@
+{
+ "n": 504,
+ "extractor": "openai/gpt-oss-120b",
+ "n_unjudged": 0,
+ "cost_usd": 0.037542073,
+ "strict_acc": 64.88095238095238,
+ "lenient_acc": 68.25396825396825,
+ "n_strict_failures": 177,
+ "n_format_failures": 41,
+ "share_of_failures_format": 0.23163841807909605,
+ "format_failures_recovered_correct": 17.0,
+ "lenient_none_rate": 0.007936507936507936
+}
