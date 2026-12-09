@@ -143,9 +143,13 @@ def main() -> int:
 
     texts = [json.loads(l)["answer"] for l in open(args.gen0)]
     units = [w for t in texts for w in word_windows(t, args.window)] if args.window else texts
-    det = make_detector(args.target_detector)
-    human = [1.0 - s for s in det.score(units)]
-    del det
+    from rsh.reward import MEAN2, mean2_human_scorer
+    if args.target_detector == MEAN2:          # mean of the RoBERTa and EditLens-3B human scores
+        human = mean2_human_scorer("cuda")(units)
+    else:
+        det = make_detector(args.target_detector)
+        human = [1.0 - s for s in det.score(units)]
+        del det
     rnd = RandomHeadDetector(seed=args.seed)
     raw = rnd.score(units)
     qm = QuantileMap.fit(raw, human)

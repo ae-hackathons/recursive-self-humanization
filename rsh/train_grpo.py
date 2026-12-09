@@ -188,6 +188,8 @@ def main() -> int:
                     help="writer RL: jsonl {id, prompt, writer_prompt}; the policy sees writer_prompt as-is (no chat "
                          "template), the judge sees prompt; replaces --prompts")
     ap.add_argument("--reward-device", default="cuda:1", help="detector + NLI (+ base-KL model) device")
+    ap.add_argument("--pilot-override", action="append", default=[],
+                    help="PilotConfig field=value applied on top of the preset (repeatable), e.g. boost_every=0")
     args = ap.parse_args()
 
     import torch
@@ -208,6 +210,10 @@ def main() -> int:
             pc.boost_every, pc.boost_samples, pc.boost_min_quality = 2, 4, 0.0
     if args.policy:
         pc.policy = args.policy
+    for kv in args.pilot_override:
+        k, v = kv.split("=", 1)
+        cur = getattr(pc, k)
+        setattr(pc, k, (v.lower() in ("1", "true", "yes")) if isinstance(cur, bool) else type(cur)(v))
 
     if args.wall_hours:
         pc.wall_hours = args.wall_hours

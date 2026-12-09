@@ -121,6 +121,8 @@ class RewardConfig:
     # Cost cascade: call the judge only for samples that pass the cheap rule-based gates (length,
     # ending, surface). The rest fail deterministically (reward 0, logged as cascade_skipped).
     judge_cascade: bool = True
+    # Final-rule loop gate (docs/acceptance_rule.md): an answer in which one sentence appears >= 3 times gets 0.
+    loop_gate: bool = False
 
 
 # ----------------------------------------------------------------------------
@@ -559,6 +561,9 @@ class HumanizationReward:
                 parts["rel_pass"] = quality
                 if cfg.length_soft_band:
                     quality *= parts["length_gate"]
+            if cfg.loop_gate:
+                parts["loop_gate"] = 0.0 if is_loop(candidates[i]) else 1.0
+                quality *= parts["loop_gate"]
             results.append(RewardResult(
                 reward=hl * quality * surface, human_score=float(human[i]), h_log=hl,
                 quality_gate=quality, surface_gate=surface, judged=True, parts=parts,
@@ -637,6 +642,22 @@ class HFNLI:
         return out
 
 
+def is_loop(text: str) -> bool:
+    """Repetition loop: some sentence appears >= 3 times (the final acceptance rule's loop definition)."""
+    import collections
+    s = [x.strip() for x in re.split(r"(?<=[.!?])\s+", text) if x.strip()]
+    return len(s) > 3 and max(collections.Counter(s).values()) >= 3
+
+
+MEAN2 = "mean_roberta_editlens3b"   # human score = mean of EditLens-RoBERTa's and EditLens-3B's human scores
+
+
+def mean2_human_scorer(device: str = "cuda") -> Callable[[list[str]], list[float]]:
+    from rsh.detector import make_detector
+    a, b = make_detector("editlens_roberta", device=device), make_detector("editlens", device=device)
+    return lambda texts: [1.0 - (x + y) / 2 for x, y in zip(a.score(texts), b.score(texts))]
+
+
 def editlens_human_scorer(detector) -> Callable[[list[str]], list[float]]:
     """Wrap rsh.detector.EditLensDetector (normalizes internally) as a HumanScorer."""
     return lambda texts: [1.0 - s for s in detector.score(texts)]
@@ -662,6 +683,8 @@ def build_reward(gen0_path: str, cfg: RewardConfig | None = None, with_judge: bo
     gen0 = load_gen0(gen0_path)
     if detector in DETECTORS:                   # "editlens" (Llama-3.2-3B) or "editlens_roberta"
         scorer = editlens_human_scorer(make_detector(detector, device=device))
+    elif detector == MEAN2:                     # both detectors, mean human score
+        scorer = mean2_human_scorer(device)
     elif detector == "random":
         from rsh.control import QuantileMap, RandomHeadDetector, control_human_scorer
 

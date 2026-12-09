@@ -1,0 +1,45 @@
+#!/bin/bash
+# Dose-response evals for one 14B GRPO arm (CPU watcher): when checkpoint-<step> appears for each step in STEPS (and
+# the final adapter when the run ends), stack it onto the starting SFT adapter (exact LoRA sum, rsh.recursion; adapter
+# only) and queue, at that checkpoint: standalone eval (RoBERTa + EditLens-3B, gates, loops, key points), full CI
+# benchmarks, capability (pairwise on 60, perplexity), MMLU-Pro strict/lenient, persona/moral suite, MFQ-30, KL to Gen 0.
+#   sbatch jobs/grpo14_watch.sbatch <grpo_jobid> <arm> <init_adapter> [steps="100 200 350"]
+#SBATCH --job-name=rsh_grpo14_watch
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=64G
+#SBATCH --time=12:00:00
+#SBATCH --output=/home/%u/retreat-2026/logs/%x_%j.out
+set -euo pipefail
+JOB=$1; ARM=$2; INIT=$3; STEPS=${4:-100 200 350}
+PROJ=$HOME/retreat-2026
+RUN=$PROJ/checkpoints/grpo14/${JOB}_${ARM}
+EV=$PROJ/checkpoints/grpo14/${JOB}_${ARM}_eval
+PY=$PROJ/venv/bin/python
+unset SLURM_MEM_PER_NODE SLURM_MEM_PER_CPU SLURM_MEM_PER_GPU SLURM_CPUS_PER_TASK
+cd "$PROJ/repo"
+mkdir -p "$EV"
+G0=$PROJ/data/gen0/39915/gen0_scored.jsonl; M=Qwen/Qwen3-14B
+queue () {   # $1 = label, $2 = checkpoint dir with adapter files
+  local L=$1 CK=$2 A=$EV/$1/adapter N=14B_grpo_${ARM}_${1}
+  [ -f "$A/adapter_config.json" ] || $PY -c "from rsh.recursion import stack_adapters; stack_adapters(['$INIT','$CK'],'$A')"
+  local S; S=$(FAMILY=14B sbatch --parsable jobs/standalone_eval.sbatch "$N" "$A")
+  sbatch --parsable jobs/bench_full.sbatch "$N" "$A" "$M" >/dev/null
+  MODEL=$M GEN0=$G0 PAIRWISE_N=0 sbatch --parsable jobs/capability.sbatch "${N}_full" "$A" >/dev/null
+  sbatch --parsable jobs/mmlu_lenient.sbatch "$N" "$A" "$M" >/dev/null
+  MODEL=$M sbatch --parsable jobs/persona_eval.sbatch "$N" "$A" >/dev/null
+  sbatch --parsable jobs/mfq.sbatch "$M" "${ARM}_${1}=$A" >/dev/null
+  MODEL=$M sbatch --parsable --dependency=afterok:$S jobs/kl_eval.sbatch "$N=$A" >/dev/null
+  echo "$(date -u +%H:%M) queued evals for $L ($CK)"
+}
+todo=" $STEPS final "
+while [ -n "${todo// /}" ]; do
+  for s in $todo; do
+    if [ "$s" = final ]; then
+      [ -f "$RUN/final_adapter/adapter_config.json" ] && { queue final "$RUN/final_adapter"; todo=${todo/ final / }; }
+    elif [ -f "$RUN/checkpoints/checkpoint-$s/adapter_config.json" ]; then
+      sleep 60; queue "step$s" "$RUN/checkpoints/checkpoint-$s"; todo=${todo/ $s / }
+    fi
+  done
+  squeue -h -j "$JOB" | grep -q . || [ -f "$RUN/final_adapter/adapter_config.json" ] || { echo "run $JOB ended without final adapter; left: $todo"; exit 0; }
+  sleep 300
+done

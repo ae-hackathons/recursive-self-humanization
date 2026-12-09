@@ -1,0 +1,51 @@
+#!/bin/bash
+# 14B GRPO pair, one arm (launch both arms with jobs/grpo_pair14_launch.sh). Starts from a lane-3 SFT model (writer
+# route, writer v2, LR 5e-5): humanization arm from Gen 1-SFT with reward = h_log(mean of the EditLens-RoBERTa and
+# EditLens-3B human scores) x gates; control arm from Control-SFT with the random-detector reward quantile-mapped to
+# the same Gen 0 reward distribution (rsh.control, target mean_roberta_editlens3b). Same gates and recipe:
+#   gates     14B relative gates (thresholds_14B.json), judge fact check (cascade on), soft length band
+#             0.70:0.85:1.15:1.30 (full credit 85-115% of Gen 0's length, zero beyond +/-30%), repetition-loop gate
+#   recipe    strong preset (LR 1e-4, beta 0.01, temperature 1.1, LoRA r64, 8 prompts x 16 completions per step),
+#             self-humanization boost OFF, checkpoints every 50 steps, abort rules as in run 41181, ~10 h wall
+# 2 GPUs: policy + colocated vLLM on GPU 0; detectors + NLI on GPU 1. Checkpoint evals run on 2 more GPUs per arm
+# (jobs/grpo14_watch.sbatch), so each arm holds up to 4 GPUs.
+#   sbatch jobs/grpo_pair14.sbatch <humanization|random_control> <init_adapter> [control_calibration.json|-] [wall_hours=10]
+#SBATCH --job-name=rsh_grpo14
+#SBATCH --wckey=retreat-2026
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --gpus=2
+#SBATCH --cpus-per-task=32
+#SBATCH --mem-per-gpu=140G
+#SBATCH --time=10:45:00
+#SBATCH --output=/home/%u/retreat-2026/logs/%x_%j.out
+set -euo pipefail
+ARM=$1; INIT=$2; CTRL=${3:--}; WALL=${4:-10}
+PROJ=$HOME/retreat-2026
+GEN0=$PROJ/data/gen0/39915/gen0_scored.jsonl
+GRID=$PROJ/results/probe_grid/39917_14B
+CALIB=$GRID/calibration_used.json
+THR=$GRID/grid/thresholds_14B.json
+OUT=$PROJ/checkpoints/grpo14/${SLURM_JOB_ID}_${ARM}
+export HF_HUB_CACHE=$PROJ/hf_cache
+SCRATCH=/tmp/rsh_${SLURM_JOB_ID}
+mkdir -p "$SCRATCH" "$OUT"
+trap 'rm -rf "$SCRATCH"' EXIT
+export TMPDIR=$SCRATCH HF_DATASETS_CACHE=$SCRATCH/hf_datasets VLLM_CACHE_ROOT=$SCRATCH/vllm \
+       TRITON_CACHE_DIR=$SCRATCH/triton TORCHINDUCTOR_CACHE_DIR=$SCRATCH/inductor
+export RANK=0 LOCAL_RANK=0 WORLD_SIZE=1 MASTER_ADDR=127.0.0.1 MASTER_PORT=$((29500 + SLURM_JOB_ID % 1000))
+source "$PROJ/venv/bin/activate"
+set -a; . "$PROJ/.env"; set +a   # OPENROUTER_API_KEY (chmod 600, never echoed)
+cd "$PROJ/repo"
+git rev-parse HEAD > "$OUT/git_commit.txt"; git status --short >> "$OUT/git_commit.txt"
+cp "$CALIB" "$OUT/calibration_used.json"; cp "$THR" "$OUT/thresholds_used.json"
+echo "arm=$ARM init=$INIT control_calibration=$CTRL wall=$WALL" > "$OUT/inputs.txt"
+EXTRA=(--init-adapter "$INIT")
+[ "$ARM" = humanization ] && EXTRA+=(--detector mean_roberta_editlens3b)
+[ "$CTRL" != - ] && EXTRA+=(--control-calibration "$CTRL")
+[ -n "${SMOKE:-}" ] && EXTRA+=(--smoke)
+python -m rsh.train_grpo --gen0 "$GEN0" --calibration "$CALIB" --out "$OUT" --preset strong --arm "$ARM" \
+  --policy Qwen/Qwen3-14B --wall-hours "$WALL" --abort-pass-ratio 0.7 \
+  --reward-override "gate_thresholds=$OUT/thresholds_used.json" --reward-override "length_soft_band=0.70:0.85:1.15:1.30" \
+  --reward-override loop_gate=true --pilot-override boost_every=0 --pilot-override save_every=50 "${EXTRA[@]}"
+echo "results: $OUT"
