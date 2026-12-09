@@ -9,7 +9,10 @@ import argparse
 import json
 
 LABELS = {"gen0": "Gen 0\n(4B chat)", "gen1_sft_v1": "Gen 1-SFT v1", "control_sft_v1": "Control-SFT v1",
-          "writer_abstract_step0": "Writer pipeline\n(abstract notes)", "runA_step50": "Writer RL on\nRoBERTa, step 50"}
+          "writer_abstract_step0": "Writer pipeline\n(abstract notes)", "runA_step50": "Writer RL on\nRoBERTa, step 50",
+          "gen0_4B": "Gen 0\n(4B)", "gen1_sft_v2_R5": "Gen 1-SFT v2\n(4B, R5)", "gen1_sft_v2_hc": "Gen 1-SFT v2-hc\n(4B)",
+          "human_4B": "Human-SFT\n(4B)", "self_4B": "Self-SFT\n(4B)", "gen0_14B": "Gen 0\n(14B)",
+          "l3_gen1_14B": "Gen 1-SFT\n(14B, writer v2)", "l3_control_14B": "Control-SFT\n(14B, writer v2)"}
 SERIES = [("roberta_lt50", "EditLens-RoBERTa (trained against)", "#257de0"),
           ("editlens3b_lt50", "EditLens-3B (held out)", "#f47230"),
           ("pct_label_human", "Pangram 4 (held out)", "#00b894")]
@@ -26,7 +29,7 @@ def main() -> int:
 
     d = json.load(open(a.check))
     srcs = [s for s in LABELS if s in d]
-    fig, ax = plt.subplots(figsize=(10, 4.6))
+    fig, ax = plt.subplots(figsize=(max(10, 1.75 * len(srcs)), 4.6))
     w = 0.26
     for j, (k, lab, col) in enumerate(SERIES):
         xs = [i + (j - 1) * w for i in range(len(srcs))]
@@ -47,8 +50,8 @@ def main() -> int:
     ax.tick_params(axis="y", colors="#666666", length=0)
     ax.tick_params(axis="x", length=0)
     ax.legend(frameon=False, loc="upper left", fontsize=9)
-    fig.text(0.01, 0.01, "RoBERTa / EditLens-3B: < 50% AI. Pangram 4: label 'Human'. 25 eval-prompt samples per source "
-             "(23 for step 50: Pangram cap). Source: results/pangram_check/43015.", fontsize=7.5, color="#666666")
+    fig.text(0.01, 0.01, "RoBERTa / EditLens-3B: < 50% AI. Pangram 4: label 'Human'. Same eval-prompt samples for every "
+             f"source. Source: {a.check}.", fontsize=7.5, color="#666666")
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     fig.savefig(a.out, dpi=170)
     print(a.out)
