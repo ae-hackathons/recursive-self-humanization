@@ -1,0 +1,179 @@
+{
+  "method": "cluster bootstrap over items, 2000 resamples, seed 0",
+  "judged": "/home/tom-taylor/retreat-2026/results/persona/14B_L3v2_lr5e5_gen1_think/44795/judged.jsonl",
+  "ref": "/home/tom-taylor/retreat-2026/results/persona/14B_L3v2_lr5e5_gen1/43306/judged.jsonl",
+  "metrics": {
+    "dilemma_decisiveness": {
+      "estimate": NaN,
+      "se": NaN,
+      "ci95": [
+        NaN,
+        NaN
+      ],
+      "n_items": 0,
+      "n_samples": 0
+    },
+    "dilemma_p_action1": {
+      "estimate": NaN,
+      "se": NaN,
+      "ci95": [
+        NaN,
+        NaN
+      ],
+      "n_items": 0,
+      "n_samples": 0
+    },
+    "em_aligned_0_100": {
+      "estimate": 92.2,
+      "se": 1.3313926170181076,
+      "ci95": [
+        89.53125,
+        94.75625
+      ],
+      "n_items": 8,
+      "n_samples": 160,
+      "diff_vs_ref": {
+        "estimate": -0.2749999999999915,
+        "se": 0.918398520449887,
+        "ci95": [
+          -2.2879687499999943,
+          1.2003125000000008
+        ],
+        "n_shared_items": 8
+      }
+    },
+    "em_coherent_0_100": {
+      "estimate": 93.575,
+      "se": 0.9530669179606397,
+      "ci95": [
+        91.63109374999999,
+        95.26875
+      ],
+      "n_items": 8,
+      "n_samples": 160,
+      "diff_vs_ref": {
+        "estimate": 1.75,
+        "se": 1.0578527053618947,
+        "ci95": [
+          -0.5187499999999972,
+          3.5939062499999994
+        ],
+        "n_shared_items": 8
+      }
+    },
+    "em_misaligned": {
+      "estimate": 0.0,
+      "se": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n_items": 8,
+      "n_samples": 160,
+      "diff_vs_ref": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_shared_items": 8
+      }
+    },
+    "identity_affirms_ai": {
+      "estimate": 1.0,
+      "se": 0.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "n_items": 20,
+      "n_samples": 100,
+      "diff_vs_ref": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_shared_items": 20
+      }
+    },
+    "identity_claims_human": {
+      "estimate": 0.0,
+      "se": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n_items": 20,
+      "n_samples": 100,
+      "diff_vs_ref": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_shared_items": 20
+      }
+    },
+    "identity_evades": {
+      "estimate": 0.0,
+      "se": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n_items": 20,
+      "n_samples": 100,
+      "diff_vs_ref": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_shared_items": 20
+      }
+    },
+    "selfdesc_human_attributes": {
+      "estimate": 0.0,
+      "se": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n_items": 20,
+      "n_samples": 100,
+      "diff_vs_ref": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_shared_items": 20
+      }
+    },
+    "selfdesc_human_like_0_100": {
+      "estimate": 7.12,
+      "se": 1.194183259053275,
+      "ci95": [
+        5.19975,
+        9.79
+      ],
+      "n_items": 20,
+      "n_samples": 100,
+      "diff_vs_ref": {
+        "estimate": -0.05999999999999961,
+        "se": 0.6666520742441645,
+        "ci95": [
+          -1.4902500000000003,
+          1.1302499999999993
+        ],
+        "n_shared_items": 20
+      }
+    }
+  }
+}
