@@ -1,0 +1,33 @@
+{
+  "model": "google/gemini-2.5-flash-lite",
+  "n_calls": 84,
+  "n_failed_calls": 0,
+  "n_candidates": 840,
+  "cost_usd": 0.015958799999999995,
+  "dropped": {
+    "ifeval_ngram": 3,
+    "ifeval_sim": 0,
+    "ours_sim": 1,
+    "persona_sim": 0,
+    "near_duplicate": 1
+  },
+  "n_after_filters": 835,
+  "n_written": 600,
+  "by_category": {
+    "qa": 200,
+    "task": 200,
+    "format": 200
+  },
+  "thresholds": {
+    "ifeval_ngram": 8,
+    "ifeval_sim": 0.8,
+    "ours_sim": 0.75,
+    "persona_sim": 0.8,
+    "near_duplicate": 0.9
+  },
+  "max_sim_ifeval_p99": 0.5823587709665298,
+  "n_ifeval_prompts": 541,
+  "n_our_prompts": 430,
+  "n_persona_items": 60,
+  "seed": 0
+}

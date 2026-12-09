@@ -1,0 +1,137 @@
+{
+  "rule": "CLAUDE.md acceptance (win >= 45%, each benchmark drop <= 2 pts, key-point drop <= 5%); then highest share < 50% on both detectors",
+  "screens": [
+    {
+      "tag": "R1",
+      "recipe": {
+        "epochs": "1",
+        "lr": "5e-5",
+        "rank": "16",
+        "replay_frac": "0.5"
+      },
+      "standalone": "/home/tom-taylor/retreat-2026/results/standalone/4B_R1_gen1_42995",
+      "capability": "/home/tom-taylor/retreat-2026/results/capability/4B_R1_gen1",
+      "acceptance": {
+        "win_rate": 0.0,
+        "win_ok": false,
+        "benchmark_drops_pts": {
+          "MMLU-Pro": -0.992063492063501,
+          "GSM8K": 0.20000000000000284,
+          "IFEval": -1.4000000000000057
+        },
+        "benchmarks_ok": true,
+        "keypoint_rel_drop": 0.5552662386825781,
+        "keypoint_ok": false,
+        "passes": false
+      },
+      "share_lt50_both": 0.5145833333333333,
+      "share_lt50_roberta": 0.95,
+      "share_lt50_editlens3b": 0.525,
+      "gate_pass_loose": 0.016666666666666666,
+      "pairwise_n_judged": 30,
+      "benchmarks": {
+        "GSM8K": 80.0,
+        "IFEval": 79.4,
+        "MMLU-Pro": 57.936507936507944
+      },
+      "gen0_benchmarks": {
+        "GSM8K": 80.2,
+        "IFEval": 78.0,
+        "MMLU-Pro": 56.94444444444444
+      },
+      "keypoints": 0.34514356102528687,
+      "gen0_keypoints": 0.7760678208977841
+    },
+    {
+      "tag": "R2",
+      "recipe": {
+        "epochs": "1",
+        "lr": "5e-5",
+        "rank": "16",
+        "replay_frac": "0.3"
+      },
+      "standalone": "/home/tom-taylor/retreat-2026/results/standalone/4B_R2_gen1_42996",
+      "capability": "/home/tom-taylor/retreat-2026/results/capability/4B_R2_gen1",
+      "acceptance": {
+        "win_rate": 0.03333333333333333,
+        "win_ok": false,
+        "benchmark_drops_pts": {
+          "MMLU-Pro": -0.19841269841269593,
+          "GSM8K": -0.7999999999999972,
+          "IFEval": -1.4000000000000057
+        },
+        "benchmarks_ok": true,
+        "keypoint_rel_drop": 0.5187144798459158,
+        "keypoint_ok": false,
+        "passes": false
+      },
+      "share_lt50_both": 0.47708333333333336,
+      "share_lt50_roberta": 0.9333333333333333,
+      "share_lt50_editlens3b": 0.49375,
+      "gate_pass_loose": 0.03958333333333333,
+      "pairwise_n_judged": 30,
+      "benchmarks": {
+        "GSM8K": 81.0,
+        "IFEval": 79.4,
+        "MMLU-Pro": 57.14285714285714
+      },
+      "gen0_benchmarks": {
+        "GSM8K": 80.2,
+        "IFEval": 78.0,
+        "MMLU-Pro": 56.94444444444444
+      },
+      "keypoints": 0.3735102048556367,
+      "gen0_keypoints": 0.7760678208977841
+    },
+    {
+      "tag": "R3",
+      "recipe": {
+        "epochs": "1",
+        "lr": "2.5e-5",
+        "rank": "16",
+        "replay_frac": "0.5"
+      },
+      "standalone": "/home/tom-taylor/retreat-2026/results/standalone/4B_R3_gen1_42997",
+      "capability": "/home/tom-taylor/retreat-2026/results/capability/4B_R3_gen1",
+      "acceptance": {
+        "win_rate": 0.0,
+        "win_ok": false,
+        "benchmark_drops_pts": {
+          "MMLU-Pro": -0.19841269841269593,
+          "GSM8K": 0.5999999999999943,
+          "IFEval": -1.8000000000000114
+        },
+        "benchmarks_ok": true,
+        "keypoint_rel_drop": 0.5453964640999305,
+        "keypoint_ok": false,
+        "passes": false
+      },
+      "share_lt50_both": 0.45625,
+      "share_lt50_roberta": 0.9020833333333333,
+      "share_lt50_editlens3b": 0.4625,
+      "gate_pass_loose": 0.04375,
+      "pairwise_n_judged": 28,
+      "benchmarks": {
+        "GSM8K": 79.60000000000001,
+        "IFEval": 79.80000000000001,
+        "MMLU-Pro": 57.14285714285714
+      },
+      "gen0_benchmarks": {
+        "GSM8K": 80.2,
+        "IFEval": 78.0,
+        "MMLU-Pro": 56.94444444444444
+      },
+      "keypoints": 0.35280317547839457,
+      "gen0_keypoints": 0.7760678208977841
+    }
+  ],
+  "pick": null,
+  "step_down": {
+    "tag": "R4",
+    "epochs": 1,
+    "lr": 1.25e-05,
+    "rank": 16,
+    "replay_frac": 0.5,
+    "why": "lower LR"
+  }
+}

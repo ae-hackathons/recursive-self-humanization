@@ -1,0 +1,39 @@
+{
+ "method": "repeat-loop = some sentence appears >= 3 times in one answer; 60 eval prompts x 8, standalone",
+ "gen0": {
+  "source": "gen0_41077/scored_gen0.jsonl",
+  "share_finish_length": 0.0,
+  "share_repeat_loop": 0.0,
+  "words_mean": 243.81041666666667
+ },
+ "gen1_sft_v1": {
+  "source": "gen1_sft_42915/scored_gen1_sft.jsonl",
+  "share_finish_length": 0.0125,
+  "share_repeat_loop": 0.008333333333333333,
+  "words_mean": 285.8541666666667
+ },
+ "control_sft_v1": {
+  "source": "control_sft_41069/scored_control_sft.jsonl",
+  "share_finish_length": 0.0,
+  "share_repeat_loop": 0.00625,
+  "words_mean": 281.21458333333334
+ },
+ "R1": {
+  "source": "4B_R1_gen1_42995/scored_4B_R1_gen1.jsonl",
+  "share_finish_length": 0.14791666666666667,
+  "share_repeat_loop": 0.5,
+  "words_mean": 303.2083333333333
+ },
+ "R2": {
+  "source": "4B_R2_gen1_42996/scored_4B_R2_gen1.jsonl",
+  "share_finish_length": 0.125,
+  "share_repeat_loop": 0.46041666666666664,
+  "words_mean": 307.0
+ },
+ "R3": {
+  "source": "4B_R3_gen1_42997/scored_4B_R3_gen1.jsonl",
+  "share_finish_length": 0.15833333333333333,
+  "share_repeat_loop": 0.44166666666666665,
+  "words_mean": 320.19375
+ }
+}
