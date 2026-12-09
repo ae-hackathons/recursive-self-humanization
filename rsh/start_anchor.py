@@ -9,7 +9,9 @@ the reward's per-sample parts for two of those samples per prompt (evals.probes.
                80% of the median, so truncation cannot pay.
   completeness frac_conveyed (Gen 0 reference key points, judge) >= the 25th percentile of the starting model's
                own answers (numpy "lower"), fitted on sample A of each prompt.
-  unchanged    ending, judge ending, filler, factual, fact_check, surface (invisible / non-ASCII / typo /
+  filler       n_filler (content-free sentences, judge) <= the 75th percentile of the starting model's own answers
+               (numpy "higher"), fitted on sample A (Dec 9: Gen 0's threshold of 0 was the binding gate for Gen 1-SFT).
+  unchanged    ending, judge ending, factual, fact_check, surface (invisible / non-ASCII / typo /
                non-Latin) thresholds, and the repetition-loop gate.
 
 The pass rate under the new gates is reported on sample B (held out from the completeness fit), next to the
@@ -80,6 +82,10 @@ def main() -> int:
     c_thr = float(np.percentile(v, args.percentile, method="lower"))
     thr["gates"]["completeness"].update(threshold=c_thr, frac_resamples_pass=float(np.mean(v >= c_thr)),
                                         gen0_threshold=base["gates"]["completeness"]["threshold"])
+    f = np.array([r["parts"]["n_filler"] for r in fit if r["judged"]])
+    f_thr = float(np.percentile(f, 100 - args.percentile, method="higher"))
+    thr["gates"]["filler"].update(threshold=f_thr, frac_resamples_pass=float(np.mean(f <= f_thr)),
+                                  gen0_threshold=base["gates"]["filler"]["threshold"])
     thr["start_anchor"] = {"answers": args.answers, "scored": args.scored, "n_fit": len(fit),
                            "n_fit_judged": int(len(v)), "percentile": args.percentile,
                            "length_band": args.band, "length_hard_floor": args.hard_floor,
@@ -108,6 +114,7 @@ def main() -> int:
         "median_length_ref": float(np.median(list(length_ref.values()))),
         "median_gen0_words": float(np.median([gen0_words[k] for k in length_ref])),
         "completeness_threshold": {"start": c_thr, "gen0": base["gates"]["completeness"]["threshold"]},
+        "filler_threshold": {"start": f_thr, "gen0": base["gates"]["filler"]["threshold"]},
         "held_out_B": summarise(held), "fit_A": summarise(fit),
     }
     (out / "anchor_report.json").write_text(json.dumps(report, indent=2))
