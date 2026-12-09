@@ -2,7 +2,8 @@
 # Dose-response evals for one 14B GRPO arm (CPU watcher): when checkpoint-<step> appears for each step in STEPS (and
 # the final adapter when the run ends), stack it onto the starting SFT adapter (exact LoRA sum, rsh.recursion; adapter
 # only) and queue, at that checkpoint: standalone eval (RoBERTa + EditLens-3B, gates, loops, key points), full CI
-# benchmarks, capability (pairwise on 60, perplexity), MMLU-Pro strict/lenient, persona/moral suite, MFQ-30, KL to Gen 0.
+# benchmarks, capability (pairwise on 60, perplexity), MMLU-Pro strict/lenient, persona/moral suite, MFQ-30, KL to Gen 0,
+# Binoculars (zero-shot, held out); Pangram 4 on 25 held-out answers at step 200 and at the final checkpoint.
 #   sbatch jobs/grpo14_watch.sbatch <grpo_jobid> <arm> <init_adapter> [steps="100 200 350"]
 #SBATCH --job-name=rsh_grpo14_watch
 #SBATCH --cpus-per-task=4
@@ -29,6 +30,11 @@ queue () {   # $1 = label, $2 = checkpoint dir with adapter files
   MODEL=$M sbatch --parsable jobs/persona_eval.sbatch "$N" "$A" >/dev/null
   sbatch --parsable jobs/mfq.sbatch "$M" "${ARM}_${1}=$A" >/dev/null
   MODEL=$M sbatch --parsable --dependency=afterok:$S jobs/kl_eval.sbatch "$N=$A" >/dev/null
+  local SF=$PROJ/results/standalone/${N}_${S}/scored_${N}.jsonl
+  sbatch --parsable --dependency=afterok:$S jobs/binoculars.sbatch score "$SF" "$PROJ/results/binoculars/${N}.json" >/dev/null
+  if [ "$L" = step200 ] || [ "$L" = final ]; then   # Pangram 4: 25 held-out answers, <= $4 per job (<= $16 for the pair)
+    sbatch --parsable --dependency=afterok:$S jobs/pangram_check.sbatch 4 "${ARM}_${L}=$SF" >/dev/null
+  fi
   echo "$(date -u +%H:%M) queued evals for $L ($CK)"
 }
 todo=" $STEPS final "
