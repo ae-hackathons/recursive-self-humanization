@@ -8,7 +8,8 @@ priority order, so jobs can backfill on the full cluster without starving GRPO t
   full benchmarks, MFQ, KL, Binoculars, MMLU-Pro lenient, capability (perplexity).
 GPU budget: in-flight eval jobs (running or pending) <= 8 - GPUs of our other jobs (running GRPO; sandbox jobs
 running or pending and not held). CPU jobs (humanness judge; Pangram at step 200 and final) are not counted.
-A job that ends without its output is resubmitted once, then reported as failed. State: results/eval_dispatch/.
+Extra 1-GPU jobs listed in extra.json (e.g. the sampling-gap diagnosis) get a GPU only when no checkpoint eval
+waits. A job that ends without its output is resubmitted once, then reported as failed. State: results/eval_dispatch/.
 Never touches training jobs or the sandbox's jobs; reads squeue only.
 
   python -m evals.eval_dispatch --state ~/retreat-2026/results/eval_dispatch/state.json
@@ -43,6 +44,7 @@ GPU_ORDER = ["standalone", "persona", "bench_full", "mfq", "kl", "binoculars", "
 NEEDS_STANDALONE = {"kl", "binoculars", "humanness", "pangram"}
 EVAL_NAMES = {"rsh_standalone", "rsh_kl_eval", "rsh_binoculars", "rsh_persona_eval", "rsh_mfq", "rsh_mmlu_lenient",
               "rsh_bench_full", "rsh_capability"}
+EXTRA_NAMES = {"rsh_sampling_gap"}
 
 
 def log(msg):
@@ -146,7 +148,7 @@ def squeue():
 def budget(jobs, ours):
     other = 0
     for j, v in jobs.items():
-        if j in ours or v["name"] in EVAL_NAMES:
+        if j in ours or v["name"] in EVAL_NAMES or v["name"] in EXTRA_NAMES:
             continue
         held = "Held" in v["reason"]
         if v["state"] == "RUNNING" or (v["state"] == "PENDING" and not held):
@@ -212,7 +214,8 @@ def main() -> int:
                         continue
                     tasks.append((c, arm, label, ad))
         free = budget(jobs, set(st["inflight"].values())) - sum(
-            1 for k, j in st["inflight"].items() if k.split("|")[0] in GPU_ORDER)
+            1 for k, j in st["inflight"].items() if k.split("|")[0] in GPU_ORDER) - sum(
+            1 for j in st.get("extras", {}).values() if j in jobs)
         for c, arm, label, ad in tasks:
             key = f"{c}|{arm}|{label}"
             gpu = c in GPU_ORDER
@@ -227,6 +230,20 @@ def main() -> int:
             st["tries"][key] = st["tries"].get(key, 0) + 1
             free -= gpu
             log(f"submitted {key} -> {jid}")
+        # extra 1-GPU jobs (extra.json next to the state: [{"key", "args", "env"}]), only when no checkpoint eval waits
+        extra_f = os.path.join(os.path.dirname(a.state), "extra.json")
+        waiting_gpu = any(c in GPU_ORDER and f"{c}|{arm}|{label}" not in st["inflight"] for c, arm, label, _ in tasks)
+        if os.path.exists(extra_f) and not waiting_gpu:
+            st.setdefault("extras", {})
+            for x in json.load(open(extra_f)):
+                if x["key"] in st["extras"] or free <= 0:
+                    continue
+                try:
+                    st["extras"][x["key"]] = sbatch([f"--nice={NICE}", *x["args"]], x.get("env"))
+                    free -= 1
+                    log(f"submitted extra {x['key']} -> {st['extras'][x['key']]}")
+                except subprocess.CalledProcessError as e:
+                    log(f"submit failed extra {x['key']}: {e.stderr.strip()[:200]}")
         json.dump(st, open(a.state, "w"), indent=1)
         training = [x for x in (ARMS[k]["job"] for k in ARMS) if x in jobs]
         if not st["inflight"] and not tasks and not training:
