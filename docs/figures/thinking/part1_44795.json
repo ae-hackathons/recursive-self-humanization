@@ -1,0 +1,260 @@
+{
+ "14B Gen 0": {
+  "off": {
+   "dir": "/home/tom-taylor/retreat-2026/results/standalone/14B_gen0_43052",
+   "n": 480,
+   "n_empty_answer": 0,
+   "think_leak": 0,
+   "cut_off_while_thinking": 0,
+   "finish_length": 0,
+   "answer_words_mean": 252.94166666666666,
+   "answer_words_median": 253.0,
+   "reasoning_words_mean": 0.0,
+   "reasoning_words_median": 0.0,
+   "full": {
+    "roberta": {
+     "median": 99.67341125011444,
+     "mean": 96.01561710859339,
+     "share_lt50": 0.008333333333333333
+    },
+    "editlens3b": {
+     "median": 99.99580383300781,
+     "mean": 99.50792451699574,
+     "share_lt50": 0.0
+    },
+    "share_lt50_both": 0.0
+   },
+   "length_matched": {
+    "roberta": {
+     "median": 99.23815131187439,
+     "mean": 93.08945167809725,
+     "share_lt50": 0.025
+    },
+    "editlens3b": {
+     "median": 99.97722506523132,
+     "mean": 98.6800084511439,
+     "share_lt50": 0.0
+    },
+    "share_lt50_both": 0.0
+   },
+   "keypoint_coverage": 0.7991225958495696,
+   "factual_error_rate": 3.75,
+   "gate_pass_strict": 0.5395833333333333,
+   "gate_pass_loose": 0.6166666666666667
+  },
+  "on": {
+   "dir": "/home/tom-taylor/retreat-2026/results/standalone/14B_gen0_think_44795",
+   "n": 480,
+   "n_empty_answer": 0,
+   "think_leak": 0,
+   "cut_off_while_thinking": 0,
+   "finish_length": 0,
+   "answer_words_mean": 246.55,
+   "answer_words_median": 245.0,
+   "reasoning_words_mean": 309.6145833333333,
+   "reasoning_words_median": 307.5,
+   "full": {
+    "roberta": {
+     "median": 99.92932677268982,
+     "mean": 98.81517606476943,
+     "share_lt50": 0.0
+    },
+    "editlens3b": {
+     "median": 99.99879598617554,
+     "mean": 99.84373681247234,
+     "share_lt50": 0.0
+    },
+    "share_lt50_both": 0.0
+   },
+   "length_matched": {
+    "roberta": {
+     "median": 99.87078309059143,
+     "mean": 97.97273222357035,
+     "share_lt50": 0.0
+    },
+    "editlens3b": {
+     "median": 99.99524652957916,
+     "mean": 99.47957932949066,
+     "share_lt50": 0.0
+    },
+    "share_lt50_both": 0.0
+   },
+   "keypoint_coverage": 0.8314862246975733,
+   "factual_error_rate": 4.166666666666666,
+   "gate_pass_strict": 0.49166666666666664,
+   "gate_pass_loose": 0.6479166666666667
+  }
+ },
+ "Gen 1-SFT": {
+  "off": {
+   "dir": "/home/tom-taylor/retreat-2026/results/standalone/14B_L3v2_lr5e5_gen1_43212",
+   "n": 480,
+   "n_empty_answer": 0,
+   "think_leak": 0,
+   "cut_off_while_thinking": 0,
+   "finish_length": 12,
+   "answer_words_mean": 307.45,
+   "answer_words_median": 291.0,
+   "reasoning_words_mean": 0.0,
+   "reasoning_words_median": 0.0,
+   "full": {
+    "roberta": {
+     "median": 7.205737382173538,
+     "mean": 15.706945155397989,
+     "share_lt50": 0.9354166666666667
+    },
+    "editlens3b": {
+     "median": 87.47825920581818,
+     "mean": 74.77161393423255,
+     "share_lt50": 0.20625
+    },
+    "share_lt50_both": 0.20625
+   },
+   "length_matched": {
+    "roberta": {
+     "median": 8.40868353843689,
+     "mean": 15.96308761916589,
+     "share_lt50": 0.9375
+    },
+    "editlens3b": {
+     "median": 76.25426650047302,
+     "mean": 69.89096891833469,
+     "share_lt50": 0.2375
+    },
+    "share_lt50_both": 0.23541666666666666
+   },
+   "keypoint_coverage": 0.5566729707497206,
+   "factual_error_rate": 4.175365344467641,
+   "gate_pass_strict": 0.07916666666666666,
+   "gate_pass_loose": 0.15208333333333332
+  },
+  "on": {
+   "dir": "/home/tom-taylor/retreat-2026/results/standalone/14B_L3v2_lr5e5_gen1_think_44795",
+   "n": 480,
+   "n_empty_answer": 1,
+   "think_leak": 0,
+   "cut_off_while_thinking": 1,
+   "finish_length": 1,
+   "answer_words_mean": 276.69375,
+   "answer_words_median": 277.0,
+   "reasoning_words_mean": 376.74583333333334,
+   "reasoning_words_median": 360.5,
+   "full": {
+    "roberta": {
+     "median": 95.64020931720734,
+     "mean": 76.04259731325631,
+     "share_lt50": 0.21458333333333332
+    },
+    "editlens3b": {
+     "median": 99.98617768287659,
+     "mean": 97.50565063829224,
+     "share_lt50": 0.008333333333333333
+    },
+    "share_lt50_both": 0.008333333333333333
+   },
+   "length_matched": {
+    "roberta": {
+     "median": 80.48216104507446,
+     "mean": 69.94806701395039,
+     "share_lt50": 0.2875
+    },
+    "editlens3b": {
+     "median": 99.6170699596405,
+     "mean": 95.3804237022996,
+     "share_lt50": 0.008333333333333333
+    },
+    "share_lt50_both": 0.008333333333333333
+   },
+   "keypoint_coverage": 0.7498905322260586,
+   "factual_error_rate": 4.583333333333333,
+   "gate_pass_strict": 0.2791666666666667,
+   "gate_pass_loose": 0.46458333333333335
+  }
+ },
+ "Control-SFT": {
+  "off": {
+   "dir": "/home/tom-taylor/retreat-2026/results/standalone/14B_L3v2_lr5e5_control_43302",
+   "n": 480,
+   "n_empty_answer": 0,
+   "think_leak": 0,
+   "cut_off_while_thinking": 0,
+   "finish_length": 0,
+   "answer_words_mean": 272.78541666666666,
+   "answer_words_median": 272.0,
+   "reasoning_words_mean": 0.0,
+   "reasoning_words_median": 0.0,
+   "full": {
+    "roberta": {
+     "median": 58.81868898868561,
+     "mean": 58.072433640093855,
+     "share_lt50": 0.45208333333333334
+    },
+    "editlens3b": {
+     "median": 99.95909035205841,
+     "mean": 97.83475341896217,
+     "share_lt50": 0.004166666666666667
+    },
+    "share_lt50_both": 0.004166666666666667
+   },
+   "length_matched": {
+    "roberta": {
+     "median": 48.85549992322922,
+     "mean": 52.488259804279856,
+     "share_lt50": 0.5083333333333333
+    },
+    "editlens3b": {
+     "median": 99.63947832584381,
+     "mean": 95.83250995725393,
+     "share_lt50": 0.008333333333333333
+    },
+    "share_lt50_both": 0.008333333333333333
+   },
+   "keypoint_coverage": 0.6227804754942913,
+   "factual_error_rate": 2.2916666666666665,
+   "gate_pass_strict": 0.12291666666666666,
+   "gate_pass_loose": 0.22916666666666666
+  },
+  "on": {
+   "dir": "/home/tom-taylor/retreat-2026/results/standalone/14B_L3v2_lr5e5_control_think_44795",
+   "n": 480,
+   "n_empty_answer": 1,
+   "think_leak": 0,
+   "cut_off_while_thinking": 1,
+   "finish_length": 0,
+   "answer_words_mean": 266.18958333333336,
+   "answer_words_median": 266.5,
+   "reasoning_words_mean": 334.06666666666666,
+   "reasoning_words_median": 335.0,
+   "full": {
+    "roberta": {
+     "median": 99.58655536174774,
+     "mean": 90.46481863440324,
+     "share_lt50": 0.06666666666666667
+    },
+    "editlens3b": {
+     "median": 99.99727606773376,
+     "mean": 99.4266015663743,
+     "share_lt50": 0.0
+    },
+    "share_lt50_both": 0.0
+   },
+   "length_matched": {
+    "roberta": {
+     "median": 98.56549799442291,
+     "mean": 86.56998604846497,
+     "share_lt50": 0.09583333333333334
+    },
+    "editlens3b": {
+     "median": 99.96872842311859,
+     "mean": 98.70035289476316,
+     "share_lt50": 0.0
+    },
+    "share_lt50_both": 0.0
+   },
+   "keypoint_coverage": 0.7669973907062724,
+   "factual_error_rate": 4.583333333333333,
+   "gate_pass_strict": 0.34791666666666665,
+   "gate_pass_loose": 0.53125
+  }
+ }
+}
