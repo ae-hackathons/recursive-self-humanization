@@ -3,7 +3,7 @@
 # learning rates). Pick the tag whose A passes the REVISED capability gate (evals/acceptance.py --pick; highest share
 # < 50% AI on both detectors), or take FORCE_TAG; train the control arm B with the same recipe and queue the full
 # evals for both arms: standalone (B; A has it from its screen), capability (pairwise on all 60, lm-eval with samples,
-# perplexity), MMLU-Pro strict/lenient, persona/moral suite (bootstrap SEs), KL to Gen 0, MFQ-30 (+ Gen 0); for 14B
+# perplexity), full benchmarks with bootstrap CIs (GSM8K 1,319), MMLU-Pro strict/lenient, persona/moral suite (bootstrap SEs), KL to Gen 0, MFQ-30 (+ Gen 0); for 14B
 # also Gen 0's own evals (once). Finally an acceptance report under the original and revised rules.
 #   sbatch jobs/pair_driver.sbatch <4B|14B> <pair_dir> <A> <B> "<tags>"
 # env: FORCE_TAG, REPLAY (replay answers for B's training; default as sft_recipe), NICE (sbatch --nice for queued jobs)
@@ -46,6 +46,7 @@ for W in $A $B; do
   DW=(); [ $W = $B ] && DW=(--dependency=afterok:$CB)
   log cap_$W "$(MODEL=$MODEL GEN0=$G0 PAIRWISE_N=0 LOG_SAMPLES=1 q "${DW[@]}" jobs/capability.sbatch "${FAMILY}_${TAG}_${W}_full" "$CK/$W/adapter")"
   log mmlu_$W "$(q "${DW[@]}" jobs/mmlu_lenient.sbatch "${FAMILY}_${TAG}_${W}" "$CK/$W/adapter" "$MODEL")"
+  log bench_$W "$(q "${DW[@]}" jobs/bench_full.sbatch "${FAMILY}_${TAG}_${W}" "$CK/$W/adapter" "$MODEL")"
   log persona_$W "$(MODEL=$MODEL q "${DW[@]}" jobs/persona_eval.sbatch "${FAMILY}_${TAG}_${W}" "$CK/$W/adapter")"
 done
 log kl "$(MODEL=$MODEL q --dependency=afterok:$SB jobs/kl_eval.sbatch "${FAMILY}_${TAG}_${A}=$CK/$A/adapter" "${FAMILY}_${TAG}_${B}=$CK/$B/adapter")"

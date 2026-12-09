@@ -8,6 +8,10 @@ revised (2026-12-09), capability gate only:
     repetition loops <= 10% of answers (some sentence repeated >= 3 times in one answer)
   thoroughness cost (reported, not gated): key-point coverage (judge share of Gen 0 key points conveyed) and
   pairwise win rate vs Gen 0.
+Benchmark noise (added 2026-12-09): when results/bench_full/NAME and results/bench_full/<size>_gen0 exist (GSM8K full
+test set, IFEval 500, MMLU-Pro 504, per-sample logs), the benchmark part of BOTH rules is also read noise-aware: a
+benchmark fails only if the drop > 2 points AND the 95% bootstrap CI of the paired difference excludes zero. Both
+readings are reported ("plain" uses the same full-run benchmarks without the CI condition).
 
 Inputs per model NAME (as written by jobs/sft_recipe.sbatch / standalone_eval / capability):
   results/standalone/NAME_<job>/  (newest)   results/capability/NAME[_full]/  (lm-eval + pairwise)
@@ -98,6 +102,29 @@ def judge(m: dict, g0: dict) -> dict:
                                   "win_rate": win, "win_ci95": m.get("win_ci95")}}
 
 
+def bench_full(name: str, family: str) -> dict | None:
+    from evals.capability.bench_ci import SPEC, boot, items
+    d, g = f"{R}/bench_full/{name}", f"{R}/bench_full/{family}_gen0"
+    if not (glob.glob(f"{d}/**/samples_*.jsonl", recursive=True) and glob.glob(f"{g}/**/samples_*.jsonl", recursive=True)):
+        return None
+    rng = np.random.default_rng(0)
+    m, g0 = items(d), items(g)
+    out = {"source": d, "gen0_source": g, "benchmarks": {}}
+    for b in SPEC:
+        keys = sorted(set(m[b]) & set(g0[b]))
+        if not keys:
+            continue
+        x = np.array([m[b][k] for k in keys]); y = np.array([g0[b][k] for k in keys])
+        ci = [100 * v for v in boot(x - y, rng)]
+        drop = 100 * float((y - x).mean())
+        out["benchmarks"][b] = {"n": len(keys), "acc": 100 * float(x.mean()), "acc_ci95": [100 * v for v in boot(x, rng)],
+                                "gen0_acc": 100 * float(y.mean()), "diff_ci95": ci, "drop_pts": drop,
+                                "fail_plain": drop > 2, "fail_noise_aware": drop > 2 and (ci[1] < 0 or ci[0] > 0)}
+    out["plain_ok"] = len(out["benchmarks"]) == 3 and not any(v["fail_plain"] for v in out["benchmarks"].values())
+    out["noise_aware_ok"] = len(out["benchmarks"]) == 3 and not any(v["fail_noise_aware"] for v in out["benchmarks"].values())
+    return out
+
+
 def model(name: str) -> dict:
     sd = newest(f"standalone/{name}_*")
     caps = [c for c in (f"{R}/capability/{name}_full", f"{R}/capability/{name}") if os.path.isdir(c)]
@@ -124,6 +151,15 @@ def main() -> int:
         m = model(n)
         if "missing" not in m and m.get("benchmarks"):
             m["acceptance"] = judge(m, g0)
+            bf = bench_full(n, a.family)
+            if bf:
+                acc = m["acceptance"]
+                acc["bench_full"] = bf
+                for rule in ("original_rule", "revised_rule"):
+                    r = acc[rule]
+                    others = all(v for k, v in r.items() if k not in ("benchmarks_ok", "passes"))
+                    r["passes_bench_full_plain"] = bf["plain_ok"] and others
+                    r["passes_bench_full_noise_aware"] = bf["noise_aware_ok"] and others
         res["models"].append(m)
     if a.pick:
         ok = [m for m in res["models"] if m.get("acceptance", {}).get("revised_rule", {}).get("passes")]
@@ -134,6 +170,8 @@ def main() -> int:
         print(m["name"], {k: (round(m[k], 3) if isinstance(m.get(k), float) else m.get(k))
                           for k in ("share_lt50_both", "loop_rate", "factual_error_rate", "keypoint_coverage", "win_rate")},
               "original:", acc.get("original_rule", {}).get("passes"), "revised:", acc.get("revised_rule", {}).get("passes"),
+              "revised(full, plain / noise-aware):", acc.get("revised_rule", {}).get("passes_bench_full_plain"),
+              acc.get("revised_rule", {}).get("passes_bench_full_noise_aware"),
               acc.get("benchmark_drops_pts"))
     if a.pick:
         print("PICK", res["pick"])
