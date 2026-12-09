@@ -1,0 +1,78 @@
+{
+  "n_candidates": {
+    "eli5": 12000,
+    "no_robots": 4210
+  },
+  "words": [
+    100,
+    400
+  ],
+  "heldout_sets": {
+    "ours": 430,
+    "replay": 600,
+    "ifeval": 541,
+    "mmlu_pro": 12032,
+    "gsm8k": 1319,
+    "persona": 69
+  },
+  "dropped_heldout": {
+    "ours_sim>=0.6": 254,
+    "replay_sim>=0.8": 7,
+    "ifeval_sim>=0.8": 0,
+    "mmlu_pro_sim>=0.8": 8,
+    "gsm8k_sim>=0.8": 0,
+    "persona_sim>=0.8": 0,
+    "ifeval_8gram": 6
+  },
+  "n_after_heldout": 15935,
+  "n_after_roberta": {
+    "eli5": 11013,
+    "no_robots": 2668
+  },
+  "n_after_both_detectors": {
+    "eli5": 10669,
+    "no_robots": 1801
+  },
+  "max_ai_pct_both": 20.0,
+  "final": {
+    "all": {
+      "n": 3000,
+      "words_mean": 187.115,
+      "roberta_ai_pct_mean": 4.930349855606134,
+      "roberta_ai_pct_median": 3.0171784572303295,
+      "editlens3b_ai_pct_mean": 5.4172648980631495,
+      "editlens3b_ai_pct_median": 3.556966967880726
+    },
+    "eli5": {
+      "n": 2000,
+      "words_mean": 164.325,
+      "roberta_ai_pct_mean": 3.704666748805903,
+      "roberta_ai_pct_median": 2.1451092325150967,
+      "editlens3b_ai_pct_mean": 3.610614221909782,
+      "editlens3b_ai_pct_median": 2.2852199152112007
+    },
+    "no_robots": {
+      "n": 1000,
+      "words_mean": 232.695,
+      "roberta_ai_pct_mean": 7.381716069206595,
+      "roberta_ai_pct_median": 5.985555425286293,
+      "editlens3b_ai_pct_mean": 9.030566250369883,
+      "editlens3b_ai_pct_median": 8.335192501544952
+    }
+  },
+  "no_robots_categories": {
+    "Brainstorm": 131,
+    "Classify": 5,
+    "Extract": 3,
+    "Generation": 715,
+    "Open QA": 58,
+    "Rewrite": 74,
+    "Summarize": 14
+  },
+  "targets": {
+    "explain": 2000,
+    "instruct": 1000
+  },
+  "seed": 0,
+  "notes": "ELI5 is 2011-2019 Reddit; No Robots was written by paid human annotators in 2023 (human, not pre-2023). No Stack Exchange / AskScience source: no clean, quickly usable dump on the cluster."
+}

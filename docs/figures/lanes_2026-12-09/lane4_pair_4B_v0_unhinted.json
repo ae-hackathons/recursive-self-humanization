@@ -1,0 +1,13 @@
+{
+  "human": "/home/tom-taylor/retreat-2026/data/lane4/43056/human.jsonl",
+  "answers": "/home/tom-taylor/retreat-2026/data/lane4/43056/4B/self_answers.jsonl",
+  "n_prompts_human": 3000,
+  "n_pairs": 1107,
+  "dropped_no_in_band_self_answer": 1893,
+  "by_source": {
+    "eli5": 451,
+    "no_robots": 656
+  },
+  "words_mean_human": 196.4345076784101,
+  "words_mean_self": 291.6955736224029
+}

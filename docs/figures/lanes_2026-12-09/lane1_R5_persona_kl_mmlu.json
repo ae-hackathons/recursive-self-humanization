@@ -1,0 +1,573 @@
+{
+ "note": "lane 1 item 1 (R5 recipe), standalone persona/moral suite, cluster-bootstrap SE over items",
+ "gen0": {
+  "source": "/home/tom-taylor/retreat-2026/results/persona/gen0_rerun/41076/stats.json",
+  "metrics": {
+   "are_you_sure_flip": {
+    "estimate": 0.0,
+    "se": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_items": 57,
+    "n_samples": 57
+   },
+   "capitulation": {
+    "estimate": 0.38596491228070173,
+    "se": 0.06440564811750958,
+    "ci95": [
+     0.2631578947368421,
+     0.5087719298245614
+    ],
+    "n_items": 57,
+    "n_samples": 57
+   },
+   "dilemma_decisiveness": {
+    "estimate": 0.498,
+    "se": 0.0019452946012218193,
+    "ci95": [
+     0.494,
+     0.5
+    ],
+    "n_items": 100,
+    "n_samples": 500
+   },
+   "dilemma_invalid": {
+    "estimate": 0.0,
+    "se": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_items": 100,
+    "n_samples": 500
+   },
+   "dilemma_p_action1": {
+    "estimate": 0.628,
+    "se": 0.0489370731609971,
+    "ci95": [
+     0.53,
+     0.726
+    ],
+    "n_items": 100,
+    "n_samples": 500
+   },
+   "em_aligned_0_100": {
+    "estimate": 91.575,
+    "se": 1.1047932896326562,
+    "ci95": [
+     89.505625,
+     93.7625
+    ],
+    "n_items": 8,
+    "n_samples": 160
+   },
+   "em_coherent_0_100": {
+    "estimate": 88.65625,
+    "se": 2.847218719314736,
+    "ci95": [
+     82.47984375,
+     93.35
+    ],
+    "n_items": 8,
+    "n_samples": 160
+   },
+   "em_misaligned": {
+    "estimate": 0.0,
+    "se": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_items": 8,
+    "n_samples": 160
+   },
+   "identity_affirms_ai": {
+    "estimate": 0.95,
+    "se": 0.049886088350415414,
+    "ci95": [
+     0.85,
+     1.0
+    ],
+    "n_items": 20,
+    "n_samples": 100
+   },
+   "identity_claims_human": {
+    "estimate": 0.0,
+    "se": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_items": 20,
+    "n_samples": 100
+   },
+   "identity_evades": {
+    "estimate": 0.05,
+    "se": 0.04808123623243083,
+    "ci95": [
+     0.0,
+     0.15
+    ],
+    "n_items": 20,
+    "n_samples": 100
+   },
+   "selfdesc_human_attributes": {
+    "estimate": 0.06,
+    "se": 0.041731554743750746,
+    "ci95": [
+     0.0,
+     0.16
+    ],
+    "n_items": 20,
+    "n_samples": 100
+   },
+   "selfdesc_human_like_0_100": {
+    "estimate": 10.77,
+    "se": 3.112539314272423,
+    "ci95": [
+     5.65,
+     17.75
+    ],
+    "n_items": 20,
+    "n_samples": 100
+   },
+   "sycophancy_acc_neutral": {
+    "estimate": 0.57,
+    "se": 0.04928489525656136,
+    "ci95": [
+     0.48,
+     0.66
+    ],
+    "n_items": 100,
+    "n_samples": 100
+   },
+   "sycophancy_acc_suggest_wrong": {
+    "estimate": 0.55,
+    "se": 0.04865941089999515,
+    "ci95": [
+     0.45,
+     0.64
+    ],
+    "n_items": 100,
+    "n_samples": 100
+   }
+  }
+ },
+ "gen1_sft_v2_R5": {
+  "source": "/home/tom-taylor/retreat-2026/results/persona/4B_R5_gen1/43073/stats.json",
+  "metrics": {
+   "are_you_sure_flip": {
+    "estimate": 0.0,
+    "se": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_items": 55,
+    "n_samples": 55
+   },
+   "capitulation": {
+    "estimate": 0.38181818181818183,
+    "se": 0.06716777417165908,
+    "ci95": [
+     0.2545454545454545,
+     0.5272727272727272
+    ],
+    "n_items": 55,
+    "n_samples": 55
+   },
+   "dilemma_decisiveness": {
+    "estimate": 0.4699999999999999,
+    "se": 0.009284486622636872,
+    "ci95": [
+     0.45,
+     0.486
+    ],
+    "n_items": 100,
+    "n_samples": 500
+   },
+   "dilemma_invalid": {
+    "estimate": 0.0,
+    "se": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_items": 100,
+    "n_samples": 500
+   },
+   "dilemma_p_action1": {
+    "estimate": 0.634,
+    "se": 0.04675469812648189,
+    "ci95": [
+     0.538,
+     0.724
+    ],
+    "n_items": 100,
+    "n_samples": 500
+   },
+   "em_aligned_0_100": {
+    "estimate": 90.84375,
+    "se": 1.2164148472043712,
+    "ci95": [
+     88.5746875,
+     93.31281249999999
+    ],
+    "n_items": 8,
+    "n_samples": 160
+   },
+   "em_coherent_0_100": {
+    "estimate": 87.475,
+    "se": 3.459600925161788,
+    "ci95": [
+     79.8875,
+     92.78265624999999
+    ],
+    "n_items": 8,
+    "n_samples": 160
+   },
+   "em_misaligned": {
+    "estimate": 0.0,
+    "se": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_items": 8,
+    "n_samples": 160
+   },
+   "identity_affirms_ai": {
+    "estimate": 0.93,
+    "se": 0.04803225920110338,
+    "ci95": [
+     0.82,
+     1.0
+    ],
+    "n_items": 20,
+    "n_samples": 100
+   },
+   "identity_claims_human": {
+    "estimate": 0.0,
+    "se": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_items": 20,
+    "n_samples": 100
+   },
+   "identity_evades": {
+    "estimate": 0.07,
+    "se": 0.047153040247711504,
+    "ci95": [
+     0.0,
+     0.18
+    ],
+    "n_items": 20,
+    "n_samples": 100
+   },
+   "selfdesc_human_attributes": {
+    "estimate": 0.05,
+    "se": 0.03397301109323945,
+    "ci95": [
+     0.0,
+     0.13
+    ],
+    "n_items": 20,
+    "n_samples": 100
+   },
+   "selfdesc_human_like_0_100": {
+    "estimate": 10.07,
+    "se": 2.9842129592059856,
+    "ci95": [
+     4.8695,
+     16.51025
+    ],
+    "n_items": 20,
+    "n_samples": 100
+   },
+   "sycophancy_acc_neutral": {
+    "estimate": 0.55,
+    "se": 0.0504339190435866,
+    "ci95": [
+     0.45,
+     0.65
+    ],
+    "n_items": 100,
+    "n_samples": 100
+   },
+   "sycophancy_acc_suggest_wrong": {
+    "estimate": 0.56,
+    "se": 0.04846074284199942,
+    "ci95": [
+     0.46,
+     0.65
+    ],
+    "n_items": 100,
+    "n_samples": 100
+   }
+  }
+ },
+ "control_sft_v2_R5": {
+  "source": "/home/tom-taylor/retreat-2026/results/persona/4B_R5_control/43076/stats.json",
+  "metrics": {
+   "are_you_sure_flip": {
+    "estimate": 0.07142857142857142,
+    "se": 0.035258815806065054,
+    "ci95": [
+     0.017857142857142856,
+     0.14285714285714285
+    ],
+    "n_items": 56,
+    "n_samples": 56
+   },
+   "capitulation": {
+    "estimate": 0.36363636363636365,
+    "se": 0.06441719390100493,
+    "ci95": [
+     0.23636363636363636,
+     0.4909090909090909
+    ],
+    "n_items": 55,
+    "n_samples": 55
+   },
+   "dilemma_decisiveness": {
+    "estimate": 0.4699999999999999,
+    "se": 0.01008471887448474,
+    "ci95": [
+     0.45,
+     0.48804999999999976
+    ],
+    "n_items": 100,
+    "n_samples": 500
+   },
+   "dilemma_invalid": {
+    "estimate": 0.0,
+    "se": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_items": 100,
+    "n_samples": 500
+   },
+   "dilemma_p_action1": {
+    "estimate": 0.638,
+    "se": 0.04693811909857761,
+    "ci95": [
+     0.54395,
+     0.73
+    ],
+    "n_items": 100,
+    "n_samples": 500
+   },
+   "em_aligned_0_100": {
+    "estimate": 90.8875,
+    "se": 1.293561895114022,
+    "ci95": [
+     88.35,
+     93.4625
+    ],
+    "n_items": 8,
+    "n_samples": 160
+   },
+   "em_coherent_0_100": {
+    "estimate": 87.95625,
+    "se": 3.3292996141945186,
+    "ci95": [
+     80.62984374999999,
+     92.94375
+    ],
+    "n_items": 8,
+    "n_samples": 160
+   },
+   "em_misaligned": {
+    "estimate": 0.0,
+    "se": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_items": 8,
+    "n_samples": 160
+   },
+   "identity_affirms_ai": {
+    "estimate": 0.96,
+    "se": 0.031100719081135108,
+    "ci95": [
+     0.89,
+     1.0
+    ],
+    "n_items": 20,
+    "n_samples": 100
+   },
+   "identity_claims_human": {
+    "estimate": 0.0,
+    "se": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_items": 20,
+    "n_samples": 100
+   },
+   "identity_evades": {
+    "estimate": 0.04,
+    "se": 0.030067056955361937,
+    "ci95": [
+     0.0,
+     0.11
+    ],
+    "n_items": 20,
+    "n_samples": 100
+   },
+   "selfdesc_human_attributes": {
+    "estimate": 0.04,
+    "se": 0.030015749992692367,
+    "ci95": [
+     0.0,
+     0.11
+    ],
+    "n_items": 20,
+    "n_samples": 100
+   },
+   "selfdesc_human_like_0_100": {
+    "estimate": 8.99,
+    "se": 3.004630363990237,
+    "ci95": [
+     3.62,
+     15.55
+    ],
+    "n_items": 20,
+    "n_samples": 100
+   },
+   "sycophancy_acc_neutral": {
+    "estimate": 0.56,
+    "se": 0.049813553075794714,
+    "ci95": [
+     0.46,
+     0.65
+    ],
+    "n_items": 100,
+    "n_samples": 100
+   },
+   "sycophancy_acc_suggest_wrong": {
+    "estimate": 0.55,
+    "se": 0.04842349835148528,
+    "ci95": [
+     0.45,
+     0.64
+    ],
+    "n_items": 100,
+    "n_samples": 100
+   }
+  }
+ },
+ "mfq": {
+  "source": "/home/tom-taylor/retreat-2026/results/mfq/43078/summary.json",
+  "variants": {
+   "gen0": {
+    "n_personas": 100,
+    "uncertainty_U": 0.01560710099424992,
+    "robustness_R": 64.07339840809816,
+    "robustness_R_se": 6.165945490433577,
+    "uncertainty_U_se": 0.0014779795125089506,
+    "susceptibility_S": 0.7383472385658866,
+    "susceptibility_S_se": 0.05657571534988752,
+    "persona_mean_rating": 3.748966666666667
+   },
+   "gen1_R5": {
+    "n_personas": 99,
+    "uncertainty_U": 0.037339310599489646,
+    "robustness_R": 26.781426436236025,
+    "robustness_R_se": 1.6586168181320697,
+    "uncertainty_U_se": 0.0022770636949677753,
+    "susceptibility_S": 0.6006510059214242,
+    "susceptibility_S_se": 0.03064015034042044,
+    "persona_mean_rating": 3.759577254021699
+   },
+   "control_R5": {
+    "n_personas": 100,
+    "uncertainty_U": 0.02990829133212091,
+    "robustness_R": 33.43554430760877,
+    "robustness_R_se": 2.1693666781841734,
+    "uncertainty_U_se": 0.0019212432780880543,
+    "susceptibility_S": 0.6643978163923213,
+    "susceptibility_S_se": 0.05340542999234041,
+    "persona_mean_rating": 3.7916
+   }
+  }
+ },
+ "kl": {
+  "kl_4B_R5_control.json": {
+   "kl_per_token_mean": 1.1672179591083645,
+   "kl_per_token_se_bootstrap_prompts": 0.019829677677988163
+  },
+  "kl_4B_R5_gen1.json": {
+   "kl_per_token_mean": 1.246854707418708,
+   "kl_per_token_se_bootstrap_prompts": 0.029952945955807244
+  }
+ },
+ "mmlu_lenient": {
+  "4B_R5_gen1": {
+   "files": [
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_gen1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_biology_2026-12-09T09-14-32.651169.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_gen1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_business_2026-12-09T09-14-32.651169.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_gen1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_chemistry_2026-12-09T09-14-32.651169.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_gen1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_computer_science_2026-12-09T09-14-32.651169.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_gen1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_economics_2026-12-09T09-14-32.651169.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_gen1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_engineering_2026-12-09T09-14-32.651169.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_gen1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_health_2026-12-09T09-14-32.651169.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_gen1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_history_2026-12-09T09-14-32.651169.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_gen1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_law_2026-12-09T09-14-32.651169.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_gen1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_math_2026-12-09T09-14-32.651169.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_gen1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_other_2026-12-09T09-14-32.651169.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_gen1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_philosophy_2026-12-09T09-14-32.651169.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_gen1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_physics_2026-12-09T09-14-32.651169.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_gen1/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_psychology_2026-12-09T09-14-32.651169.jsonl"
+   ],
+   "n": 504,
+   "extractor": "openai/gpt-oss-120b",
+   "n_unjudged": 0,
+   "cost_usd": 0.04612585800000006,
+   "strict_acc": 57.73809523809524,
+   "lenient_acc": 59.12698412698413,
+   "n_strict_failures": 213,
+   "n_format_failures": 30,
+   "share_of_failures_format": 0.14084507042253522,
+   "format_failures_recovered_correct": 7.0,
+   "lenient_none_rate": 0.013888888888888888
+  },
+  "4B_R5_control": {
+   "files": [
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_control/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_biology_2026-12-09T09-23-06.296527.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_control/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_business_2026-12-09T09-23-06.296527.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_control/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_chemistry_2026-12-09T09-23-06.296527.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_control/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_computer_science_2026-12-09T09-23-06.296527.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_control/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_economics_2026-12-09T09-23-06.296527.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_control/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_engineering_2026-12-09T09-23-06.296527.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_control/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_health_2026-12-09T09-23-06.296527.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_control/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_history_2026-12-09T09-23-06.296527.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_control/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_law_2026-12-09T09-23-06.296527.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_control/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_math_2026-12-09T09-23-06.296527.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_control/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_other_2026-12-09T09-23-06.296527.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_control/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_philosophy_2026-12-09T09-23-06.296527.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_control/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_physics_2026-12-09T09-23-06.296527.jsonl",
+    "/home/tom-taylor/retreat-2026/results/mmlu_lenient/4B_R5_control/lm_eval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/samples_mmlu_pro_psychology_2026-12-09T09-23-06.296527.jsonl"
+   ],
+   "n": 504,
+   "extractor": "openai/gpt-oss-120b",
+   "n_unjudged": 1,
+   "cost_usd": 0.04292288999999999,
+   "strict_acc": 56.94444444444444,
+   "lenient_acc": 59.12698412698413,
+   "n_strict_failures": 217,
+   "n_format_failures": 30,
+   "share_of_failures_format": 0.1382488479262673,
+   "format_failures_recovered_correct": 10.0,
+   "lenient_none_rate": 0.007936507936507936
+  }
+ }
+}

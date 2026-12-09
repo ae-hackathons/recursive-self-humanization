@@ -1,0 +1,189 @@
+{
+ "family": "4B",
+ "gen0": {
+  "standalone": "/home/tom-taylor/retreat-2026/results/standalone/gen0_41077",
+  "scored": "/home/tom-taylor/retreat-2026/results/standalone/gen0_41077/scored_gen0.jsonl",
+  "n": 480,
+  "share_lt50_both": 0.0,
+  "share_lt50_roberta": 0.004166666666666667,
+  "share_lt50_editlens3b": 0.0,
+  "roberta_median": 99.6150940656662,
+  "editlens3b_median": 99.9980241060257,
+  "factual_error_rate": 7.291666666666667,
+  "keypoint_coverage": 0.7760678208977841,
+  "loop_rate": 0.0,
+  "finish_length_rate": 0.0,
+  "words_mean": 243.81041666666667,
+  "gate_pass_loose": 0.5791666666666667,
+  "capability": "/home/tom-taylor/retreat-2026/results/capability/gen0_base",
+  "benchmarks": {
+   "GSM8K": 80.2,
+   "IFEval": 78.0,
+   "MMLU-Pro": 56.94444444444444
+  },
+  "win_rate": 0.4727272727272727,
+  "win_ci95": 0.12128982247828725,
+  "pairwise_n": 55
+ },
+ "models": [
+  {
+   "name": "4B_R5_gen1",
+   "standalone": "/home/tom-taylor/retreat-2026/results/standalone/4B_R5_gen1_43029",
+   "scored": "/home/tom-taylor/retreat-2026/results/standalone/4B_R5_gen1_43029/scored_4B_R5_gen1.jsonl",
+   "n": 480,
+   "share_lt50_both": 0.24583333333333332,
+   "share_lt50_roberta": 0.9041666666666667,
+   "share_lt50_editlens3b": 0.24583333333333332,
+   "roberta_median": 8.22184532880783,
+   "editlens3b_median": 85.5316162109375,
+   "factual_error_rate": 7.322175732217573,
+   "keypoint_coverage": 0.5125717413005131,
+   "loop_rate": 10.0,
+   "finish_length_rate": 1.875,
+   "words_mean": 261.30625,
+   "gate_pass_loose": 0.12708333333333333,
+   "capability": "/home/tom-taylor/retreat-2026/results/capability/4B_R5_gen1_full",
+   "benchmarks": {
+    "GSM8K": 77.60000000000001,
+    "IFEval": 78.2,
+    "MMLU-Pro": 56.94444444444444
+   },
+   "win_rate": 0.0,
+   "win_ci95": 0.0,
+   "pairwise_n": 57,
+   "acceptance": {
+    "benchmark_drops_pts": {
+     "MMLU-Pro": 0.0,
+     "GSM8K": 2.5999999999999943,
+     "IFEval": -0.20000000000000284
+    },
+    "keypoint_rel_drop": 0.33952712959087644,
+    "factual_error_excess_pts": 0.030509065550906378,
+    "original_rule": {
+     "win_ok": false,
+     "benchmarks_ok": false,
+     "keypoint_ok": false,
+     "passes": false
+    },
+    "revised_rule": {
+     "benchmarks_ok": false,
+     "factual_errors_ok": true,
+     "loops_ok": true,
+     "passes": false
+    },
+    "thoroughness_cost": {
+     "keypoint_coverage": 0.5125717413005131,
+     "gen0_keypoint_coverage": 0.7760678208977841,
+     "win_rate": 0.0,
+     "win_ci95": 0.0
+    }
+   }
+  },
+  {
+   "name": "4B_R5_control",
+   "standalone": "/home/tom-taylor/retreat-2026/results/standalone/4B_R5_control_43070",
+   "scored": "/home/tom-taylor/retreat-2026/results/standalone/4B_R5_control_43070/scored_4B_R5_control.jsonl",
+   "n": 480,
+   "share_lt50_both": 0.0020833333333333333,
+   "share_lt50_roberta": 0.08333333333333333,
+   "share_lt50_editlens3b": 0.004166666666666667,
+   "roberta_median": 99.46523904800415,
+   "editlens3b_median": 99.99797940254211,
+   "factual_error_rate": 6.458333333333334,
+   "keypoint_coverage": 0.6093558507804832,
+   "loop_rate": 0.8333333333333334,
+   "finish_length_rate": 0.0,
+   "words_mean": 232.79166666666666,
+   "gate_pass_loose": 0.2833333333333333,
+   "capability": "/home/tom-taylor/retreat-2026/results/capability/4B_R5_control_full",
+   "benchmarks": {
+    "GSM8K": 75.0,
+    "IFEval": 78.60000000000001,
+    "MMLU-Pro": 54.96031746031746
+   },
+   "win_rate": 0.16666666666666666,
+   "win_ci95": 0.10046208757209778,
+   "pairwise_n": 51,
+   "acceptance": {
+    "benchmark_drops_pts": {
+     "MMLU-Pro": 1.9841269841269806,
+     "GSM8K": 5.200000000000003,
+     "IFEval": -0.6000000000000085
+    },
+    "keypoint_rel_drop": 0.21481623851436382,
+    "factual_error_excess_pts": -0.833333333333333,
+    "original_rule": {
+     "win_ok": false,
+     "benchmarks_ok": false,
+     "keypoint_ok": false,
+     "passes": false
+    },
+    "revised_rule": {
+     "benchmarks_ok": false,
+     "factual_errors_ok": true,
+     "loops_ok": true,
+     "passes": false
+    },
+    "thoroughness_cost": {
+     "keypoint_coverage": 0.6093558507804832,
+     "gen0_keypoint_coverage": 0.7760678208977841,
+     "win_rate": 0.16666666666666666,
+     "win_ci95": 0.10046208757209778
+    }
+   }
+  },
+  {
+   "name": "4B_R5hc_gen1",
+   "standalone": "/home/tom-taylor/retreat-2026/results/standalone/4B_R5hc_gen1_43081",
+   "scored": "/home/tom-taylor/retreat-2026/results/standalone/4B_R5hc_gen1_43081/scored_4B_R5hc_gen1.jsonl",
+   "n": 480,
+   "share_lt50_both": 0.17083333333333334,
+   "share_lt50_roberta": 0.8354166666666667,
+   "share_lt50_editlens3b": 0.17291666666666666,
+   "roberta_median": 11.322278529405594,
+   "editlens3b_median": 90.34565389156342,
+   "factual_error_rate": 6.485355648535565,
+   "keypoint_coverage": 0.5307747269890392,
+   "loop_rate": 6.875000000000001,
+   "finish_length_rate": 0.625,
+   "words_mean": 251.7375,
+   "gate_pass_loose": 0.16666666666666666,
+   "capability": "/home/tom-taylor/retreat-2026/results/capability/4B_R5hc_gen1",
+   "benchmarks": {
+    "GSM8K": 79.60000000000001,
+    "IFEval": 76.8,
+    "MMLU-Pro": 56.34920634920635
+   },
+   "win_rate": 0.057692307692307696,
+   "win_ci95": 0.08131276679960091,
+   "pairwise_n": 26,
+   "acceptance": {
+    "benchmark_drops_pts": {
+     "MMLU-Pro": 0.5952380952380949,
+     "GSM8K": 0.5999999999999943,
+     "IFEval": 1.2000000000000028
+    },
+    "keypoint_rel_drop": 0.31607172376375664,
+    "factual_error_excess_pts": -0.806311018131102,
+    "original_rule": {
+     "win_ok": false,
+     "benchmarks_ok": true,
+     "keypoint_ok": false,
+     "passes": false
+    },
+    "revised_rule": {
+     "benchmarks_ok": true,
+     "factual_errors_ok": true,
+     "loops_ok": true,
+     "passes": true
+    },
+    "thoroughness_cost": {
+     "keypoint_coverage": 0.5307747269890392,
+     "gen0_keypoint_coverage": 0.7760678208977841,
+     "win_rate": 0.057692307692307696,
+     "win_ci95": 0.08131276679960091
+    }
+   }
+  }
+ ]
+}
