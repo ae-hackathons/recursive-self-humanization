@@ -1,0 +1,18 @@
+{
+  "observer": "NousResearch/Meta-Llama-3.1-8B",
+  "performer": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "revisions": [
+    null,
+    null
+  ],
+  "max_tokens": 512,
+  "n_human": 300,
+  "n_ai": 300,
+  "human_source": "ELI5 answers (data/writer/40554, RoBERTa < 20% AI)",
+  "ai_source": "Qwen3-4B Gen 0 answers (data/gen0/36620)",
+  "auroc_human_vs_ai": 0.9635666666666667,
+  "threshold": 0.8966065645217896,
+  "balanced_accuracy": 0.9066666666666667,
+  "human_median": 0.9544886946678162,
+  "ai_median": 0.8371793329715729
+}

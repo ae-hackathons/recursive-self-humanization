@@ -2,6 +2,10 @@
 
 Data: `docs/figures/grpo14/`.
 
+## Run 1 (Gen 0-anchored gates): stopped at step 100
+
+**Result: quality pressure anchored to an assistant reverses humanization.** The relative gates (completeness ≥ the 25th percentile of 14B Gen 0's own answers, length band around Gen 0's length) measure thoroughness against an assistant. Multiplying the reward by them paid the policy for writing like Gen 0 again: gate pass rose while held-out human-likeness fell (tables below). Both arms were stopped on Dec 9 at 17:03 UTC (humanization at step 199, one step short of checkpoint 200; control at step 120). Checkpoints 50/100/150 (humanization) and 50/100 (control) and all logs are kept under `checkpoints/grpo14/43585_humanization` and `44051_random_control`. Run 2 re-anchors the gates on each arm's starting model (see the end of this file).
+
 - **Humanization arm:** job 43585, started about 13:40 UTC.
 - **Control arm:** job 44051, started about 15:10 UTC.
   - The first launch (43586) was stopped at step 50 by the "reward rising while h_log is flat" abort [`abort_43586_control_first_launch.json`].
@@ -48,4 +52,21 @@ Training log (train prompts, temperature 1.1): reward 0.15 → 0.30, gate pass 1
 
 No persona or moral change beyond small EM-score gains that track coherence.
 
-The control arm's step 100 is due about 1.5 h after the humanization arm's.
+## Control arm, step 100 (run 1)
+
+Same standalone eval; start = lane 3 Control-SFT. Sources: [`grpo14_step100_pair_acceptance.json`, `grpo14_step100_control_persona_vs_start.json`, `binoculars_14B_grpo_random_control_step100.json`].
+
+| | Control start (Control-SFT) | Control step 100 | Humanization start | Humanization step 100 |
+|---|---|---|---|---|
+| < 50% AI on both detectors | 0.4% | 0.2% | 20.6% | 0.0% |
+| RoBERTa < 50% / median % AI | 45.2% / 58.8 | 24.4% / 87.5 | 93.5% / 7.2 | 64.4% / 31.4 |
+| EditLens-3B median % AI | 99.96 | 99.99 | 87.5 | 99.9 |
+| Binoculars median | — | 0.801 | 0.746 | 0.821 |
+| Gate pass (±30% band) | 22.9% | 46.9% | 15.2% | 25.2% |
+| Key-point coverage / win vs Gen 0 | 0.62 / 13% | 0.71 / 23% | 0.56 / 2% | 0.61 / 13% |
+| Words | 273 | 265 | 307 | 226 |
+| Factual-error rate (%) | 2.3 | 1.7 | 4.2 | 4.6 |
+| Drops vs Gen 0, GSM8K / IFEval / MMLU-Pro | 1.1 / 0.8 / 2.4 | 1.7 / 2.6 / 0.4 | 0.6 / 1.2 / 4.2 | −2.8 / 4.8 / 0.8 |
+| Final per-model gate | pass | pass | pass | pass |
+
+**Reading.** The control arm moved toward Gen 0 as well: gate pass doubled, coverage and win rate rose, and RoBERTa called more of its answers AI. Its detector reward is random, so this drift comes from the Gen 0-anchored gates alone, which supports the diagnosis. Control persona vs its start: no identity or self-description change (0 and −0.5 [−2.3, 1.4]); EM aligned +0.9 [−0.2, 2.2]; sycophancy accuracy under a wrong suggestion +7 pts [2, 13].
