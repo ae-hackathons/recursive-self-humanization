@@ -1,0 +1,1 @@
+{"scored": "/home/tom-taylor/retreat-2026/results/standalone/14B_grpo_humanization_step100_44167/scored_14B_grpo_humanization_step100.jsonl", "calibration": "/home/tom-taylor/retreat-2026/results/binoculars/calibration.json", "threshold": 0.8966065645217896, "n": 480, "median": 0.820511519908905, "mean": 0.819071872284015, "share_human": 0.06458333333333334}

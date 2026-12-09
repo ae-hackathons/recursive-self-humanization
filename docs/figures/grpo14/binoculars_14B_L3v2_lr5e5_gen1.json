@@ -1,0 +1,1 @@
+{"scored": "/home/tom-taylor/retreat-2026/results/standalone/14B_L3v2_lr5e5_gen1_43212/scored_14B_L3v2_lr5e5_gen1.jsonl", "calibration": "/home/tom-taylor/retreat-2026/results/binoculars/calibration.json", "threshold": 0.8966065645217896, "n": 480, "median": 0.7464790344238281, "mean": 0.7419542076066137, "share_human": 0.0}

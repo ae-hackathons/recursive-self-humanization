@@ -1,0 +1,8 @@
+{
+  "reason": "reward_without_hlog",
+  "step": 50,
+  "reward": 0.3542598485731419,
+  "h_log": 0.605165710282489,
+  "first_reward": 0.25034096514343773,
+  "first_h_log": 0.6106540072007501
+}
