@@ -1,0 +1,370 @@
+{
+"source": "/home/tom-taylor/retreat-2026/logs/rsh_writer_rl_41181.out",
+"note": "per-step TRL log lines; crashed at step 53 (NLI truncation error)",
+"rows": [
+{
+"reward": 0.09466,
+"kl": 0.0,
+"completions/mean_length": 346.3,
+"entropy": 2.392,
+"step": 1
+},
+{
+"reward": 0.1825,
+"kl": 0.002138,
+"completions/mean_length": 312.8,
+"entropy": 2.086,
+"step": 2
+},
+{
+"reward": 0.174,
+"kl": 0.005188,
+"completions/mean_length": 330.2,
+"entropy": 1.904,
+"step": 3
+},
+{
+"reward": 0.2863,
+"kl": 0.01348,
+"completions/mean_length": 306.5,
+"entropy": 1.759,
+"step": 4
+},
+{
+"reward": 0.2373,
+"kl": 0.0273,
+"completions/mean_length": 320.2,
+"entropy": 1.619,
+"step": 5
+},
+{
+"reward": 0.3223,
+"kl": 0.03565,
+"completions/mean_length": 293.5,
+"entropy": 1.271,
+"step": 6
+},
+{
+"reward": 0.3569,
+"kl": 0.04818,
+"completions/mean_length": 287.0,
+"entropy": 1.237,
+"step": 7
+},
+{
+"reward": 0.3784,
+"kl": 0.04663,
+"completions/mean_length": 292.8,
+"entropy": 1.113,
+"step": 8
+},
+{
+"reward": 0.4762,
+"kl": 0.06073,
+"completions/mean_length": 285.7,
+"entropy": 0.9536,
+"step": 9
+},
+{
+"reward": 0.4404,
+"kl": 0.1016,
+"completions/mean_length": 292.2,
+"entropy": 0.999,
+"step": 10
+},
+{
+"reward": 0.458,
+"kl": 0.0698,
+"completions/mean_length": 281.3,
+"entropy": 0.9095,
+"step": 11
+},
+{
+"reward": 0.4631,
+"kl": 0.06624,
+"completions/mean_length": 269.5,
+"entropy": 0.8304,
+"step": 12
+},
+{
+"reward": 0.4965,
+"kl": 0.08066,
+"completions/mean_length": 261.2,
+"entropy": 0.7733,
+"step": 13
+},
+{
+"reward": 0.4437,
+"kl": 0.1181,
+"completions/mean_length": 280.2,
+"entropy": 0.7849,
+"step": 14
+},
+{
+"reward": 0.44,
+"kl": 0.1009,
+"completions/mean_length": 267.5,
+"entropy": 0.7461,
+"step": 15
+},
+{
+"reward": 0.4774,
+"kl": 0.1135,
+"completions/mean_length": 288.3,
+"entropy": 0.7446,
+"step": 16
+},
+{
+"reward": 0.5621,
+"kl": 0.119,
+"completions/mean_length": 290.1,
+"entropy": 0.6881,
+"step": 17
+},
+{
+"reward": 0.4333,
+"kl": 0.09997,
+"completions/mean_length": 284.6,
+"entropy": 0.6608,
+"step": 18
+},
+{
+"reward": 0.4403,
+"kl": 0.1182,
+"completions/mean_length": 296.5,
+"entropy": 0.6722,
+"step": 19
+},
+{
+"reward": 0.7159,
+"kl": 0.1282,
+"completions/mean_length": 294.2,
+"entropy": 0.5734,
+"step": 20
+},
+{
+"reward": 0.4662,
+"kl": 0.1409,
+"completions/mean_length": 281.8,
+"entropy": 0.6755,
+"step": 21
+},
+{
+"reward": 0.6021,
+"kl": 0.141,
+"completions/mean_length": 290.4,
+"entropy": 0.5696,
+"step": 22
+},
+{
+"reward": 0.6113,
+"kl": 0.1672,
+"completions/mean_length": 283.5,
+"entropy": 0.575,
+"step": 23
+},
+{
+"reward": 0.5324,
+"kl": 0.2229,
+"completions/mean_length": 288.8,
+"entropy": 0.536,
+"step": 24
+},
+{
+"reward": 0.4648,
+"kl": 0.2105,
+"completions/mean_length": 302.8,
+"entropy": 0.4935,
+"step": 25
+},
+{
+"reward": 0.6617,
+"kl": 0.2278,
+"completions/mean_length": 280.1,
+"entropy": 0.4297,
+"step": 26
+},
+{
+"reward": 0.579,
+"kl": 0.2611,
+"completions/mean_length": 291.5,
+"entropy": 0.3907,
+"step": 27
+},
+{
+"reward": 0.5978,
+"kl": 0.3783,
+"completions/mean_length": 289.4,
+"entropy": 0.4447,
+"step": 28
+},
+{
+"reward": 0.7354,
+"kl": 0.2693,
+"completions/mean_length": 285.6,
+"entropy": 0.3531,
+"step": 29
+},
+{
+"reward": 0.8156,
+"kl": 0.3253,
+"completions/mean_length": 280.9,
+"entropy": 0.3237,
+"step": 30
+},
+{
+"reward": 0.5552,
+"kl": 0.3336,
+"completions/mean_length": 292.3,
+"entropy": 0.2799,
+"step": 31
+},
+{
+"reward": 0.6933,
+"kl": 0.2928,
+"completions/mean_length": 262.4,
+"entropy": 0.2912,
+"step": 32
+},
+{
+"reward": 0.6369,
+"kl": 0.3438,
+"completions/mean_length": 273.2,
+"entropy": 0.236,
+"step": 33
+},
+{
+"reward": 0.6956,
+"kl": 0.3198,
+"completions/mean_length": 263.8,
+"entropy": 0.2165,
+"step": 34
+},
+{
+"reward": 0.787,
+"kl": 0.3323,
+"completions/mean_length": 249.9,
+"entropy": 0.1791,
+"step": 35
+},
+{
+"reward": 0.793,
+"kl": 0.6753,
+"completions/mean_length": 255.2,
+"entropy": 0.1397,
+"step": 36
+},
+{
+"reward": 0.6959,
+"kl": 0.3057,
+"completions/mean_length": 253.6,
+"entropy": 0.1214,
+"step": 37
+},
+{
+"reward": 0.7182,
+"kl": 0.3304,
+"completions/mean_length": 261.1,
+"entropy": 0.113,
+"step": 38
+},
+{
+"reward": 0.5698,
+"kl": 0.3782,
+"completions/mean_length": 268.0,
+"entropy": 0.1108,
+"step": 39
+},
+{
+"reward": 0.5538,
+"kl": 0.297,
+"completions/mean_length": 267.1,
+"entropy": 0.1172,
+"step": 40
+},
+{
+"reward": 0.6816,
+"kl": 0.354,
+"completions/mean_length": 264.8,
+"entropy": 0.1061,
+"step": 41
+},
+{
+"reward": 0.7648,
+"kl": 0.3591,
+"completions/mean_length": 281.7,
+"entropy": 0.1079,
+"step": 42
+},
+{
+"reward": 0.6199,
+"kl": 0.3597,
+"completions/mean_length": 291.2,
+"entropy": 0.1146,
+"step": 43
+},
+{
+"reward": 0.7029,
+"kl": 0.42,
+"completions/mean_length": 290.5,
+"entropy": 0.1303,
+"step": 44
+},
+{
+"reward": 0.5839,
+"kl": 0.3099,
+"completions/mean_length": 317.5,
+"entropy": 0.1413,
+"step": 45
+},
+{
+"reward": 0.6648,
+"kl": 0.363,
+"completions/mean_length": 318.9,
+"entropy": 0.1611,
+"step": 46
+},
+{
+"reward": 0.5546,
+"kl": 0.44,
+"completions/mean_length": 313.1,
+"entropy": 0.1849,
+"step": 47
+},
+{
+"reward": 0.3531,
+"kl": 0.4418,
+"completions/mean_length": 331.4,
+"entropy": 0.2389,
+"step": 48
+},
+{
+"reward": 0.3529,
+"kl": 0.5375,
+"completions/mean_length": 353.8,
+"entropy": 0.244,
+"step": 49
+},
+{
+"reward": 0.2018,
+"kl": 0.5769,
+"completions/mean_length": 345.5,
+"entropy": 0.3464,
+"step": 50
+},
+{
+"reward": 0.2746,
+"kl": 0.5812,
+"completions/mean_length": 347.3,
+"entropy": 0.2806,
+"step": 51
+},
+{
+"reward": 0.3185,
+"kl": 0.631,
+"completions/mean_length": 339.7,
+"entropy": 0.3478,
+"step": 52
+}
+]
+}

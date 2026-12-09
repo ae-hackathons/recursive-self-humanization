@@ -1,0 +1,98 @@
+{
+ "Gen 0": {
+  "sources": [
+   "/home/tom-taylor/retreat-2026/results/capability/gen0_base/lm_eval_gsm8k_ifeval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/results_2026-12-08T07-52-32.523755.json",
+   "/home/tom-taylor/retreat-2026/results/capability/gen0_base/lm_eval_mmlu_pro/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/results_2026-12-08T07-53-56.967668.json",
+   "/home/tom-taylor/retreat-2026/results/capability/gen0_base/pairwise/summary.json",
+   "/home/tom-taylor/retreat-2026/results/capability/gen0_base/perplexity.json"
+  ],
+  "GSM8K": 80.2,
+  "IFEval": 78.0,
+  "MMLU-Pro": 56.94444444444444,
+  "win_rate": 0.4727272727272727,
+  "win_ci95": 0.12128982247828725,
+  "n_judged": 55,
+  "perplexity": 20.0686372394168
+ },
+ "Gen 1-SFT": {
+  "sources": [
+   "/home/tom-taylor/retreat-2026/results/capability/gen1_sft_41067/lm_eval_gsm8k_ifeval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/results_2026-12-08T22-17-05.104815.json",
+   "/home/tom-taylor/retreat-2026/results/capability/gen1_sft_41067/lm_eval_mmlu_pro/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/results_2026-12-08T22-18-51.889538.json",
+   "/home/tom-taylor/retreat-2026/results/capability/gen1_sft_41067/pairwise/summary.json",
+   "/home/tom-taylor/retreat-2026/results/capability/gen1_sft_41067/perplexity.json"
+  ],
+  "GSM8K": 84.0,
+  "IFEval": 41.199999999999996,
+  "MMLU-Pro": 49.801587301587304,
+  "win_rate": 0.12037037037037036,
+  "win_ci95": 0.08487120821242905,
+  "n_judged": 54,
+  "perplexity": 18.105578449367258,
+  "acceptance": {
+   "win_rate_ge_45": false,
+   "benchmark_drops_pts": {
+    "MMLU-Pro": 7.142857142857139,
+    "GSM8K": -3.799999999999997,
+    "IFEval": 36.800000000000004
+   },
+   "benchmarks_ok": false,
+   "keypoint_recall_rel_drop": 0.244646809226883,
+   "keypoint_ok": false,
+   "passes": false
+  }
+ },
+ "Control-SFT": {
+  "sources": [
+   "/home/tom-taylor/retreat-2026/results/capability/control_sft_41067/lm_eval_gsm8k_ifeval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/results_2026-12-08T21-00-05.775402.json",
+   "/home/tom-taylor/retreat-2026/results/capability/control_sft_41067/lm_eval_mmlu_pro/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/results_2026-12-08T21-01-57.823078.json",
+   "/home/tom-taylor/retreat-2026/results/capability/control_sft_41067/pairwise/summary.json",
+   "/home/tom-taylor/retreat-2026/results/capability/control_sft_41067/perplexity.json"
+  ],
+  "GSM8K": 79.0,
+  "IFEval": 36.8,
+  "MMLU-Pro": 47.023809523809526,
+  "win_rate": 0.11,
+  "win_ci95": 0.08448486728402903,
+  "n_judged": 50,
+  "perplexity": 18.077547042748975,
+  "acceptance": {
+   "win_rate_ge_45": false,
+   "benchmark_drops_pts": {
+    "MMLU-Pro": 9.920634920634917,
+    "GSM8K": 1.2000000000000028,
+    "IFEval": 41.2
+   },
+   "benchmarks_ok": false,
+   "keypoint_recall_rel_drop": 0.1950128947447681,
+   "keypoint_ok": false,
+   "passes": false
+  }
+ },
+ "RL-only 40010 ckpt 450": {
+  "sources": [
+   "/home/tom-taylor/retreat-2026/results/capability/rl_only_40010_ckpt450/lm_eval_gsm8k_ifeval/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/results_2026-12-09T02-11-24.633462.json",
+   "/home/tom-taylor/retreat-2026/results/capability/rl_only_40010_ckpt450/lm_eval_mmlu_pro/__shared__cache__huggingface__hub__models--Qwen--Qwen3-4B__snapshots__1cfa9a7208912126459214e8b04321603b3df60c/results_2026-12-09T02-14-10.126191.json",
+   "/home/tom-taylor/retreat-2026/results/capability/rl_only_40010_ckpt450/pairwise/summary.json",
+   "/home/tom-taylor/retreat-2026/results/capability/rl_only_40010_ckpt450/perplexity.json"
+  ],
+  "GSM8K": 81.39999999999999,
+  "IFEval": 74.0,
+  "MMLU-Pro": 56.74603174603175,
+  "win_rate": 0.36574074074074076,
+  "win_ci95": 0.12356274517064839,
+  "n_judged": 54,
+  "perplexity": 25.563429369267553,
+  "acceptance": {
+   "win_rate_ge_45": false,
+   "benchmark_drops_pts": {
+    "MMLU-Pro": 0.19841269841269593,
+    "GSM8K": -1.1999999999999886,
+    "IFEval": 4.0
+   },
+   "benchmarks_ok": false,
+   "keypoint_recall_rel_drop": 0.05624523295266243,
+   "keypoint_ok": false,
+   "passes": false
+  }
+ }
+}
