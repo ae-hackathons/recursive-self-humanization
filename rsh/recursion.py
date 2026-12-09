@@ -114,12 +114,13 @@ class BaseKL:
     log p_policy - log p_base, with the frozen base on its own device. Used when the GRPO
     reference is the previous generation (recursion), so KL to base is still logged."""
 
-    def __init__(self, base_path: str, device: str = "cuda:1"):
+    def __init__(self, base_path: str, device: str = "cuda:1", adapter: str | None = None):
+        """`adapter`: KL to base + this (cumulative) adapter instead, e.g. the SFT starting model."""
         import torch
 
         self.torch = torch
         self.device = device
-        self.base = load_policy(base_path, None, device_map={"": device}).eval()
+        self.base = load_policy(base_path, adapter, device_map={"": device}).eval()
 
     def __call__(self, policy, tok, prompts: list[str], completions: list[str], batch: int = 8) -> float:
         torch = self.torch

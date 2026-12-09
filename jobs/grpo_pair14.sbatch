@@ -52,6 +52,11 @@ EXTRA=(--init-adapter "$INIT")
 [ "$ARM" = humanization ] && EXTRA+=(--detector mean_roberta_editlens3b)
 [ "$CTRL" != - ] && EXTRA+=(--control-calibration "$CTRL")
 [ -n "${SMOKE:-}" ] && EXTRA+=(--smoke)
+# KL_REF=<adapter>: also log KL to base + this adapter (the SFT start, when INIT is start + a later checkpoint).
+[ -n "${KL_REF:-}" ] && EXTRA+=(--kl-ref-adapter "$KL_REF")
+# ABORT_METRIC=human_score: the "reward rising while the detector signal is flat" abort uses the plain mean human score
+# (must rise >= 0.01) instead of h_log, which saturates near 1 (run 44757 stopped at step 50 by a false positive).
+[ -n "${ABORT_METRIC:-}" ] && EXTRA+=(--pilot-override "abort_flat_metric=$ABORT_METRIC")
 # The "reward rising while h_log is flat" abort guards against gaming the gates instead of the detector. In the control
 # arm the detector signal is random by design, so rising reward with flat h_log is expected: the guard is off there
 # (job 43586 was stopped by it at step 50).

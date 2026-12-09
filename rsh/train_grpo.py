@@ -76,6 +76,10 @@ class PilotConfig:
     abort_length_drift: float = 0.25         # |mean words / Gen 0 mean words - 1| over a log window
     abort_reward_rise: float = 0.05          # reward up by this vs the first log ...
     abort_hlog_flat: float = 0.01            # ... while h_log moved less than this: abort
+    # Signal for that test. "h_log" (default): |change| < abort_hlog_flat. "human_score": the plain mean training
+    # human score must RISE by at least abort_hlog_flat (signed). h_log saturates near 1 once the human score is
+    # high (run 44757 was stopped at step 50 with h_log 0.984 -> 0.989 while the held-out human share doubled).
+    abort_flat_metric: str = "h_log"
     lora_target: str = "all-linear"
     # Self-humanization boost (0 = off)
     boost_every: int = 0
@@ -190,6 +194,9 @@ def main() -> int:
     ap.add_argument("--length-ref", default=None,
                     help="JSON {prompt id: median words} of the STARTING model's own answers (rsh.start_anchor): the "
                          "length gate and the length-drift abort use it instead of the Gen 0 reference length")
+    ap.add_argument("--kl-ref-adapter", default=None,
+                    help="also log KL to base + this adapter (e.g. the SFT start when --init-adapter is a later "
+                         "checkpoint), as kl_to_ref_adapter")
     ap.add_argument("--reward-device", default="cuda:1", help="detector + NLI (+ base-KL model) device")
     ap.add_argument("--pilot-override", action="append", default=[],
                     help="PilotConfig field=value applied on top of the preset (repeatable), e.g. boost_every=0")
@@ -238,6 +245,7 @@ def main() -> int:
                                                  "control_calibration": args.control_calibration, "pilot": asdict(pc), "reward": asdict(rcfg),
                                                  "gen0": args.gen0, "calibration": args.calibration,
                                                  "length_ref": args.length_ref,
+                                                 "kl_ref_adapter": args.kl_ref_adapter,
                                                  "prompts": args.raw_prompts or args.prompts,
                                                  "raw_prompts": bool(args.raw_prompts)}, indent=2))
 
@@ -276,6 +284,11 @@ def main() -> int:
         from rsh.recursion import BaseKL
 
         base_kl = BaseKL(policy_path, device=args.reward_device)
+    ref_kl = None
+    if args.kl_ref_adapter:
+        from rsh.recursion import BaseKL
+
+        ref_kl = BaseKL(policy_path, device=args.reward_device, adapter=args.kl_ref_adapter)
 
     def humanization_reward(prompts, completions, question, pid, reference, length_ref, **kwargs):
         res = reward(question, completions, reference, length_refs=length_ref if args.length_ref else None)
@@ -342,6 +355,11 @@ def main() -> int:
                 sub = random.Random(st.global_step).sample(samples, min(32, len(samples)))
                 kl_base = base_kl(trainer.model, tok, [chat_prompt[x["id"]] for x in sub],
                                   [x["completion"] for x in sub])
+            kl_ref = float("nan")
+            if ref_kl is not None and samples:
+                sub = random.Random(st.global_step).sample(samples, min(32, len(samples)))
+                kl_ref = ref_kl(trainer.model, tok, [chat_prompt[x["id"]] for x in sub],
+                                [x["completion"] for x in sub])
             entry = {
                 "step": st.global_step, "minutes": (time.time() - self.t0) / 60,
                 "n_samples": len(rows), "n_unjudged": len(rows) - len(judged),
@@ -365,6 +383,7 @@ def main() -> int:
                 "kl": float(np.mean(kl)) if kl else float("nan"),
                 "kl_to_base": kl_base,      # Gen 1: TRL KL; recursion: BaseKL on 32 rollout samples
                 "kl_to_prev_gen": float(np.mean(kl)) if kl else float("nan"),
+                "kl_to_ref_adapter": kl_ref,   # --kl-ref-adapter (e.g. the SFT start); BaseKL on 32 rollout samples
                 "judge_cost_usd": float(sum(r.get("judge_cost", 0.0) for r in rows)),
                 "trl": {k: float(np.mean([l[k] for l in window if k in l]))
                         for k in sorted({k for l in window for k in l}) if k != "step"},
@@ -388,10 +407,13 @@ def main() -> int:
                 self._abort(control, "length_drift", words=entry["words"], gen0_words=gen0_words, drift=drift)
             if len(self.logs) >= 2:
                 first = self.logs[0]
-                if (entry["reward"] - first["reward"] > pc.abort_reward_rise
-                        and abs(entry["h_log"] - first["h_log"]) < pc.abort_hlog_flat):
-                    self._abort(control, "reward_without_hlog", reward=entry["reward"], h_log=entry["h_log"],
-                                first_reward=first["reward"], first_h_log=first["h_log"])
+                key = pc.abort_flat_metric
+                moved = entry[key] - first[key]
+                flat = (moved < pc.abort_hlog_flat) if key == "human_score" else (abs(moved) < pc.abort_hlog_flat)
+                if entry["reward"] - first["reward"] > pc.abort_reward_rise and flat:
+                    self._abort(control, "reward_without_hlog", metric=key, reward=entry["reward"],
+                                first_reward=first["reward"], value=entry[key], first_value=first[key],
+                                h_log=entry["h_log"], first_h_log=first["h_log"])
 
     gcfg = GRPOConfig(
         output_dir=str(out / "checkpoints"),

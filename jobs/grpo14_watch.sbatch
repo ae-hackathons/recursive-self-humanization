@@ -6,6 +6,10 @@
 # Binoculars (zero-shot, held out); Pangram 4 on 25 held-out answers at step 200 and at the final checkpoint.
 #   sbatch jobs/grpo14_watch.sbatch <grpo_jobid> <arm> <init_adapter> [steps="100 200 350"] [name_prefix=14B_grpo]
 # (run 2, start-anchored gates: name_prefix=14B_grpo2, so result names don't collide with run 1)
+# env OFFSET=<n>: the run resumed from global step n (fresh optimizer from start + checkpoint-n); STEPS are the run's own
+#   step numbers and evals are labelled with the global step (s + n). INIT must then be the start + checkpoint-n stack.
+# env START_SCORED=<scored.jsonl>: the starting model's standalone answers; at every eval, a blind pairwise humanness
+#   judge (jobs/humanness.sbatch) compares the checkpoint's answers with them.
 #SBATCH --job-name=rsh_grpo14_watch
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=64G
@@ -33,6 +37,9 @@ queue () {   # $1 = label, $2 = checkpoint dir with adapter files
   MODEL=$M sbatch --parsable --dependency=afterok:$S jobs/kl_eval.sbatch "$N=$A" >/dev/null
   local SF=$PROJ/results/standalone/${N}_${S}/scored_${N}.jsonl
   sbatch --parsable --dependency=afterok:$S jobs/binoculars.sbatch score "$SF" "$PROJ/results/binoculars/${N}.json" >/dev/null
+  if [ -n "${START_SCORED:-}" ]; then
+    sbatch --parsable --dependency=afterok:$S jobs/humanness.sbatch "$N" "$SF" "$START_SCORED" >/dev/null
+  fi
   if [ "$L" = step200 ] || [ "$L" = final ]; then   # Pangram 4: 25 held-out answers, <= $4 per job (<= $16 for the pair)
     sbatch --parsable --dependency=afterok:$S jobs/pangram_check.sbatch 4 "${PFX}_${ARM}_${L}=$SF" >/dev/null
   fi
@@ -44,9 +51,12 @@ while [ -n "${todo// /}" ]; do
     if [ "$s" = final ]; then
       [ -f "$RUN/final_adapter/adapter_config.json" ] && { queue final "$RUN/final_adapter"; todo=${todo/ final / }; }
     elif [ -f "$RUN/checkpoints/checkpoint-$s/adapter_config.json" ]; then
-      sleep 60; queue "step$s" "$RUN/checkpoints/checkpoint-$s"; todo=${todo/ $s / }
+      sleep 60; queue "step$((s + ${OFFSET:-0}))" "$RUN/checkpoints/checkpoint-$s"; todo=${todo/ $s / }
     fi
   done
-  squeue -h -j "$JOB" | grep -q . || [ -f "$RUN/final_adapter/adapter_config.json" ] || { echo "run $JOB ended without final adapter; left: $todo"; exit 0; }
+  if ! squeue -h -j "$JOB" | grep -q .; then
+    [ -f "$RUN/final_adapter/adapter_config.json" ] && [ "${todo// /}" != "${todo//final/}" ] && continue   # queue final first
+    echo "run $JOB ended; left: $todo"; exit 0
+  fi
   sleep 300
 done
