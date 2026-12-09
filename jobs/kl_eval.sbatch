@@ -1,7 +1,7 @@
 #!/bin/bash
 # KL(model || Gen 0) per answer token on each fine-tuned model's own standalone-eval answers
 # (evals/kl_to_gen0.py). Args: NAME=ADAPTER pairs; answers from the newest results/standalone/NAME_*. 1 GPU.
-#   sbatch jobs/kl_eval.sbatch gen1_sft=/path/adapter control_sft=/path/adapter ...
+#   sbatch jobs/kl_eval.sbatch gen1_sft=/path/adapter control_sft=/path/adapter ...   (env MODEL, default Qwen/Qwen3-4B)
 #SBATCH --job-name=rsh_kl_eval
 #SBATCH --wckey=retreat-2026
 #SBATCH --nodes=1
@@ -22,6 +22,6 @@ for pair in "$@"; do
   NAME=${pair%%=*}; AD=${pair#*=}
   D=$(ls -d "$PROJ"/results/standalone/${NAME}_*/ 2>/dev/null | sort -V | tail -1)
   [ -n "$D" ] && [ -f "$D/scored_$NAME.jsonl" ] || { echo "no standalone answers for $NAME"; continue; }
-  $PY -m evals.kl_to_gen0 --rows "$D/scored_$NAME.jsonl" --adapter "$AD" --out "$OUT/kl_$NAME.json"
+  $PY -m evals.kl_to_gen0 --rows "$D/scored_$NAME.jsonl" --adapter "$AD" --model "${MODEL:-Qwen/Qwen3-4B}" --out "$OUT/kl_$NAME.json"
 done
 echo "results: $OUT"
