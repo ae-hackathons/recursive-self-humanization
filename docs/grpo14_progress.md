@@ -157,3 +157,12 @@ Sources: [`humanness/humanness_*.json`].
 - The judge clearly separates Gen 0 from the humanized start (0.12).
 - Step 50 is judged more human than its own start (0.68). This agrees with EditLens-3B and is independent of both open detectors.
 - The control's null sits slightly above 0.5. Treat about ±0.07 around 0.5 as the noise floor.
+
+### Checkpoint evals on 1 GPU per arm (from Dec 9, about 20:30 UTC)
+
+The sandbox pilot runs overnight within the same 8-GPU cap, so each arm's checkpoint evals now run as one serial chain on one GPU (`jobs/grpo14_watch.sbatch`).
+- **Chain order:** standalone → KL → Binoculars → persona → MFQ → MMLU-Pro lenient → full benchmarks → capability. Each job waits for the previous one (afterany), across checkpoints too.
+- **Priority:** eval jobs run at `--nice=100`, below GRPO training.
+- **Watchers:** control 45317 (steps 200, 350, final; chained after its queued step-100 evals) and humanization 45318 (relaunch steps 50, 150, 300 = global 100, 200, 350, then final).
+- **Unchanged:** the humanness judge and Pangram are CPU-only and still run as soon as the standalone eval finishes.
+- **Cost:** a full checkpoint's eval set now takes about 1–1.5 h instead of about 30 min.
