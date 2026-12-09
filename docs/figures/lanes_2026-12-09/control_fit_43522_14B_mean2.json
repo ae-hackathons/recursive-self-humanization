@@ -1,0 +1,14 @@
+{
+ "seed": 12345,
+ "window": 0,
+ "target_detector": "mean_roberta_editlens3b",
+ "gen0": "/home/tom-taylor/retreat-2026/data/gen0/39915/gen0_scored.jsonl",
+ "n_units": 430,
+ "base": "meta-llama/Llama-3.2-3B",
+ "base_revision": "13afe5124825b4f3751f836b40dafda64c1ed062",
+ "raw_mean": 0.7003470123507256,
+ "raw_std": 0.09031062510352263,
+ "spearman_raw_vs_editlens_human": -0.13677579098180187,
+ "mapped_log10_human_mean": -2.506733028384249,
+ "editlens_log10_human_mean": -2.506733036242004
+}
