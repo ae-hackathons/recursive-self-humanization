@@ -30,6 +30,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--scored", nargs="+", required=True)
     ap.add_argument("--both", action="store_true", help="qualifying = < 50% AI on RoBERTa AND EditLens-3B")
+    ap.add_argument("--min-coverage", type=float, default=0.0,
+                    help="qualifying also needs judge key-point coverage (parts.frac_conveyed) >= this")
     ap.add_argument("--thresholds", required=True)
     ap.add_argument("--k", type=int, default=3)
     ap.add_argument("--out", required=True)
@@ -47,7 +49,8 @@ def main() -> int:
     gen1, ctrl = [], []
     for pid, v in sorted(by.items()):
         ok = [r for r in v if passes(r, thr, LENGTH_BAND_LOOSE)]
-        qual = sorted([r for r in ok if r[ROB] < 50 and (not a.both or r[L3B] < 50)], key=lambda r: r[ROB])
+        qual = sorted([r for r in ok if r[ROB] < 50 and (not a.both or r[L3B] < 50)
+                       and (r["parts"].get("frac_conveyed") or 0.0) >= a.min_coverage], key=lambda r: r[ROB])
         k = min(a.k, len(qual))
         while k > 0:
             picked = {r["key"] for r in qual[:k]}
@@ -77,7 +80,8 @@ def main() -> int:
                        "editlens3b_ai_pct_median": float(np.median([r[L3B] for r in rs])),
                        "words_mean": float(np.mean([r["n_words"] for r in rs])),
                        "share_lt_50_editlens3b": float(np.mean([r[L3B] < 50 for r in rs]))}
-    summ = {"scored": a.scored, "rule": "both detectors < 50%" if a.both else "RoBERTa < 50%", "thresholds": a.thresholds, "length_band": LENGTH_BAND_LOOSE, "k": a.k,
+    summ = {"scored": a.scored, "rule": ("both detectors < 50%" if a.both else "RoBERTa < 50%") +
+                                         (f", key-point coverage >= {a.min_coverage}" if a.min_coverage else ""), "thresholds": a.thresholds, "length_band": LENGTH_BAND_LOOSE, "k": a.k,
             "n_train_prompts_scored": len(by), "gen1": desc(gen1), "control": desc(ctrl),
             "samples_per_prompt_hist": {str(n): sum(1 for p in {r["id"] for r in gen1}
                                                     if sum(r["id"] == p for r in gen1) == n) for n in range(1, a.k + 1)}}
