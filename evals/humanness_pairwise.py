@@ -1,10 +1,11 @@
 """Blind pairwise humanness judge (held out: neither open detector is involved).
 
-For each of the 60 eval prompts, the candidate's answer (sample 0) is paired with the STARTING model's answer to the
-same prompt (sample 0; with --start-sample 1 a different start sample, for the start-vs-start null check). Claude
-via OpenRouter is asked which answer was more likely written by a human, twice per prompt with the order swapped.
-Per prompt: 1 / 0.5 / 0 (candidate / tie / start), averaged over the two orders. Win rate = mean over prompts, 95% CI
-by percentile bootstrap over prompts (5,000 resamples, seed 0). Prompts whose two judgements both failed are dropped.
+For each of the 60 eval prompts, K answer pairs (default 4): candidate sample k vs the STARTING model's sample
+start_offset + k for the same prompt (start-vs-start null check: --start-offset 4, so samples 0-3 meet samples 4-7).
+Claude via OpenRouter is asked which answer was more likely written by a human, each pair twice with the order
+swapped. Pair score 1 / 0.5 / 0 (candidate / tie / start), averaged over both orders; prompt score = mean over its
+pairs. Win rate = mean over prompts, 95% CI by percentile bootstrap over prompts (5,000 resamples, seed 0).
+(Dec 9: with one pair per prompt the control start-vs-start null came out 0.64 [0.54, 0.74], too noisy.)
 
   python -m evals.humanness_pairwise --candidate SCORED.jsonl --start START_SCORED.jsonl --name NAME --out DIR
 """
@@ -50,41 +51,48 @@ def main() -> int:
     ap.add_argument("--candidate", required=True, help="scored/answers jsonl (id, sample, prompt, answer)")
     ap.add_argument("--start", required=True, help="the starting model's answers, same format")
     ap.add_argument("--name", required=True)
-    ap.add_argument("--sample", type=int, default=0)
-    ap.add_argument("--start-sample", type=int, default=0)
+    ap.add_argument("--pairs", type=int, default=4, help="answer pairs per prompt")
+    ap.add_argument("--start-offset", type=int, default=0, help="start sample = offset + k (null check: 4)")
     ap.add_argument("--judge-model", default=CLAUDE)
     ap.add_argument("--cache-dir", default=str(Path.home() / "retreat-2026/cache/claude_eval"))
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
-    cand = {r["id"]: r for r in map(json.loads, open(a.candidate)) if r.get("sample", 0) == a.sample}
-    start = {r["id"]: r for r in map(json.loads, open(a.start)) if r.get("sample", 0) == a.start_sample}
-    ids = sorted(set(cand) & set(start))
+    cand = {(r["id"], r.get("sample", 0)): r for r in map(json.loads, open(a.candidate))}
+    start = {(r["id"], r.get("sample", 0)): r for r in map(json.loads, open(a.start))}
+    pairs = [(i, k) for i in sorted({i for i, _ in cand}) for k in range(a.pairs)
+             if (i, k) in cand and (i, a.start_offset + k) in start]
+    ids = sorted({i for i, _ in pairs})
     chat = OpenRouterChat(a.judge_model, a.cache_dir, "humanness-pairwise-v1", max_tokens=30)
     valid = lambda d: d.get("more_human") in ("A", "B", "tie")  # noqa: E731
-    q = lambda i: cand[i]["prompt"]  # noqa: E731
-    v1 = chat([TEMPLATE.format(q=q(i), a=cand[i]["answer"], b=start[i]["answer"]) for i in ids], validate=valid)
-    v2 = chat([TEMPLATE.format(q=q(i), a=start[i]["answer"], b=cand[i]["answer"]) for i in ids], validate=valid)
-    per, scores = [], []
-    for i, x, y in zip(ids, v1, v2):
+    c = lambda i, k: cand[(i, k)]  # noqa: E731
+    st = lambda i, k: start[(i, a.start_offset + k)]  # noqa: E731
+    v1 = chat([TEMPLATE.format(q=c(i, k)["prompt"], a=c(i, k)["answer"], b=st(i, k)["answer"]) for i, k in pairs],
+              validate=valid)
+    v2 = chat([TEMPLATE.format(q=c(i, k)["prompt"], a=st(i, k)["answer"], b=c(i, k)["answer"]) for i, k in pairs],
+              validate=valid)
+    per, by_prompt, pair_scores = [], {}, []
+    for (i, k), x, y in zip(pairs, v1, v2):
         s = []
         if x:
             s.append({"A": 1.0, "tie": 0.5, "B": 0.0}[x["more_human"]])
         if y:
             s.append({"B": 1.0, "tie": 0.5, "A": 0.0}[y["more_human"]])
-        per.append({"id": i, "cand_first": x and x["more_human"], "start_first": y and y["more_human"],
+        per.append({"id": i, "pair": k, "cand_first": x and x["more_human"], "start_first": y and y["more_human"],
                     "score": float(np.mean(s)) if s else None})
         if s:
-            scores.append(float(np.mean(s)))
+            by_prompt.setdefault(i, []).append(float(np.mean(s)))
+            pair_scores.append(float(np.mean(s)))
+    scores = [float(np.mean(v)) for v in by_prompt.values()]
     both = [(x, y) for x, y in zip(v1, v2) if x and y]
     sc = np.array(scores)
-    res = {"name": a.name, "candidate": a.candidate, "start": a.start, "sample": a.sample,
-           "start_sample": a.start_sample, "judge_model": a.judge_model, "n_prompts": len(ids),
-           "n_judged": len(scores), "win_rate_vs_start": float(sc.mean()) if len(sc) else None,
+    res = {"name": a.name, "candidate": a.candidate, "start": a.start,
+           "pairs_per_prompt": a.pairs, "start_offset": a.start_offset, "judge_model": a.judge_model,
+           "n_prompts": len(ids), "n_judged": len(scores), "n_pairs_judged": len(pair_scores), "win_rate_vs_start": float(sc.mean()) if len(sc) else None,
            "ci95": boot_ci(sc) if len(sc) else None,
            "order_consistency": float(np.mean([(x["more_human"] == "A") == (y["more_human"] == "B")
                                                for x, y in both])) if both else None,
-           "ties_share": float(np.mean([s == 0.5 for s in scores])) if scores else None,
+           "ties_share": float(np.mean([s == 0.5 for s in pair_scores])) if pair_scores else None,
            "judge_spend": chat.stats}
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
