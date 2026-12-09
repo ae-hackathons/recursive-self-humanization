@@ -35,5 +35,11 @@
   "share_finish_length": 0.15833333333333333,
   "share_repeat_loop": 0.44166666666666665,
   "words_mean": 320.19375
+ },
+ "R5": {
+  "source": "4B_R5_gen1_43029/scored_4B_R5_gen1.jsonl",
+  "share_finish_length": 0.01875,
+  "share_repeat_loop": 0.1,
+  "words_mean": 261.30625
  }
 }
