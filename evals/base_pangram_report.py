@@ -1,7 +1,7 @@
 """One table for the base-model Pangram check: every source on the SAME 25 Pangram samples (the sample each check sent
 to Pangram 4): Pangram labels and humanizer head (per-text max over windows), RoBERTa / EditLens-3B / Binoculars share
 called human, words and answers under 50 words, judged key-point coverage (frac_conveyed, Gen 0 key points) and
-share with any factual error (judge factual + fact-check specific errors), as in evals.probes.score.
+share with any factual error (fact-check specific errors + contradictions of Gen 0), as in evals.probes.score.
 
   python -m evals.base_pangram_report --row NAME=PANGRAM_CHECK_DIR:SOURCE_NAME:SCORED_JSONL[:BINOCULARS_JSON] ... --out J
 """
@@ -43,7 +43,7 @@ def main() -> int:
                          "binoculars_human": (bi[0][(i["prompt_id"], i["sample"])] > bi[1]) if bi else None,
                          "words": len(s["answer"].split()), "judged": bool(s.get("judged")),
                          "keypoints": pr.get("frac_conveyed") if s.get("judged") else None,
-                         "factual_error": ((pr.get("n_specific_errors", 0) + pr.get("n_judge_factual", 0)) > 0)
+                         "factual_error": ((pr.get("n_specific_errors", 0) + pr.get("n_contradictions", 0)) > 0)
                          if s.get("judged") else None})
         pgr = [r for r in rows if r["pangram"]]
         jr = [r for r in rows if r["judged"]]
