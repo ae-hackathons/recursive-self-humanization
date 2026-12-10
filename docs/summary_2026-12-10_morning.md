@@ -2,6 +2,62 @@
 
 <!-- DOSE-RESPONSE: filled in from results/grpo14_run2_dose_response.json when the final evals land (or at 08:30 UTC) -->
 
+**Run 2's humanization arm was stopped early.**
+- **When and why:** job 45182 was stopped right after it saved checkpoint-300 (global step 350), to free its 2 GPUs for run 3's humanization arm (user decision, Dec 10 about 00:00 UTC). Run 3 fixes the saturated reward diagnosed below.
+- **Its final:** checkpoint-300, stacked onto start + checkpoint-50, is evaluated as run 2's humanization final, with the full battery and Pangram. So both run-2 arms have evals at global steps 100, 200 and 350, and the humanization arm's final is step 350.
+- **The control is unchanged:** 44758 runs to its 9-hour wall time.
+- **Mechanics:** `jobs/stop_after_checkpoint.sbatch` (job 45947) waits for a complete checkpoint, then cancels the run and writes `final_state.json`.
+- **Discarded evals:** a final eval queued on checkpoint-250 before the stop point moved to 300 was cancelled. Its partial folder is kept as `results/standalone/_cancelled_ck250_*` and not used.
+
+## Run 3: a non-saturating reward (launched Dec 10, about 00:20 UTC)
+
+**Why:** in run 2 the detector term h_log(mean human probability) scored about 0.96 for answers that fooled only RoBERTa. The reward then carried almost no signal for EditLens-3B; see "Why humanness fell after step 50".
+
+**What changed from run 2** ([`jobs/grpo3.sbatch`](../jobs/grpo3.sbatch), `rsh/reward.py`, `rsh/train_grpo.py`):
+
+| | Run 2 | Run 3 |
+|---|---|---|
+| Detector term | h_log(mean of RoBERTa and EditLens-3B human probabilities) | (min over the two detectors of clip(logit(p_human), −5, 5) + 5) / 10, in [0, 1] |
+| Control's detector term | h_log of the random head (seed 12355, quantile-mapped) | the same log-odds term on the same random head |
+| Reward | detector term × gates | unchanged |
+| Rollout sampling | temperature 1.1, top_p 1.0, top_k off, 640 tokens | temperature 0.7, top_p 0.8, top_k 20, 768 tokens (as the held-out evals) |
+| Completeness gate | start's 25th percentile (0.50 humanization / 0.60 control) | start's 10th percentile (0.33 / 0.50) |
+| Other gates | loop, factual, fact check, surface, ending, filler (start's 75th pct), length band 0.70:0.85:1.20:1.35 + hard floor 0.8 | unchanged |
+| Checkpoints | every 50 steps, adapter only | every 25 steps, with optimizer, scheduler and RNG state |
+| Length | 9-hour wall time | 150 steps |
+| Logging | window means + 5 samples | also one line per rollout (`rollouts.jsonl`): raw RoBERTa and EditLens-3B human probabilities, detector term, gates, reward |
+| Abort ("reward rising while the detector signal is flat") | plain mean human score | plain min-of-detectors human score |
+
+Unchanged: the starts (Gen 1-SFT and Control-SFT), the 270 training prompts, LR 1e-4, β 0.01, LoRA r64, 8 prompts × 16 answers per step, and the judge.
+
+Detector-term values: a human probability of 0.01 scores 0.04, 0.05 scores 0.21, 0.2 scores 0.36, 0.5 scores 0.50, 0.95 scores 0.79 and 0.99 scores 0.96.
+
+**Expected gate pass at the start** (held-out sample B of the start's own answers, eval decoding; `docs/figures/grpo14/start_anchor_L3v2_*_c10.json`): **59.3% humanization, 60.0% control, below the 80% target.** The filler gate is now the binding one (72% and 71% pass); completeness passes 87% and 88%.
+
+**Smoke test** (job 45913; 1 GPU with the detectors, NLI and KL models on the policy GPU; 8 prompts × 16 answers, 2 steps; `docs/figures/grpo14/grpo3_smoke_check_45913.json`). It passed every check:
+- **Detector spread at step 0** (eval-like sampling): the median within-group std of the detector term is 0.198, against a 0.05 threshold, so temperature 0.7 / top_p 0.8 stays. (The group values range from 0.098 to 0.242.)
+- **Raw probabilities** are logged for every rollout. The detector term equals the min of the clipped log-odds exactly (max error 0).
+- **Full state:** both checkpoints hold `optimizer.pt`, `scheduler.pt`, `rng_state.pth` and `trainer_state.json`.
+- **Clean run:** finished, no abort, 0 of 128 answers unjudged.
+- **Step-0 rollouts:**
+  - RoBERTa calls 97.7% human (median p_human 0.94), EditLens-3B 21.1% (median 0.07).
+  - Mean detector term 0.28, gate pass 61.7%, mean reward 0.137, 301 words.
+
+Two earlier smoke attempts failed before any training step:
+- **45862:** my gate-fitting command wrote the 10th-percentile thresholds to the wrong folder. Refitted (same numbers) and rerun.
+- **45885:** out of GPU memory on the single smoke GPU. vLLM's 25% share left 5.3 GiB of KV cache, under the 6.25 GiB needed. The smoke test now uses 35%; the real run uses run 2's 2-GPU layout (vLLM at 30% on the policy GPU, reward models on the second).
+
+**Caveat: the learning-rate schedule differs from run 2.** It is linear decay to 0 over `max_steps` with no warmup. Run 2 used max_steps 5,000, so its LR stayed near 1e-4. Run 3's 150 steps decay from 1e-4 to 0, averaging 5e-5, so it applies about half run 2's update size per step.
+
+**Jobs:**
+- Humanization 45946 starts on 45182's GPUs once it stops (about 01:05 UTC).
+- Control 45948 is queued for a free GPU pair under our cap.
+- Both write to `checkpoints/grpo14/<job>_<arm>/`.
+
+Held-out evals at steps 50, 100 and 150 use the full battery minus Pangram: with run 2's two finals, Pangram spending reaches the $16 cap. They are labelled `14B_grpo3_<arm>_step{50,100,150}`.
+
+<!-- RUN3-RESULTS -->
+
 ## Why humanness fell after step 50
 
 Humanization arm, held out (60 eval prompts × 8): the share of answers that both detectors call human rose from 20.6% (start) to 38.8% at step 50, then fell back to 20.8% at global step 100. Over the same steps the training log's human score kept rising (0.89 at step 50, 0.91 at step 100, 0.97 at step 225). The blind humanness judge still prefers step 100 to the start, but less than step 50 (0.61 [0.55, 0.67] vs 0.68 [0.62, 0.74]).
@@ -147,3 +203,9 @@ Paired over the same 504 MMLU-Pro items (bootstrap over items; `docs/figures/grp
 - **CPU jobs:** the humanness judge and Pangram (step 200 and final, ≤ $4 each) are submitted as soon as a checkpoint's standalone eval is done.
 - **Retries:** a job that ends without its output is retried once.
 - **Lowest priority:** the sampling-gap job runs only when no checkpoint eval is waiting.
+- **Order from Dec 10, 00:20 UTC** (the dispatcher reads `results/eval_dispatch/arms.json` live):
+  1. Run-2 finals, both arms.
+  2. Run-2 control step 50, matched to the humanization arm's step 50.
+  3. Run-3 steps 50, 100 and 150, both arms.
+  4. Run-2 step-100 leftovers, then step 350, then step 200.
+- **GPU budget:** the in-flight cap counts queued GRPO runs too, so evals never hold GPUs that run 3 is waiting for.

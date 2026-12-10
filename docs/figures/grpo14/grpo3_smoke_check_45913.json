@@ -1,0 +1,77 @@
+{
+ "run": "/home/tom-taylor/retreat-2026/checkpoints/grpo14_smoke/45913_humanization",
+ "n_rollouts": 256,
+ "steps_logged": [
+  1,
+  2
+ ],
+ "step0": {
+  "n": 128,
+  "n_groups": 8,
+  "n_unjudged": 0,
+  "detector_term_sd_within_group": [
+   0.11264649074603056,
+   0.23259121657092455,
+   0.24209979012084643,
+   0.09794344985740798,
+   0.1956848859151566,
+   0.20085761530383986,
+   0.11948917473947276,
+   0.2048109334435874
+  ],
+  "detector_term_sd_median": 0.19827125060949824,
+  "detector_term_mean": 0.2769981189848673,
+  "p_human_roberta_median": 0.9356793276965618,
+  "p_human_editlens3b_median": 0.07151651382446289,
+  "share_roberta_human": 0.9765625,
+  "share_editlens3b_human": 0.2109375,
+  "gate_pass": 0.6171875,
+  "reward_mean": 0.13655969191825812,
+  "words_mean": 300.8828125
+ },
+ "checks": {
+  "raw_probabilities_logged": true,
+  "detector_term_is_min_logodds_max_abs_err": 0.0,
+  "detector_term_matches": true,
+  "checkpoints": {
+   "checkpoint-1": {
+    "files": [
+     "README.md",
+     "adapter_config.json",
+     "adapter_model.safetensors",
+     "chat_template.jinja",
+     "optimizer.pt",
+     "rng_state.pth",
+     "scheduler.pt",
+     "tokenizer.json",
+     "tokenizer_config.json",
+     "trainer_state.json",
+     "training_args.bin"
+    ],
+    "has_all": true
+   },
+   "checkpoint-2": {
+    "files": [
+     "README.md",
+     "adapter_config.json",
+     "adapter_model.safetensors",
+     "chat_template.jinja",
+     "optimizer.pt",
+     "rng_state.pth",
+     "scheduler.pt",
+     "tokenizer.json",
+     "tokenizer_config.json",
+     "trainer_state.json",
+     "training_args.bin"
+    ],
+    "has_all": true
+   }
+  },
+  "full_state_in_every_checkpoint": true,
+  "finished": true,
+  "aborted": false,
+  "spread_ok_at_eval_sampling": true
+ },
+ "pass": true,
+ "sampling_decision": "keep T 0.7 / top_p 0.8"
+}
