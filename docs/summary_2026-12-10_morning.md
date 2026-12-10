@@ -81,6 +81,32 @@ Caveats:
 - **Reading:** Pangram 4 still calls every answer AI, but its humanizer head notices that something was done to the text.
 - The same 25 prompts on the two open detectors: the start was 16% human on EditLens-3B, step 150 100% (22 answers).
 
+### Pangram 4 overview: every source on the same 25 held-out prompts
+
+Sources:
+- the Qwen3-14B-Base rows: job 47027, `docs/base_pangram_samples.md`, `docs/figures/grpo14/base_pangram_47027_report.json`;
+- the writer row: `docs/figures/lanes_2026-12-09/pangram_check_43015.json`, Qwen3-4B-Base writing from abstract notes, Dec 9;
+- the others: as above.
+
+| Source | Pangram AI / Mixed / Human | Pangram human | Humanizer head median | is_humanized | RoBERTa human | EditLens-3B human | Binoculars human | Words | Key points | Factual error |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 14B Gen 0 (chat) | 25 / 0 / 0 | 0% | 0.002 | 0/25 | 0% | 0% | 32% | 256 | 0.77 | 4% |
+| Writer pipeline, 4B base + abstract notes (no RL) | 16 / 0 / 9 | **36%** | — | 3/25 (12%) | 56% | 40% | — | — | — | — |
+| Gen 1-SFT start (14B) | 25 / 0 / 0 | 0% | 0.117 | 0/25 | 96% | 16% | 0% | 309 | 0.51 | 8% |
+| Run 3 humanization step 150 | 22 / 0 / 0 | 0% | 0.316 | 1/22 | 100% | 100% | 0% | 303 | 0.58 | 4% |
+| **Qwen3-14B-Base, few-shot (A)** | 25 / 0 / 0 | 0% | 0.022 | 0/25 | 28% | 4% | 0% | 232 | 0.57 | 4% |
+| **Qwen3-14B-Base, zero-shot (B)** | 25 / 0 / 0 | 0% | 0.005 | 0/25 | 4% | 0% | 4% | 247 | 0.69 | 12% |
+
+**Reading:**
+- **The untuned 14B base model is labelled AI by Pangram 4 on all 50 answers, few-shot and zero-shot.** It doesn't reproduce the writer pipeline's 36% "human". Its answers read like a chat assistant's (see the samples): Qwen3-14B-Base already writes in the instruction-tuned register.
+- **The two conditions also differ:**
+  - The few-shot examples move RoBERTa a little (28% human vs 4%) but not EditLens-3B (4% vs 0%), Binoculars (0% vs 4%) or Pangram.
+  - The humanizer head stays near zero (medians 0.02 and 0.005).
+  - Few-shot answers are shorter (median 201 words) and cover fewer key points (0.57 vs 0.69).
+- **No answer is under 50 words.** One few-shot answer hit the 768-token limit, and one was not judged (an API failure), so its key points and factual error are missing.
+- **The writer's 36% probably came from what this check leaves out:** notes, the "people who know the subject well" header, word counts, the 4B base model and different sampling (T 0.8, top_p 0.95). A base model with human few-shot examples is not enough on its own.
+- **Pangram spend:** $7.30 for 50 new texts, within the $8 approval; project total $119.35.
+
 ### Binoculars, third open detector (job 46966, `docs/figures/grpo14/binoculars_own_cache_summary.json`)
 - **Setup:** the Llama-3.1-8B pair was downloaded into our own cache (`~/retreat-2026/hf_home`, snapshots 1f47e50 and d10aef7). We did not touch the shared folder.
 - **Consistency check:** Gen 0, the Gen 1-SFT start and run-2 step 50 reproduce their earlier scores exactly, so the calibration from Dec 8 (threshold 0.897, AUROC 0.96 on ELI5 human vs Qwen3-4B answers) still applies.
