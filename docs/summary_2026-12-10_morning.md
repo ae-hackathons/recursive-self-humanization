@@ -217,7 +217,7 @@ Binoculars for run 3 and the start comes from job 46966. Key points are frac_con
   - Pangram labels 14 of 25 answers Human and 5 Mixed; mean fraction_ai is 0.33. No text is flagged as humanized.
   - The writer pipeline got 36% Human. Run-3 step 150 and the zero-/few-shot base conditions of job 47027 got 0%.
   - So the 0/50 of job 47027 came from the prompt format, not from the base model itself. The header, the Q/A examples with word counts, the bare question in place of the instruction-laden eval prompt, and T 0.8 together make the difference. This check doesn't separate those four factors.
-- **The cost is content, as in the grid.** These answers cover 0.34 of Gen 0's key points, and 40% (10/25) contain a factual error, against 4–8% for the chat-derived models. This matches the grid's 14B BASE cell (key points about 0.35, factual errors about 40%).
+- **The cost is content, as in the grid.** These answers cover 0.34 of Gen 0's key points, and 40% (10/25) contain a factual error, against 4–8% for the chat-derived models. This matches the grid's 14B BASE cell on all 480 answers: key points 0.34 and any concrete error 39.8% (`docs/summary_2026-12-08_grid.md`).
 - **The run-3 fill-in doesn't change the result:**
   - Step 150 is AI on 25/25.
   - The humanizer head median rose from 0.12 at the start to 0.34. One of 25 texts is flagged humanized.
