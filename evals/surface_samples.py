@@ -13,6 +13,8 @@ Stats per answer, averaged over answers (95% CI: bootstrap over prompts, 2,000, 
   emoji_per_answer       emoji per answer
   em_dash_per100         em/en dashes per 100 words; exclam_per100, question_per100, first_person_i_per100,
   second_person_per100   "you/your" per 100 words; words: answer length
+  and_per100, commas_per_sentence (run-on chaining), repeated_sentence_pct (sentences repeated verbatim within the
+  answer), summary_closer (share of answers with a paragraph opening "Overall/In summary/..."), paragraphs
 
   python -m evals.surface_samples --set name=scored.jsonl ... --out-json J --out-md M [--n-show 6]
 """
@@ -59,6 +61,12 @@ def per_answer(text: str, spell) -> dict:
         "question_per100": 100 * text.count("?") / nw,
         "first_person_i_per100": 100 * len(re.findall(r"\b(I|I'm|I've|I'd|I'll|me|my)\b", text)) / nw,
         "second_person_per100": 100 * len(re.findall(r"\b(you|your|you're)\b", text, re.I)) / nw,
+        "and_per100": 100 * len(re.findall(r"\band\b", text, re.I)) / nw,
+        "commas_per_sentence": text.count(",") / max(len(sents), 1),
+        "repeated_sentence_pct": 100 * (len(sents) - len({x.lower() for x in sents})) / max(len(sents), 1),
+        "summary_closer": float(bool(re.search(r"(^|\n)\s*(Overall|In summary|In conclusion|To sum up|Ultimately)\b",
+                                               text))),
+        "paragraphs": len([p for p in re.split(r"\n\s*\n", text) if p.strip()]),
         "unknown_examples": sorted(set(w for w in cand if w in unknown))[:8],
     }
 
