@@ -49,7 +49,8 @@ class OpenRouterChat:
                 except Exception:
                     pass
         self._f = open(self.dir / f"{socket.gethostname()}_{os.getpid()}_{int(time.time())}.jsonl", "a")
-        self.stats = {"calls": 0, "cache_hits": 0, "failures": 0, "retries": 0, "cost": 0.0}
+        self.stats = {"calls": 0, "cache_hits": 0, "failures": 0, "retries": 0, "cost": 0.0, "invalid_replies": 0}
+        self.rejects: list[dict] = []   # first 50 replies that failed parsing/validation (raw text, finish_reason)
 
     def _key(self, prompt: str) -> str:
         return hashlib.sha256(f"{self.model}\x00{self.tag}\x00{prompt}".encode()).hexdigest()
@@ -80,6 +81,10 @@ class OpenRouterChat:
                     text = (data.get("choices") or [{}])[0].get("message", {}).get("content") or ""
                     parsed = parse_json(text)
                     if parsed is None or (validate and not validate(parsed)):
+                        self.stats["invalid_replies"] += 1
+                        if len(self.rejects) < 50:
+                            self.rejects.append({"raw": text, "finish_reason": (data.get("choices") or [{}])[0].get(
+                                "finish_reason")})
                         continue
                     row = {"key": key, "parsed": parsed, "raw": text, "cost": cost, "model": self.model,
                            "tag": self.tag, "t": time.time()}
