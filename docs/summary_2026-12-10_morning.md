@@ -205,7 +205,7 @@ No new training. Jobs: 48139 (Pangram, CPU), 48138 (quality judge, CPU), 48136 (
 
 | Source (same 25 prompts) | Pangram AI / Mixed / Human | Humanizer head median [IQR] | is_humanized | RoBERTa human | EditLens-3B human | Binoculars human | Words | Key points | Factual error |
 |---|---|---|---|---|---|---|---|---|---|
-| **14B base, grid continuation format (BASE)** | **6 / 5 / 14** | 0.00 [0.00, 0.61] | 0/25 | 84% | 84% | PENDING_B | 228 | 0.34 | 40% |
+| **14B base, grid continuation format (BASE)** | **6 / 5 / 14** | 0.00 [0.00, 0.61] | 0/25 | 84% | 84% | 0% | 228 | 0.34 | 40% |
 | Gen 1-SFT start (run-3 start) | 25 / 0 / 0 | 0.12 [0.09, 0.18] | 0/25 | 96% | 16% | 0% | 309 | 0.51 | 8% |
 | Run 3 humanization step 150 (now 25) | 25 / 0 / 0 | 0.34 [0.28, 0.40] | 1/25 | 100% | 100% | 0% | 303 | 0.58 | 4% |
 | Run 3 control step 150 | 25 / 0 / 0 | 0.04 [0.02, 0.09] | 0/25 | 48% | 0% | 12% | 296 | 0.66 | 4% |
@@ -217,6 +217,9 @@ Binoculars for run 3 and the start comes from job 46966. Key points are frac_con
   - Pangram labels 14 of 25 answers Human and 5 Mixed; mean fraction_ai is 0.33. No text is flagged as humanized.
   - The writer pipeline got 36% Human. Run-3 step 150 and the zero-/few-shot base conditions of job 47027 got 0%.
   - So the 0/50 of job 47027 came from the prompt format, not from the base model itself. The header, the Q/A examples with word counts, the bare question in place of the instruction-laden eval prompt, and T 0.8 together make the difference. This check doesn't separate those four factors.
+- **Binoculars doesn't agree with Pangram here:**
+  - It calls none of the 25 base-model answers human, and 4.2% (20/480) of the whole grid BASE set (job 48136, `docs/figures/grpo14/binoculars_blog_base_48136.json`, threshold 0.8966).
+  - So in this format the base model gets past Pangram 4 and both EditLens detectors, but not a zero-shot perplexity detector.
 - **The cost is content, as in the grid.** These answers cover 0.34 of Gen 0's key points, and 40% (10/25) contain a factual error, against 4–8% for the chat-derived models. This matches the grid's 14B BASE cell on all 480 answers: key points 0.34 and any concrete error 39.8% (`docs/summary_2026-12-08_grid.md`).
 - **The run-3 fill-in doesn't change the result:**
   - Step 150 is AI on 25/25.

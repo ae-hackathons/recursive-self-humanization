@@ -1,0 +1,2415 @@
+{
+ "scored": "/home/tom-taylor/retreat-2026/results/probe_grid/39917_14B/scored_BASE.jsonl",
+ "calibration": "/home/tom-taylor/retreat-2026/results/binoculars/calibration.json",
+ "threshold": 0.8966065645217896,
+ "n": 480,
+ "revisions": [
+  null,
+  null
+ ],
+ "median": 0.8123286068439484,
+ "mean": 0.8092704817652703,
+ "share_human": 0.041666666666666664,
+ "per_sample": [
+  {
+   "id": "p0005",
+   "sample": 0,
+   "binoculars": 0.9178023338317871
+  },
+  {
+   "id": "p0005",
+   "sample": 1,
+   "binoculars": 0.8464480042457581
+  },
+  {
+   "id": "p0005",
+   "sample": 2,
+   "binoculars": 0.8301535844802856
+  },
+  {
+   "id": "p0005",
+   "sample": 3,
+   "binoculars": 0.7776010632514954
+  },
+  {
+   "id": "p0005",
+   "sample": 4,
+   "binoculars": 0.8846508860588074
+  },
+  {
+   "id": "p0005",
+   "sample": 5,
+   "binoculars": 0.7987903952598572
+  },
+  {
+   "id": "p0005",
+   "sample": 6,
+   "binoculars": 0.8699619174003601
+  },
+  {
+   "id": "p0005",
+   "sample": 7,
+   "binoculars": 0.9095070362091064
+  },
+  {
+   "id": "p0014",
+   "sample": 0,
+   "binoculars": 0.7378370761871338
+  },
+  {
+   "id": "p0014",
+   "sample": 1,
+   "binoculars": 0.8458572030067444
+  },
+  {
+   "id": "p0014",
+   "sample": 2,
+   "binoculars": 0.8460757732391357
+  },
+  {
+   "id": "p0014",
+   "sample": 3,
+   "binoculars": 0.8560160398483276
+  },
+  {
+   "id": "p0014",
+   "sample": 4,
+   "binoculars": 0.8102452754974365
+  },
+  {
+   "id": "p0014",
+   "sample": 5,
+   "binoculars": 0.8245618343353271
+  },
+  {
+   "id": "p0014",
+   "sample": 6,
+   "binoculars": 0.8450959920883179
+  },
+  {
+   "id": "p0014",
+   "sample": 7,
+   "binoculars": 0.7586315870285034
+  },
+  {
+   "id": "p0019",
+   "sample": 0,
+   "binoculars": 0.8335974216461182
+  },
+  {
+   "id": "p0019",
+   "sample": 1,
+   "binoculars": 0.8783443570137024
+  },
+  {
+   "id": "p0019",
+   "sample": 2,
+   "binoculars": 0.8102325797080994
+  },
+  {
+   "id": "p0019",
+   "sample": 3,
+   "binoculars": 0.8646494150161743
+  },
+  {
+   "id": "p0019",
+   "sample": 4,
+   "binoculars": 0.845055878162384
+  },
+  {
+   "id": "p0019",
+   "sample": 5,
+   "binoculars": 0.8570868372917175
+  },
+  {
+   "id": "p0019",
+   "sample": 6,
+   "binoculars": 0.7660229802131653
+  },
+  {
+   "id": "p0019",
+   "sample": 7,
+   "binoculars": 0.8269896507263184
+  },
+  {
+   "id": "p0033",
+   "sample": 0,
+   "binoculars": 0.8304648995399475
+  },
+  {
+   "id": "p0033",
+   "sample": 1,
+   "binoculars": 0.8004971742630005
+  },
+  {
+   "id": "p0033",
+   "sample": 2,
+   "binoculars": 0.8390184640884399
+  },
+  {
+   "id": "p0033",
+   "sample": 3,
+   "binoculars": 0.7643812894821167
+  },
+  {
+   "id": "p0033",
+   "sample": 4,
+   "binoculars": 0.8330842852592468
+  },
+  {
+   "id": "p0033",
+   "sample": 5,
+   "binoculars": 0.7254929542541504
+  },
+  {
+   "id": "p0033",
+   "sample": 6,
+   "binoculars": 0.8233747482299805
+  },
+  {
+   "id": "p0033",
+   "sample": 7,
+   "binoculars": 0.8301096558570862
+  },
+  {
+   "id": "p0049",
+   "sample": 0,
+   "binoculars": 0.8273061513900757
+  },
+  {
+   "id": "p0049",
+   "sample": 1,
+   "binoculars": 0.6882955431938171
+  },
+  {
+   "id": "p0049",
+   "sample": 2,
+   "binoculars": 0.8148871064186096
+  },
+  {
+   "id": "p0049",
+   "sample": 3,
+   "binoculars": 0.8144701719284058
+  },
+  {
+   "id": "p0049",
+   "sample": 4,
+   "binoculars": 0.7142263650894165
+  },
+  {
+   "id": "p0049",
+   "sample": 5,
+   "binoculars": 0.8083789944648743
+  },
+  {
+   "id": "p0049",
+   "sample": 6,
+   "binoculars": 0.6781588792800903
+  },
+  {
+   "id": "p0049",
+   "sample": 7,
+   "binoculars": 0.759225070476532
+  },
+  {
+   "id": "p0051",
+   "sample": 0,
+   "binoculars": 0.8867155313491821
+  },
+  {
+   "id": "p0051",
+   "sample": 1,
+   "binoculars": 0.7443550825119019
+  },
+  {
+   "id": "p0051",
+   "sample": 2,
+   "binoculars": 0.683466374874115
+  },
+  {
+   "id": "p0051",
+   "sample": 3,
+   "binoculars": 0.8167070150375366
+  },
+  {
+   "id": "p0051",
+   "sample": 4,
+   "binoculars": 0.7857101559638977
+  },
+  {
+   "id": "p0051",
+   "sample": 5,
+   "binoculars": 0.8118422627449036
+  },
+  {
+   "id": "p0051",
+   "sample": 6,
+   "binoculars": 0.8470168709754944
+  },
+  {
+   "id": "p0051",
+   "sample": 7,
+   "binoculars": 0.8554937243461609
+  },
+  {
+   "id": "p0053",
+   "sample": 0,
+   "binoculars": 0.8068944215774536
+  },
+  {
+   "id": "p0053",
+   "sample": 1,
+   "binoculars": 0.8551861643791199
+  },
+  {
+   "id": "p0053",
+   "sample": 2,
+   "binoculars": 0.8822744488716125
+  },
+  {
+   "id": "p0053",
+   "sample": 3,
+   "binoculars": 0.8327016830444336
+  },
+  {
+   "id": "p0053",
+   "sample": 4,
+   "binoculars": 0.8462750911712646
+  },
+  {
+   "id": "p0053",
+   "sample": 5,
+   "binoculars": 0.9173656105995178
+  },
+  {
+   "id": "p0053",
+   "sample": 6,
+   "binoculars": 0.79644775390625
+  },
+  {
+   "id": "p0053",
+   "sample": 7,
+   "binoculars": 0.7757757902145386
+  },
+  {
+   "id": "p0062",
+   "sample": 0,
+   "binoculars": 0.641406238079071
+  },
+  {
+   "id": "p0062",
+   "sample": 1,
+   "binoculars": 0.7852113842964172
+  },
+  {
+   "id": "p0062",
+   "sample": 2,
+   "binoculars": 0.8341850638389587
+  },
+  {
+   "id": "p0062",
+   "sample": 3,
+   "binoculars": 0.7911214828491211
+  },
+  {
+   "id": "p0062",
+   "sample": 4,
+   "binoculars": 0.9029977321624756
+  },
+  {
+   "id": "p0062",
+   "sample": 5,
+   "binoculars": 0.8577121496200562
+  },
+  {
+   "id": "p0062",
+   "sample": 6,
+   "binoculars": 0.8111907839775085
+  },
+  {
+   "id": "p0062",
+   "sample": 7,
+   "binoculars": 0.8222178816795349
+  },
+  {
+   "id": "p0063",
+   "sample": 0,
+   "binoculars": 0.8728805780410767
+  },
+  {
+   "id": "p0063",
+   "sample": 1,
+   "binoculars": 0.8292177319526672
+  },
+  {
+   "id": "p0063",
+   "sample": 2,
+   "binoculars": 0.7948039770126343
+  },
+  {
+   "id": "p0063",
+   "sample": 3,
+   "binoculars": 0.8642928600311279
+  },
+  {
+   "id": "p0063",
+   "sample": 4,
+   "binoculars": 0.8388218879699707
+  },
+  {
+   "id": "p0063",
+   "sample": 5,
+   "binoculars": 0.7951537370681763
+  },
+  {
+   "id": "p0063",
+   "sample": 6,
+   "binoculars": 0.7086703777313232
+  },
+  {
+   "id": "p0063",
+   "sample": 7,
+   "binoculars": 0.8183385133743286
+  },
+  {
+   "id": "p0065",
+   "sample": 0,
+   "binoculars": 0.8633018136024475
+  },
+  {
+   "id": "p0065",
+   "sample": 1,
+   "binoculars": 0.7999398708343506
+  },
+  {
+   "id": "p0065",
+   "sample": 2,
+   "binoculars": 0.7624580264091492
+  },
+  {
+   "id": "p0065",
+   "sample": 3,
+   "binoculars": 0.8198213577270508
+  },
+  {
+   "id": "p0065",
+   "sample": 4,
+   "binoculars": 0.8033754229545593
+  },
+  {
+   "id": "p0065",
+   "sample": 5,
+   "binoculars": 0.800127387046814
+  },
+  {
+   "id": "p0065",
+   "sample": 6,
+   "binoculars": 0.7109841108322144
+  },
+  {
+   "id": "p0065",
+   "sample": 7,
+   "binoculars": 0.7618367075920105
+  },
+  {
+   "id": "p0080",
+   "sample": 0,
+   "binoculars": 0.8336712718009949
+  },
+  {
+   "id": "p0080",
+   "sample": 1,
+   "binoculars": 0.8599647283554077
+  },
+  {
+   "id": "p0080",
+   "sample": 2,
+   "binoculars": 0.8469698429107666
+  },
+  {
+   "id": "p0080",
+   "sample": 3,
+   "binoculars": 0.7181727886199951
+  },
+  {
+   "id": "p0080",
+   "sample": 4,
+   "binoculars": 0.8618118762969971
+  },
+  {
+   "id": "p0080",
+   "sample": 5,
+   "binoculars": 0.8023762702941895
+  },
+  {
+   "id": "p0080",
+   "sample": 6,
+   "binoculars": 0.8285706639289856
+  },
+  {
+   "id": "p0080",
+   "sample": 7,
+   "binoculars": 0.8514243960380554
+  },
+  {
+   "id": "p0099",
+   "sample": 0,
+   "binoculars": 0.7936039566993713
+  },
+  {
+   "id": "p0099",
+   "sample": 1,
+   "binoculars": 0.8686361312866211
+  },
+  {
+   "id": "p0099",
+   "sample": 2,
+   "binoculars": 0.798343300819397
+  },
+  {
+   "id": "p0099",
+   "sample": 3,
+   "binoculars": 0.8534214496612549
+  },
+  {
+   "id": "p0099",
+   "sample": 4,
+   "binoculars": 0.8170881867408752
+  },
+  {
+   "id": "p0099",
+   "sample": 5,
+   "binoculars": 0.7552105188369751
+  },
+  {
+   "id": "p0099",
+   "sample": 6,
+   "binoculars": 0.8128820657730103
+  },
+  {
+   "id": "p0099",
+   "sample": 7,
+   "binoculars": 0.8297430872917175
+  },
+  {
+   "id": "p0101",
+   "sample": 0,
+   "binoculars": 0.8074528574943542
+  },
+  {
+   "id": "p0101",
+   "sample": 1,
+   "binoculars": 0.7012605667114258
+  },
+  {
+   "id": "p0101",
+   "sample": 2,
+   "binoculars": 0.670897364616394
+  },
+  {
+   "id": "p0101",
+   "sample": 3,
+   "binoculars": 0.7661236524581909
+  },
+  {
+   "id": "p0101",
+   "sample": 4,
+   "binoculars": 0.8547426462173462
+  },
+  {
+   "id": "p0101",
+   "sample": 5,
+   "binoculars": 0.7562060356140137
+  },
+  {
+   "id": "p0101",
+   "sample": 6,
+   "binoculars": 0.7953724265098572
+  },
+  {
+   "id": "p0101",
+   "sample": 7,
+   "binoculars": 0.7947209477424622
+  },
+  {
+   "id": "p0102",
+   "sample": 0,
+   "binoculars": 0.8467064499855042
+  },
+  {
+   "id": "p0102",
+   "sample": 1,
+   "binoculars": 0.8555704355239868
+  },
+  {
+   "id": "p0102",
+   "sample": 2,
+   "binoculars": 0.7935438752174377
+  },
+  {
+   "id": "p0102",
+   "sample": 3,
+   "binoculars": 0.8735712170600891
+  },
+  {
+   "id": "p0102",
+   "sample": 4,
+   "binoculars": 0.8216236233711243
+  },
+  {
+   "id": "p0102",
+   "sample": 5,
+   "binoculars": 0.8339544534683228
+  },
+  {
+   "id": "p0102",
+   "sample": 6,
+   "binoculars": 0.8442795276641846
+  },
+  {
+   "id": "p0102",
+   "sample": 7,
+   "binoculars": 0.8752461075782776
+  },
+  {
+   "id": "p0109",
+   "sample": 0,
+   "binoculars": 0.852363646030426
+  },
+  {
+   "id": "p0109",
+   "sample": 1,
+   "binoculars": 0.7702136039733887
+  },
+  {
+   "id": "p0109",
+   "sample": 2,
+   "binoculars": 0.7924805283546448
+  },
+  {
+   "id": "p0109",
+   "sample": 3,
+   "binoculars": 0.8875055313110352
+  },
+  {
+   "id": "p0109",
+   "sample": 4,
+   "binoculars": 0.7569520473480225
+  },
+  {
+   "id": "p0109",
+   "sample": 5,
+   "binoculars": 0.8278277516365051
+  },
+  {
+   "id": "p0109",
+   "sample": 6,
+   "binoculars": 0.7844763398170471
+  },
+  {
+   "id": "p0109",
+   "sample": 7,
+   "binoculars": 0.8078826069831848
+  },
+  {
+   "id": "p0111",
+   "sample": 0,
+   "binoculars": 0.8457713723182678
+  },
+  {
+   "id": "p0111",
+   "sample": 1,
+   "binoculars": 0.8398699760437012
+  },
+  {
+   "id": "p0111",
+   "sample": 2,
+   "binoculars": 0.7514460682868958
+  },
+  {
+   "id": "p0111",
+   "sample": 3,
+   "binoculars": 0.7710022330284119
+  },
+  {
+   "id": "p0111",
+   "sample": 4,
+   "binoculars": 0.891767680644989
+  },
+  {
+   "id": "p0111",
+   "sample": 5,
+   "binoculars": 0.8103713393211365
+  },
+  {
+   "id": "p0111",
+   "sample": 6,
+   "binoculars": 0.8248327374458313
+  },
+  {
+   "id": "p0111",
+   "sample": 7,
+   "binoculars": 0.8272668719291687
+  },
+  {
+   "id": "p0127",
+   "sample": 0,
+   "binoculars": 0.7992986440658569
+  },
+  {
+   "id": "p0127",
+   "sample": 1,
+   "binoculars": 0.8000533580780029
+  },
+  {
+   "id": "p0127",
+   "sample": 2,
+   "binoculars": 0.758700430393219
+  },
+  {
+   "id": "p0127",
+   "sample": 3,
+   "binoculars": 0.7855366468429565
+  },
+  {
+   "id": "p0127",
+   "sample": 4,
+   "binoculars": 0.6816738843917847
+  },
+  {
+   "id": "p0127",
+   "sample": 5,
+   "binoculars": 0.8140043020248413
+  },
+  {
+   "id": "p0127",
+   "sample": 6,
+   "binoculars": 0.6817900538444519
+  },
+  {
+   "id": "p0127",
+   "sample": 7,
+   "binoculars": 0.7990556955337524
+  },
+  {
+   "id": "p0128",
+   "sample": 0,
+   "binoculars": 0.8520495891571045
+  },
+  {
+   "id": "p0128",
+   "sample": 1,
+   "binoculars": 0.7596806883811951
+  },
+  {
+   "id": "p0128",
+   "sample": 2,
+   "binoculars": 0.7407954931259155
+  },
+  {
+   "id": "p0128",
+   "sample": 3,
+   "binoculars": 0.8122831583023071
+  },
+  {
+   "id": "p0128",
+   "sample": 4,
+   "binoculars": 0.8084215521812439
+  },
+  {
+   "id": "p0128",
+   "sample": 5,
+   "binoculars": 0.7997487187385559
+  },
+  {
+   "id": "p0128",
+   "sample": 6,
+   "binoculars": 0.8628565073013306
+  },
+  {
+   "id": "p0128",
+   "sample": 7,
+   "binoculars": 0.784324586391449
+  },
+  {
+   "id": "p0137",
+   "sample": 0,
+   "binoculars": 0.8322286605834961
+  },
+  {
+   "id": "p0137",
+   "sample": 1,
+   "binoculars": 0.794536828994751
+  },
+  {
+   "id": "p0137",
+   "sample": 2,
+   "binoculars": 0.7583588361740112
+  },
+  {
+   "id": "p0137",
+   "sample": 3,
+   "binoculars": 0.8524133563041687
+  },
+  {
+   "id": "p0137",
+   "sample": 4,
+   "binoculars": 0.8180843591690063
+  },
+  {
+   "id": "p0137",
+   "sample": 5,
+   "binoculars": 0.7650643587112427
+  },
+  {
+   "id": "p0137",
+   "sample": 6,
+   "binoculars": 0.8524022102355957
+  },
+  {
+   "id": "p0137",
+   "sample": 7,
+   "binoculars": 0.8140354156494141
+  },
+  {
+   "id": "p0138",
+   "sample": 0,
+   "binoculars": 0.7701281905174255
+  },
+  {
+   "id": "p0138",
+   "sample": 1,
+   "binoculars": 0.8039752840995789
+  },
+  {
+   "id": "p0138",
+   "sample": 2,
+   "binoculars": 0.7213910222053528
+  },
+  {
+   "id": "p0138",
+   "sample": 3,
+   "binoculars": 0.8648051619529724
+  },
+  {
+   "id": "p0138",
+   "sample": 4,
+   "binoculars": 0.7773207426071167
+  },
+  {
+   "id": "p0138",
+   "sample": 5,
+   "binoculars": 0.7601377367973328
+  },
+  {
+   "id": "p0138",
+   "sample": 6,
+   "binoculars": 0.8464732766151428
+  },
+  {
+   "id": "p0138",
+   "sample": 7,
+   "binoculars": 0.8212404251098633
+  },
+  {
+   "id": "p0149",
+   "sample": 0,
+   "binoculars": 0.8135351538658142
+  },
+  {
+   "id": "p0149",
+   "sample": 1,
+   "binoculars": 0.779851496219635
+  },
+  {
+   "id": "p0149",
+   "sample": 2,
+   "binoculars": 0.8439591526985168
+  },
+  {
+   "id": "p0149",
+   "sample": 3,
+   "binoculars": 0.8696702718734741
+  },
+  {
+   "id": "p0149",
+   "sample": 4,
+   "binoculars": 0.8226778507232666
+  },
+  {
+   "id": "p0149",
+   "sample": 5,
+   "binoculars": 0.7155628800392151
+  },
+  {
+   "id": "p0149",
+   "sample": 6,
+   "binoculars": 0.8884900212287903
+  },
+  {
+   "id": "p0149",
+   "sample": 7,
+   "binoculars": 0.6836953163146973
+  },
+  {
+   "id": "p0157",
+   "sample": 0,
+   "binoculars": 0.7963234186172485
+  },
+  {
+   "id": "p0157",
+   "sample": 1,
+   "binoculars": 0.7498092651367188
+  },
+  {
+   "id": "p0157",
+   "sample": 2,
+   "binoculars": 0.8826063275337219
+  },
+  {
+   "id": "p0157",
+   "sample": 3,
+   "binoculars": 0.8410844206809998
+  },
+  {
+   "id": "p0157",
+   "sample": 4,
+   "binoculars": 0.8512734770774841
+  },
+  {
+   "id": "p0157",
+   "sample": 5,
+   "binoculars": 0.7958890795707703
+  },
+  {
+   "id": "p0157",
+   "sample": 6,
+   "binoculars": 0.7322815656661987
+  },
+  {
+   "id": "p0157",
+   "sample": 7,
+   "binoculars": 0.8050543069839478
+  },
+  {
+   "id": "p0159",
+   "sample": 0,
+   "binoculars": 0.89790278673172
+  },
+  {
+   "id": "p0159",
+   "sample": 1,
+   "binoculars": 0.799796462059021
+  },
+  {
+   "id": "p0159",
+   "sample": 2,
+   "binoculars": 0.8663781881332397
+  },
+  {
+   "id": "p0159",
+   "sample": 3,
+   "binoculars": 0.8549025058746338
+  },
+  {
+   "id": "p0159",
+   "sample": 4,
+   "binoculars": 0.8096135854721069
+  },
+  {
+   "id": "p0159",
+   "sample": 5,
+   "binoculars": 0.7144009470939636
+  },
+  {
+   "id": "p0159",
+   "sample": 6,
+   "binoculars": 0.8242286443710327
+  },
+  {
+   "id": "p0159",
+   "sample": 7,
+   "binoculars": 0.9086177349090576
+  },
+  {
+   "id": "p0168",
+   "sample": 0,
+   "binoculars": 0.7758792042732239
+  },
+  {
+   "id": "p0168",
+   "sample": 1,
+   "binoculars": 0.739732027053833
+  },
+  {
+   "id": "p0168",
+   "sample": 2,
+   "binoculars": 0.6396188735961914
+  },
+  {
+   "id": "p0168",
+   "sample": 3,
+   "binoculars": 0.7863904237747192
+  },
+  {
+   "id": "p0168",
+   "sample": 4,
+   "binoculars": 0.7882924675941467
+  },
+  {
+   "id": "p0168",
+   "sample": 5,
+   "binoculars": 0.8298773765563965
+  },
+  {
+   "id": "p0168",
+   "sample": 6,
+   "binoculars": 0.8877629041671753
+  },
+  {
+   "id": "p0168",
+   "sample": 7,
+   "binoculars": 0.8521983027458191
+  },
+  {
+   "id": "p0171",
+   "sample": 0,
+   "binoculars": 0.8076008558273315
+  },
+  {
+   "id": "p0171",
+   "sample": 1,
+   "binoculars": 0.8588570952415466
+  },
+  {
+   "id": "p0171",
+   "sample": 2,
+   "binoculars": 0.8705510497093201
+  },
+  {
+   "id": "p0171",
+   "sample": 3,
+   "binoculars": 0.6927555203437805
+  },
+  {
+   "id": "p0171",
+   "sample": 4,
+   "binoculars": 0.8652927279472351
+  },
+  {
+   "id": "p0171",
+   "sample": 5,
+   "binoculars": 0.8164824843406677
+  },
+  {
+   "id": "p0171",
+   "sample": 6,
+   "binoculars": 0.7930824160575867
+  },
+  {
+   "id": "p0171",
+   "sample": 7,
+   "binoculars": 0.8644154071807861
+  },
+  {
+   "id": "p0182",
+   "sample": 0,
+   "binoculars": 0.8124659061431885
+  },
+  {
+   "id": "p0182",
+   "sample": 1,
+   "binoculars": 0.8655067682266235
+  },
+  {
+   "id": "p0182",
+   "sample": 2,
+   "binoculars": 0.7911751866340637
+  },
+  {
+   "id": "p0182",
+   "sample": 3,
+   "binoculars": 0.7152679562568665
+  },
+  {
+   "id": "p0182",
+   "sample": 4,
+   "binoculars": 0.7781171798706055
+  },
+  {
+   "id": "p0182",
+   "sample": 5,
+   "binoculars": 0.8337796926498413
+  },
+  {
+   "id": "p0182",
+   "sample": 6,
+   "binoculars": 0.7395936846733093
+  },
+  {
+   "id": "p0182",
+   "sample": 7,
+   "binoculars": 0.765705406665802
+  },
+  {
+   "id": "p0194",
+   "sample": 0,
+   "binoculars": 0.8136314153671265
+  },
+  {
+   "id": "p0194",
+   "sample": 1,
+   "binoculars": 0.668829619884491
+  },
+  {
+   "id": "p0194",
+   "sample": 2,
+   "binoculars": 0.8502047657966614
+  },
+  {
+   "id": "p0194",
+   "sample": 3,
+   "binoculars": 0.7503913044929504
+  },
+  {
+   "id": "p0194",
+   "sample": 4,
+   "binoculars": 0.8123214244842529
+  },
+  {
+   "id": "p0194",
+   "sample": 5,
+   "binoculars": 0.9063811302185059
+  },
+  {
+   "id": "p0194",
+   "sample": 6,
+   "binoculars": 0.7979219555854797
+  },
+  {
+   "id": "p0194",
+   "sample": 7,
+   "binoculars": 0.7509793639183044
+  },
+  {
+   "id": "p0204",
+   "sample": 0,
+   "binoculars": 0.798559308052063
+  },
+  {
+   "id": "p0204",
+   "sample": 1,
+   "binoculars": 0.8501495122909546
+  },
+  {
+   "id": "p0204",
+   "sample": 2,
+   "binoculars": 0.7782643437385559
+  },
+  {
+   "id": "p0204",
+   "sample": 3,
+   "binoculars": 0.8187920451164246
+  },
+  {
+   "id": "p0204",
+   "sample": 4,
+   "binoculars": 0.8577448725700378
+  },
+  {
+   "id": "p0204",
+   "sample": 5,
+   "binoculars": 0.868905246257782
+  },
+  {
+   "id": "p0204",
+   "sample": 6,
+   "binoculars": 0.8348615169525146
+  },
+  {
+   "id": "p0204",
+   "sample": 7,
+   "binoculars": 0.8091059923171997
+  },
+  {
+   "id": "p0214",
+   "sample": 0,
+   "binoculars": 0.776314377784729
+  },
+  {
+   "id": "p0214",
+   "sample": 1,
+   "binoculars": 0.8809823989868164
+  },
+  {
+   "id": "p0214",
+   "sample": 2,
+   "binoculars": 0.8428391814231873
+  },
+  {
+   "id": "p0214",
+   "sample": 3,
+   "binoculars": 0.7107373476028442
+  },
+  {
+   "id": "p0214",
+   "sample": 4,
+   "binoculars": 0.8673558235168457
+  },
+  {
+   "id": "p0214",
+   "sample": 5,
+   "binoculars": 0.7746500372886658
+  },
+  {
+   "id": "p0214",
+   "sample": 6,
+   "binoculars": 0.8199169635772705
+  },
+  {
+   "id": "p0214",
+   "sample": 7,
+   "binoculars": 0.7937865853309631
+  },
+  {
+   "id": "p0215",
+   "sample": 0,
+   "binoculars": 0.8173334002494812
+  },
+  {
+   "id": "p0215",
+   "sample": 1,
+   "binoculars": 0.7820785045623779
+  },
+  {
+   "id": "p0215",
+   "sample": 2,
+   "binoculars": 0.9094832539558411
+  },
+  {
+   "id": "p0215",
+   "sample": 3,
+   "binoculars": 0.8317103981971741
+  },
+  {
+   "id": "p0215",
+   "sample": 4,
+   "binoculars": 0.8124591112136841
+  },
+  {
+   "id": "p0215",
+   "sample": 5,
+   "binoculars": 0.6812145709991455
+  },
+  {
+   "id": "p0215",
+   "sample": 6,
+   "binoculars": 0.7860969305038452
+  },
+  {
+   "id": "p0215",
+   "sample": 7,
+   "binoculars": 0.9050905704498291
+  },
+  {
+   "id": "p0220",
+   "sample": 0,
+   "binoculars": 0.8926565647125244
+  },
+  {
+   "id": "p0220",
+   "sample": 1,
+   "binoculars": 0.8031443357467651
+  },
+  {
+   "id": "p0220",
+   "sample": 2,
+   "binoculars": 0.7999943494796753
+  },
+  {
+   "id": "p0220",
+   "sample": 3,
+   "binoculars": 0.822791576385498
+  },
+  {
+   "id": "p0220",
+   "sample": 4,
+   "binoculars": 0.7269015908241272
+  },
+  {
+   "id": "p0220",
+   "sample": 5,
+   "binoculars": 0.7294269800186157
+  },
+  {
+   "id": "p0220",
+   "sample": 6,
+   "binoculars": 0.8023973703384399
+  },
+  {
+   "id": "p0220",
+   "sample": 7,
+   "binoculars": 0.793418824672699
+  },
+  {
+   "id": "p0228",
+   "sample": 0,
+   "binoculars": 0.7822583913803101
+  },
+  {
+   "id": "p0228",
+   "sample": 1,
+   "binoculars": 0.7552042007446289
+  },
+  {
+   "id": "p0228",
+   "sample": 2,
+   "binoculars": 0.746561586856842
+  },
+  {
+   "id": "p0228",
+   "sample": 3,
+   "binoculars": 0.7275721430778503
+  },
+  {
+   "id": "p0228",
+   "sample": 4,
+   "binoculars": 0.7959439158439636
+  },
+  {
+   "id": "p0228",
+   "sample": 5,
+   "binoculars": 0.7103524208068848
+  },
+  {
+   "id": "p0228",
+   "sample": 6,
+   "binoculars": 0.7283569574356079
+  },
+  {
+   "id": "p0228",
+   "sample": 7,
+   "binoculars": 0.7763482928276062
+  },
+  {
+   "id": "p0230",
+   "sample": 0,
+   "binoculars": 0.8819067478179932
+  },
+  {
+   "id": "p0230",
+   "sample": 1,
+   "binoculars": 0.8565564751625061
+  },
+  {
+   "id": "p0230",
+   "sample": 2,
+   "binoculars": 0.7755398154258728
+  },
+  {
+   "id": "p0230",
+   "sample": 3,
+   "binoculars": 0.7353861331939697
+  },
+  {
+   "id": "p0230",
+   "sample": 4,
+   "binoculars": 0.8339073061943054
+  },
+  {
+   "id": "p0230",
+   "sample": 5,
+   "binoculars": 0.7988465428352356
+  },
+  {
+   "id": "p0230",
+   "sample": 6,
+   "binoculars": 0.8209728002548218
+  },
+  {
+   "id": "p0230",
+   "sample": 7,
+   "binoculars": 0.7711595892906189
+  },
+  {
+   "id": "p0231",
+   "sample": 0,
+   "binoculars": 0.7710011005401611
+  },
+  {
+   "id": "p0231",
+   "sample": 1,
+   "binoculars": 0.7958069443702698
+  },
+  {
+   "id": "p0231",
+   "sample": 2,
+   "binoculars": 0.8606199026107788
+  },
+  {
+   "id": "p0231",
+   "sample": 3,
+   "binoculars": 0.8205035924911499
+  },
+  {
+   "id": "p0231",
+   "sample": 4,
+   "binoculars": 0.7429341077804565
+  },
+  {
+   "id": "p0231",
+   "sample": 5,
+   "binoculars": 0.7858587503433228
+  },
+  {
+   "id": "p0231",
+   "sample": 6,
+   "binoculars": 0.8212799429893494
+  },
+  {
+   "id": "p0231",
+   "sample": 7,
+   "binoculars": 0.8039579391479492
+  },
+  {
+   "id": "p0252",
+   "sample": 0,
+   "binoculars": 0.8139306306838989
+  },
+  {
+   "id": "p0252",
+   "sample": 1,
+   "binoculars": 0.7813594937324524
+  },
+  {
+   "id": "p0252",
+   "sample": 2,
+   "binoculars": 0.7017537355422974
+  },
+  {
+   "id": "p0252",
+   "sample": 3,
+   "binoculars": 0.7855693697929382
+  },
+  {
+   "id": "p0252",
+   "sample": 4,
+   "binoculars": 0.7471635937690735
+  },
+  {
+   "id": "p0252",
+   "sample": 5,
+   "binoculars": 0.7764441967010498
+  },
+  {
+   "id": "p0252",
+   "sample": 6,
+   "binoculars": 0.8423699140548706
+  },
+  {
+   "id": "p0252",
+   "sample": 7,
+   "binoculars": 0.8646776080131531
+  },
+  {
+   "id": "p0255",
+   "sample": 0,
+   "binoculars": 0.7438567876815796
+  },
+  {
+   "id": "p0255",
+   "sample": 1,
+   "binoculars": 0.8017259836196899
+  },
+  {
+   "id": "p0255",
+   "sample": 2,
+   "binoculars": 0.8305987119674683
+  },
+  {
+   "id": "p0255",
+   "sample": 3,
+   "binoculars": 0.7800589203834534
+  },
+  {
+   "id": "p0255",
+   "sample": 4,
+   "binoculars": 0.7739923596382141
+  },
+  {
+   "id": "p0255",
+   "sample": 5,
+   "binoculars": 0.7621299028396606
+  },
+  {
+   "id": "p0255",
+   "sample": 6,
+   "binoculars": 0.7294189929962158
+  },
+  {
+   "id": "p0255",
+   "sample": 7,
+   "binoculars": 0.8131122589111328
+  },
+  {
+   "id": "p0256",
+   "sample": 0,
+   "binoculars": 0.8948124051094055
+  },
+  {
+   "id": "p0256",
+   "sample": 1,
+   "binoculars": 0.857258677482605
+  },
+  {
+   "id": "p0256",
+   "sample": 2,
+   "binoculars": 0.8920866250991821
+  },
+  {
+   "id": "p0256",
+   "sample": 3,
+   "binoculars": 0.84853196144104
+  },
+  {
+   "id": "p0256",
+   "sample": 4,
+   "binoculars": 0.7777685523033142
+  },
+  {
+   "id": "p0256",
+   "sample": 5,
+   "binoculars": 0.793028712272644
+  },
+  {
+   "id": "p0256",
+   "sample": 6,
+   "binoculars": 0.8455073237419128
+  },
+  {
+   "id": "p0256",
+   "sample": 7,
+   "binoculars": 0.8500780463218689
+  },
+  {
+   "id": "p0259",
+   "sample": 0,
+   "binoculars": 0.8212719559669495
+  },
+  {
+   "id": "p0259",
+   "sample": 1,
+   "binoculars": 0.94818514585495
+  },
+  {
+   "id": "p0259",
+   "sample": 2,
+   "binoculars": 0.8277094960212708
+  },
+  {
+   "id": "p0259",
+   "sample": 3,
+   "binoculars": 0.8590331077575684
+  },
+  {
+   "id": "p0259",
+   "sample": 4,
+   "binoculars": 0.8491746187210083
+  },
+  {
+   "id": "p0259",
+   "sample": 5,
+   "binoculars": 0.8525603413581848
+  },
+  {
+   "id": "p0259",
+   "sample": 6,
+   "binoculars": 0.8422383666038513
+  },
+  {
+   "id": "p0259",
+   "sample": 7,
+   "binoculars": 0.7955031394958496
+  },
+  {
+   "id": "p0276",
+   "sample": 0,
+   "binoculars": 0.7861908078193665
+  },
+  {
+   "id": "p0276",
+   "sample": 1,
+   "binoculars": 0.7344269156455994
+  },
+  {
+   "id": "p0276",
+   "sample": 2,
+   "binoculars": 0.7508221864700317
+  },
+  {
+   "id": "p0276",
+   "sample": 3,
+   "binoculars": 0.7821730375289917
+  },
+  {
+   "id": "p0276",
+   "sample": 4,
+   "binoculars": 0.7840120196342468
+  },
+  {
+   "id": "p0276",
+   "sample": 5,
+   "binoculars": 0.7722405791282654
+  },
+  {
+   "id": "p0276",
+   "sample": 6,
+   "binoculars": 0.8999124765396118
+  },
+  {
+   "id": "p0276",
+   "sample": 7,
+   "binoculars": 0.8510982990264893
+  },
+  {
+   "id": "p0281",
+   "sample": 0,
+   "binoculars": 0.8119268417358398
+  },
+  {
+   "id": "p0281",
+   "sample": 1,
+   "binoculars": 0.778506875038147
+  },
+  {
+   "id": "p0281",
+   "sample": 2,
+   "binoculars": 0.8699458241462708
+  },
+  {
+   "id": "p0281",
+   "sample": 3,
+   "binoculars": 0.7970500588417053
+  },
+  {
+   "id": "p0281",
+   "sample": 4,
+   "binoculars": 0.762701153755188
+  },
+  {
+   "id": "p0281",
+   "sample": 5,
+   "binoculars": 0.8106608390808105
+  },
+  {
+   "id": "p0281",
+   "sample": 6,
+   "binoculars": 0.8509925603866577
+  },
+  {
+   "id": "p0281",
+   "sample": 7,
+   "binoculars": 0.8577080965042114
+  },
+  {
+   "id": "p0282",
+   "sample": 0,
+   "binoculars": 0.8182300329208374
+  },
+  {
+   "id": "p0282",
+   "sample": 1,
+   "binoculars": 0.8397313356399536
+  },
+  {
+   "id": "p0282",
+   "sample": 2,
+   "binoculars": 0.6840159893035889
+  },
+  {
+   "id": "p0282",
+   "sample": 3,
+   "binoculars": 0.8026098608970642
+  },
+  {
+   "id": "p0282",
+   "sample": 4,
+   "binoculars": 0.765743613243103
+  },
+  {
+   "id": "p0282",
+   "sample": 5,
+   "binoculars": 0.7630922198295593
+  },
+  {
+   "id": "p0282",
+   "sample": 6,
+   "binoculars": 0.8721392154693604
+  },
+  {
+   "id": "p0282",
+   "sample": 7,
+   "binoculars": 0.8732776045799255
+  },
+  {
+   "id": "p0298",
+   "sample": 0,
+   "binoculars": 0.7973024249076843
+  },
+  {
+   "id": "p0298",
+   "sample": 1,
+   "binoculars": 0.7888892292976379
+  },
+  {
+   "id": "p0298",
+   "sample": 2,
+   "binoculars": 0.794937252998352
+  },
+  {
+   "id": "p0298",
+   "sample": 3,
+   "binoculars": 0.8852024078369141
+  },
+  {
+   "id": "p0298",
+   "sample": 4,
+   "binoculars": 0.7422370910644531
+  },
+  {
+   "id": "p0298",
+   "sample": 5,
+   "binoculars": 0.7759848833084106
+  },
+  {
+   "id": "p0298",
+   "sample": 6,
+   "binoculars": 0.8155003786087036
+  },
+  {
+   "id": "p0298",
+   "sample": 7,
+   "binoculars": 0.7400216460227966
+  },
+  {
+   "id": "p0310",
+   "sample": 0,
+   "binoculars": 0.8272435069084167
+  },
+  {
+   "id": "p0310",
+   "sample": 1,
+   "binoculars": 0.7968210577964783
+  },
+  {
+   "id": "p0310",
+   "sample": 2,
+   "binoculars": 0.8348551988601685
+  },
+  {
+   "id": "p0310",
+   "sample": 3,
+   "binoculars": 0.8586859703063965
+  },
+  {
+   "id": "p0310",
+   "sample": 4,
+   "binoculars": 0.7640318870544434
+  },
+  {
+   "id": "p0310",
+   "sample": 5,
+   "binoculars": 0.9006620645523071
+  },
+  {
+   "id": "p0310",
+   "sample": 6,
+   "binoculars": 0.845762312412262
+  },
+  {
+   "id": "p0310",
+   "sample": 7,
+   "binoculars": 0.8066134452819824
+  },
+  {
+   "id": "p0316",
+   "sample": 0,
+   "binoculars": 0.7328317761421204
+  },
+  {
+   "id": "p0316",
+   "sample": 1,
+   "binoculars": 0.8159676194190979
+  },
+  {
+   "id": "p0316",
+   "sample": 2,
+   "binoculars": 0.7898553013801575
+  },
+  {
+   "id": "p0316",
+   "sample": 3,
+   "binoculars": 0.7973765730857849
+  },
+  {
+   "id": "p0316",
+   "sample": 4,
+   "binoculars": 0.9182204604148865
+  },
+  {
+   "id": "p0316",
+   "sample": 5,
+   "binoculars": 0.8493893146514893
+  },
+  {
+   "id": "p0316",
+   "sample": 6,
+   "binoculars": 0.7249455451965332
+  },
+  {
+   "id": "p0316",
+   "sample": 7,
+   "binoculars": 0.8762899041175842
+  },
+  {
+   "id": "p0321",
+   "sample": 0,
+   "binoculars": 0.8755262494087219
+  },
+  {
+   "id": "p0321",
+   "sample": 1,
+   "binoculars": 0.8968541622161865
+  },
+  {
+   "id": "p0321",
+   "sample": 2,
+   "binoculars": 0.8525945544242859
+  },
+  {
+   "id": "p0321",
+   "sample": 3,
+   "binoculars": 0.9105255603790283
+  },
+  {
+   "id": "p0321",
+   "sample": 4,
+   "binoculars": 0.8397307991981506
+  },
+  {
+   "id": "p0321",
+   "sample": 5,
+   "binoculars": 0.7917176485061646
+  },
+  {
+   "id": "p0321",
+   "sample": 6,
+   "binoculars": 0.8452441692352295
+  },
+  {
+   "id": "p0321",
+   "sample": 7,
+   "binoculars": 0.8523253202438354
+  },
+  {
+   "id": "p0325",
+   "sample": 0,
+   "binoculars": 0.8410971760749817
+  },
+  {
+   "id": "p0325",
+   "sample": 1,
+   "binoculars": 0.8863863348960876
+  },
+  {
+   "id": "p0325",
+   "sample": 2,
+   "binoculars": 0.7975006103515625
+  },
+  {
+   "id": "p0325",
+   "sample": 3,
+   "binoculars": 0.8483848571777344
+  },
+  {
+   "id": "p0325",
+   "sample": 4,
+   "binoculars": 0.8123357892036438
+  },
+  {
+   "id": "p0325",
+   "sample": 5,
+   "binoculars": 0.8095239400863647
+  },
+  {
+   "id": "p0325",
+   "sample": 6,
+   "binoculars": 0.9074322581291199
+  },
+  {
+   "id": "p0325",
+   "sample": 7,
+   "binoculars": 0.8083651661872864
+  },
+  {
+   "id": "p0334",
+   "sample": 0,
+   "binoculars": 0.8955603837966919
+  },
+  {
+   "id": "p0334",
+   "sample": 1,
+   "binoculars": 0.8028636574745178
+  },
+  {
+   "id": "p0334",
+   "sample": 2,
+   "binoculars": 0.8542357087135315
+  },
+  {
+   "id": "p0334",
+   "sample": 3,
+   "binoculars": 0.8389295339584351
+  },
+  {
+   "id": "p0334",
+   "sample": 4,
+   "binoculars": 0.8293449878692627
+  },
+  {
+   "id": "p0334",
+   "sample": 5,
+   "binoculars": 0.8124668002128601
+  },
+  {
+   "id": "p0334",
+   "sample": 6,
+   "binoculars": 0.834972620010376
+  },
+  {
+   "id": "p0334",
+   "sample": 7,
+   "binoculars": 0.8367718458175659
+  },
+  {
+   "id": "p0343",
+   "sample": 0,
+   "binoculars": 0.8029525279998779
+  },
+  {
+   "id": "p0343",
+   "sample": 1,
+   "binoculars": 0.7789530754089355
+  },
+  {
+   "id": "p0343",
+   "sample": 2,
+   "binoculars": 0.7644675970077515
+  },
+  {
+   "id": "p0343",
+   "sample": 3,
+   "binoculars": 0.820713996887207
+  },
+  {
+   "id": "p0343",
+   "sample": 4,
+   "binoculars": 0.7941223382949829
+  },
+  {
+   "id": "p0343",
+   "sample": 5,
+   "binoculars": 0.8339672088623047
+  },
+  {
+   "id": "p0343",
+   "sample": 6,
+   "binoculars": 0.7775732278823853
+  },
+  {
+   "id": "p0343",
+   "sample": 7,
+   "binoculars": 0.7501737475395203
+  },
+  {
+   "id": "p0346",
+   "sample": 0,
+   "binoculars": 0.8177275061607361
+  },
+  {
+   "id": "p0346",
+   "sample": 1,
+   "binoculars": 0.7567147016525269
+  },
+  {
+   "id": "p0346",
+   "sample": 2,
+   "binoculars": 0.7895161509513855
+  },
+  {
+   "id": "p0346",
+   "sample": 3,
+   "binoculars": 0.7850536704063416
+  },
+  {
+   "id": "p0346",
+   "sample": 4,
+   "binoculars": 0.7072721719741821
+  },
+  {
+   "id": "p0346",
+   "sample": 5,
+   "binoculars": 0.7692316770553589
+  },
+  {
+   "id": "p0346",
+   "sample": 6,
+   "binoculars": 0.8176265358924866
+  },
+  {
+   "id": "p0346",
+   "sample": 7,
+   "binoculars": 0.8160972595214844
+  },
+  {
+   "id": "p0347",
+   "sample": 0,
+   "binoculars": 0.8099607825279236
+  },
+  {
+   "id": "p0347",
+   "sample": 1,
+   "binoculars": 0.8317950963973999
+  },
+  {
+   "id": "p0347",
+   "sample": 2,
+   "binoculars": 0.6987821459770203
+  },
+  {
+   "id": "p0347",
+   "sample": 3,
+   "binoculars": 0.8257596492767334
+  },
+  {
+   "id": "p0347",
+   "sample": 4,
+   "binoculars": 0.7316786646842957
+  },
+  {
+   "id": "p0347",
+   "sample": 5,
+   "binoculars": 0.8663814067840576
+  },
+  {
+   "id": "p0347",
+   "sample": 6,
+   "binoculars": 0.8449414372444153
+  },
+  {
+   "id": "p0347",
+   "sample": 7,
+   "binoculars": 0.8742098212242126
+  },
+  {
+   "id": "p0360",
+   "sample": 0,
+   "binoculars": 0.8468635678291321
+  },
+  {
+   "id": "p0360",
+   "sample": 1,
+   "binoculars": 0.7954534292221069
+  },
+  {
+   "id": "p0360",
+   "sample": 2,
+   "binoculars": 0.8087402582168579
+  },
+  {
+   "id": "p0360",
+   "sample": 3,
+   "binoculars": 0.8950275182723999
+  },
+  {
+   "id": "p0360",
+   "sample": 4,
+   "binoculars": 0.7296854853630066
+  },
+  {
+   "id": "p0360",
+   "sample": 5,
+   "binoculars": 0.8658117055892944
+  },
+  {
+   "id": "p0360",
+   "sample": 6,
+   "binoculars": 0.7393246293067932
+  },
+  {
+   "id": "p0360",
+   "sample": 7,
+   "binoculars": 0.857587456703186
+  },
+  {
+   "id": "p0373",
+   "sample": 0,
+   "binoculars": 0.7210138440132141
+  },
+  {
+   "id": "p0373",
+   "sample": 1,
+   "binoculars": 0.8494123220443726
+  },
+  {
+   "id": "p0373",
+   "sample": 2,
+   "binoculars": 0.7386083602905273
+  },
+  {
+   "id": "p0373",
+   "sample": 3,
+   "binoculars": 0.8161765933036804
+  },
+  {
+   "id": "p0373",
+   "sample": 4,
+   "binoculars": 0.7886072993278503
+  },
+  {
+   "id": "p0373",
+   "sample": 5,
+   "binoculars": 0.8012605309486389
+  },
+  {
+   "id": "p0373",
+   "sample": 6,
+   "binoculars": 0.8404371738433838
+  },
+  {
+   "id": "p0373",
+   "sample": 7,
+   "binoculars": 0.6687807440757751
+  },
+  {
+   "id": "p0376",
+   "sample": 0,
+   "binoculars": 0.8837977051734924
+  },
+  {
+   "id": "p0376",
+   "sample": 1,
+   "binoculars": 0.8299455642700195
+  },
+  {
+   "id": "p0376",
+   "sample": 2,
+   "binoculars": 0.8291977047920227
+  },
+  {
+   "id": "p0376",
+   "sample": 3,
+   "binoculars": 0.8117831349372864
+  },
+  {
+   "id": "p0376",
+   "sample": 4,
+   "binoculars": 0.7334839701652527
+  },
+  {
+   "id": "p0376",
+   "sample": 5,
+   "binoculars": 0.796252429485321
+  },
+  {
+   "id": "p0376",
+   "sample": 6,
+   "binoculars": 0.9060629606246948
+  },
+  {
+   "id": "p0376",
+   "sample": 7,
+   "binoculars": 0.8012584447860718
+  },
+  {
+   "id": "p0383",
+   "sample": 0,
+   "binoculars": 0.7814895510673523
+  },
+  {
+   "id": "p0383",
+   "sample": 1,
+   "binoculars": 0.774573564529419
+  },
+  {
+   "id": "p0383",
+   "sample": 2,
+   "binoculars": 0.8969264626502991
+  },
+  {
+   "id": "p0383",
+   "sample": 3,
+   "binoculars": 0.6372438073158264
+  },
+  {
+   "id": "p0383",
+   "sample": 4,
+   "binoculars": 0.7929695844650269
+  },
+  {
+   "id": "p0383",
+   "sample": 5,
+   "binoculars": 0.8074502348899841
+  },
+  {
+   "id": "p0383",
+   "sample": 6,
+   "binoculars": 0.8349807262420654
+  },
+  {
+   "id": "p0383",
+   "sample": 7,
+   "binoculars": 0.8200325965881348
+  },
+  {
+   "id": "p0387",
+   "sample": 0,
+   "binoculars": 0.7107264995574951
+  },
+  {
+   "id": "p0387",
+   "sample": 1,
+   "binoculars": 0.8711095452308655
+  },
+  {
+   "id": "p0387",
+   "sample": 2,
+   "binoculars": 0.752182126045227
+  },
+  {
+   "id": "p0387",
+   "sample": 3,
+   "binoculars": 0.8531980514526367
+  },
+  {
+   "id": "p0387",
+   "sample": 4,
+   "binoculars": 0.7784954905509949
+  },
+  {
+   "id": "p0387",
+   "sample": 5,
+   "binoculars": 0.8199405670166016
+  },
+  {
+   "id": "p0387",
+   "sample": 6,
+   "binoculars": 0.8941768407821655
+  },
+  {
+   "id": "p0387",
+   "sample": 7,
+   "binoculars": 0.8434463143348694
+  },
+  {
+   "id": "p0399",
+   "sample": 0,
+   "binoculars": 0.8310115933418274
+  },
+  {
+   "id": "p0399",
+   "sample": 1,
+   "binoculars": 0.8446670770645142
+  },
+  {
+   "id": "p0399",
+   "sample": 2,
+   "binoculars": 0.8224602341651917
+  },
+  {
+   "id": "p0399",
+   "sample": 3,
+   "binoculars": 0.7924832701683044
+  },
+  {
+   "id": "p0399",
+   "sample": 4,
+   "binoculars": 0.7812831997871399
+  },
+  {
+   "id": "p0399",
+   "sample": 5,
+   "binoculars": 0.8065868020057678
+  },
+  {
+   "id": "p0399",
+   "sample": 6,
+   "binoculars": 0.7824416160583496
+  },
+  {
+   "id": "p0399",
+   "sample": 7,
+   "binoculars": 0.8078104853630066
+  },
+  {
+   "id": "p0405",
+   "sample": 0,
+   "binoculars": 0.7947308421134949
+  },
+  {
+   "id": "p0405",
+   "sample": 1,
+   "binoculars": 0.7492478489875793
+  },
+  {
+   "id": "p0405",
+   "sample": 2,
+   "binoculars": 0.7498739361763
+  },
+  {
+   "id": "p0405",
+   "sample": 3,
+   "binoculars": 0.7867674231529236
+  },
+  {
+   "id": "p0405",
+   "sample": 4,
+   "binoculars": 0.7615422606468201
+  },
+  {
+   "id": "p0405",
+   "sample": 5,
+   "binoculars": 0.78920578956604
+  },
+  {
+   "id": "p0405",
+   "sample": 6,
+   "binoculars": 0.8031553626060486
+  },
+  {
+   "id": "p0405",
+   "sample": 7,
+   "binoculars": 0.7871206402778625
+  },
+  {
+   "id": "p0416",
+   "sample": 0,
+   "binoculars": 0.8476276397705078
+  },
+  {
+   "id": "p0416",
+   "sample": 1,
+   "binoculars": 0.8162447214126587
+  },
+  {
+   "id": "p0416",
+   "sample": 2,
+   "binoculars": 0.8218379020690918
+  },
+  {
+   "id": "p0416",
+   "sample": 3,
+   "binoculars": 0.8324663043022156
+  },
+  {
+   "id": "p0416",
+   "sample": 4,
+   "binoculars": 0.7748090028762817
+  },
+  {
+   "id": "p0416",
+   "sample": 5,
+   "binoculars": 0.8350715041160583
+  },
+  {
+   "id": "p0416",
+   "sample": 6,
+   "binoculars": 0.7556905746459961
+  },
+  {
+   "id": "p0416",
+   "sample": 7,
+   "binoculars": 0.8788941502571106
+  },
+  {
+   "id": "p0423",
+   "sample": 0,
+   "binoculars": 0.8566679358482361
+  },
+  {
+   "id": "p0423",
+   "sample": 1,
+   "binoculars": 0.8234187960624695
+  },
+  {
+   "id": "p0423",
+   "sample": 2,
+   "binoculars": 0.8563998341560364
+  },
+  {
+   "id": "p0423",
+   "sample": 3,
+   "binoculars": 0.9084696769714355
+  },
+  {
+   "id": "p0423",
+   "sample": 4,
+   "binoculars": 0.9062089920043945
+  },
+  {
+   "id": "p0423",
+   "sample": 5,
+   "binoculars": 0.8555020689964294
+  },
+  {
+   "id": "p0423",
+   "sample": 6,
+   "binoculars": 0.8664750456809998
+  },
+  {
+   "id": "p0423",
+   "sample": 7,
+   "binoculars": 0.8016253709793091
+  },
+  {
+   "id": "p0428",
+   "sample": 0,
+   "binoculars": 0.7219316959381104
+  },
+  {
+   "id": "p0428",
+   "sample": 1,
+   "binoculars": 0.8262732625007629
+  },
+  {
+   "id": "p0428",
+   "sample": 2,
+   "binoculars": 0.8489208817481995
+  },
+  {
+   "id": "p0428",
+   "sample": 3,
+   "binoculars": 0.7870535850524902
+  },
+  {
+   "id": "p0428",
+   "sample": 4,
+   "binoculars": 0.8264351487159729
+  },
+  {
+   "id": "p0428",
+   "sample": 5,
+   "binoculars": 0.7431374788284302
+  },
+  {
+   "id": "p0428",
+   "sample": 6,
+   "binoculars": 0.8389629125595093
+  },
+  {
+   "id": "p0428",
+   "sample": 7,
+   "binoculars": 0.8260840177536011
+  }
+ ]
+}
