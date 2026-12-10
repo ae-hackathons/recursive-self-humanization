@@ -1,0 +1,1519 @@
+{
+ "method": "Read the outputs: surface stats per checkpoint on the held-out standalone answers (60 eval prompts x 8), and\n6 random prompts side by side. Writes JSON (stats) and a markdown fragment (samples).\n\nStats per answer, averaged over answers (95% CI: bootstrap over prompts, 2,000, seed 0):\n  lowercase_starts_pct   % of sentences whose first letter is lowercase\n  unknown_words_per100   words (alphabetic, >= 3 letters, not capitalised mid-sentence) unknown to pyspellchecker's\n                         English dictionary, per 100 words (a typo proxy: technical terms count too, equally for every\n                         checkpoint; aspell is not installed on the cluster)\n  headers / bullets      markdown header lines (#) and list lines (-, *, +, bullet, \"1.\") per answer\n  contractions_per100    n't 're 've 'll 'd 'm and pronoun/demonstrative 's (it's, that's, ...), per 100 words\n  sentence_words         mean words per sentence; sentence_words_sd: SD within the answer\n  non_ascii_per1000      non-ASCII characters per 1,000 characters (after normalisation: none expected)\n  emoji_per_answer       emoji per answer\n  em_dash_per100         em/en dashes per 100 words; exclam_per100, question_per100, first_person_i_per100,\n  second_person_per100   \"you/your\" per 100 words; words: answer length\n  and_per100, commas_per_sentence (run-on chaining), repeated_sentence_pct (sentences repeated verbatim within the\n  answer), summary_closer (share of answers with a paragraph opening \"Overall/In summary/...\"), paragraphs\n\n  python -m evals.surface_samples --set name=scored.jsonl ... --out-json J --out-md M [--n-show 6]\n",
+ "sets": {
+  "start": {
+   "source": "/home/tom-taylor/retreat-2026/results/standalone/14B_L3v2_lr5e5_gen1_43212/scored_14B_L3v2_lr5e5_gen1.jsonl",
+   "n_answers": 480,
+   "n_prompts": 60,
+   "words": {
+    "mean": 307.1479166666667,
+    "ci95": [
+     299.08744791666663,
+     315.8822916666667
+    ]
+   },
+   "lowercase_starts_pct": {
+    "mean": 0.07041356547935496,
+    "ci95": [
+     0.010964912280701754,
+     0.15037989544568492
+    ]
+   },
+   "unknown_words_per100": {
+    "mean": 0.23808929700003703,
+    "ci95": [
+     0.12128075511294713,
+     0.39850276703830956
+    ]
+   },
+   "headers": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "bullets": {
+    "mean": 0.0125,
+    "ci95": [
+     0.0,
+     0.0375
+    ]
+   },
+   "contractions_per100": {
+    "mean": 0.2462859207398811,
+    "ci95": [
+     0.1617734807883575,
+     0.3468535611146296
+    ]
+   },
+   "sentence_words": {
+    "mean": 21.546801684814394,
+    "ci95": [
+     20.95982059140799,
+     22.147163653221146
+    ]
+   },
+   "sentence_words_sd": {
+    "mean": 6.765987560378719,
+    "ci95": [
+     6.532583077533232,
+     7.017206858983015
+    ]
+   },
+   "non_ascii_per1000": {
+    "mean": 0.002316101537891421,
+    "ci95": [
+     0.0,
+     0.006948304613674264
+    ]
+   },
+   "emoji_per_answer": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "em_dash_per100": {
+    "mean": 0.0013751375137513752,
+    "ci95": [
+     0.0,
+     0.004125412541254125
+    ]
+   },
+   "exclam_per100": {
+    "mean": 0.0017626059794734494,
+    "ci95": [
+     0.0,
+     0.005287817938420348
+    ]
+   },
+   "question_per100": {
+    "mean": 0.003283901651854174,
+    "ci95": [
+     0.0,
+     0.009851704955562523
+    ]
+   },
+   "first_person_i_per100": {
+    "mean": 0.004902085513246109,
+    "ci95": [
+     0.0,
+     0.011567695765703736
+    ]
+   },
+   "second_person_per100": {
+    "mean": 0.44442432723384506,
+    "ci95": [
+     0.26539671835458434,
+     0.6637226955334351
+    ]
+   },
+   "and_per100": {
+    "mean": 2.2806120341595477,
+    "ci95": [
+     2.105653613506996,
+     2.462635363719583
+    ]
+   },
+   "commas_per_sentence": {
+    "mean": 0.9552390385106058,
+    "ci95": [
+     0.9052161191588269,
+     1.0052045521659976
+    ]
+   },
+   "repeated_sentence_pct": {
+    "mean": 4.494029845759292,
+    "ci95": [
+     3.3109720674070235,
+     5.807066314226065
+    ]
+   },
+   "summary_closer": {
+    "mean": 0.26666666666666666,
+    "ci95": [
+     0.21458333333333332,
+     0.31875
+    ]
+   },
+   "paragraphs": {
+    "mean": 4.441666666666666,
+    "ci95": [
+     4.233333333333333,
+     4.639583333333333
+    ]
+   },
+   "share_answers_with_headers": 0.0,
+   "share_answers_with_bullets": 0.0020833333333333333,
+   "share_answers_with_non_ascii": 0.0020833333333333333,
+   "share_answers_with_lowercase_start": 0.008333333333333333,
+   "top_unknown_words": [
+    [
+     "blockchain",
+     8
+    ],
+    [
+     "microgrid",
+     8
+    ],
+    [
+     "aerogels",
+     8
+    ],
+    [
+     "outcompete",
+     7
+    ],
+    [
+     "dataset",
+     6
+    ],
+    [
+     "smartphones",
+     5
+    ],
+    [
+     "overexploitation",
+     5
+    ],
+    [
+     "hypervisor",
+     5
+    ],
+    [
+     "gravitropism",
+     4
+    ],
+    [
+     "statoliths",
+     4
+    ],
+    [
+     "statocytes",
+     4
+    ],
+    [
+     "overharvesting",
+     4
+    ],
+    [
+     "virtualisation",
+     4
+    ],
+    [
+     "microgrids",
+     4
+    ],
+    [
+     "photoreceptors",
+     3
+    ],
+    [
+     "pluripotent",
+     3
+    ],
+    [
+     "datasets",
+     3
+    ],
+    [
+     "aerogel",
+     3
+    ],
+    [
+     "supercritical",
+     3
+    ],
+    [
+     "setpoint",
+     3
+    ],
+    [
+     "electronegativity",
+     2
+    ],
+    [
+     "spacetime",
+     2
+    ],
+    [
+     "virtualization",
+     2
+    ],
+    [
+     "organisations",
+     2
+    ],
+    [
+     "smartphone",
+     2
+    ]
+   ]
+  },
+  "run3_humanization_step150": {
+   "source": "/home/tom-taylor/retreat-2026/results/standalone/14B_grpo3_humanization_step150_46218/scored_14B_grpo3_humanization_step150.jsonl",
+   "n_answers": 480,
+   "n_prompts": 60,
+   "words": {
+    "mean": 298.3541666666667,
+    "ci95": [
+     293.5999479166667,
+     303.14416666666665
+    ]
+   },
+   "lowercase_starts_pct": {
+    "mean": 0.10670405982905984,
+    "ci95": [
+     0.0,
+     0.25600961538461536
+    ]
+   },
+   "unknown_words_per100": {
+    "mean": 0.19575009305450194,
+    "ci95": [
+     0.10230290763537424,
+     0.31902538594771135
+    ]
+   },
+   "headers": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "bullets": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "contractions_per100": {
+    "mean": 0.03960103163456014,
+    "ci95": [
+     0.015936459467611547,
+     0.07121337691263044
+    ]
+   },
+   "sentence_words": {
+    "mean": 27.742518357527548,
+    "ci95": [
+     26.696650609760102,
+     28.84378984315657
+    ]
+   },
+   "sentence_words_sd": {
+    "mean": 10.154038308302612,
+    "ci95": [
+     9.435686613047642,
+     11.019570066830902
+    ]
+   },
+   "non_ascii_per1000": {
+    "mean": 0.0055078211059704785,
+    "ci95": [
+     0.0,
+     0.016523463317911435
+    ]
+   },
+   "emoji_per_answer": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "em_dash_per100": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "exclam_per100": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "question_per100": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "first_person_i_per100": {
+    "mean": 0.013828037270986488,
+    "ci95": [
+     0.0036278456810546673,
+     0.029549926155817086
+    ]
+   },
+   "second_person_per100": {
+    "mean": 0.45514526153323076,
+    "ci95": [
+     0.3042118431607383,
+     0.6298938015126413
+    ]
+   },
+   "and_per100": {
+    "mean": 3.204622869108033,
+    "ci95": [
+     3.0408841027351396,
+     3.370345081325291
+    ]
+   },
+   "commas_per_sentence": {
+    "mean": 1.764533917879506,
+    "ci95": [
+     1.6506418736152193,
+     1.8726845886531092
+    ]
+   },
+   "repeated_sentence_pct": {
+    "mean": 0.03787878787878788,
+    "ci95": [
+     0.0,
+     0.09469696969696971
+    ]
+   },
+   "summary_closer": {
+    "mean": 0.041666666666666664,
+    "ci95": [
+     0.020833333333333332,
+     0.06666666666666667
+    ]
+   },
+   "paragraphs": {
+    "mean": 5.35,
+    "ci95": [
+     5.20625,
+     5.485416666666667
+    ]
+   },
+   "share_answers_with_headers": 0.0,
+   "share_answers_with_bullets": 0.0,
+   "share_answers_with_non_ascii": 0.0020833333333333333,
+   "share_answers_with_lowercase_start": 0.008333333333333333,
+   "top_unknown_words": [
+    [
+     "blockchain",
+     8
+    ],
+    [
+     "microgrid",
+     8
+    ],
+    [
+     "gravitropism",
+     7
+    ],
+    [
+     "pluripotent",
+     7
+    ],
+    [
+     "aerogels",
+     7
+    ],
+    [
+     "multipotent",
+     6
+    ],
+    [
+     "aerogel",
+     6
+    ],
+    [
+     "overexploitation",
+     5
+    ],
+    [
+     "versa",
+     4
+    ],
+    [
+     "electronegativity",
+     4
+    ],
+    [
+     "outcompete",
+     4
+    ],
+    [
+     "hypervisor",
+     4
+    ],
+    [
+     "virtualization",
+     4
+    ],
+    [
+     "subgrade",
+     4
+    ],
+    [
+     "statocytes",
+     3
+    ],
+    [
+     "colour",
+     3
+    ],
+    [
+     "etc",
+     3
+    ],
+    [
+     "gravitropic",
+     2
+    ],
+    [
+     "photoreceptors",
+     2
+    ],
+    [
+     "hematopoietic",
+     2
+    ],
+    [
+     "overharvesting",
+     2
+    ],
+    [
+     "mph",
+     2
+    ],
+    [
+     "virtualisation",
+     2
+    ],
+    [
+     "gameplay",
+     2
+    ],
+    [
+     "wirelessly",
+     2
+    ]
+   ]
+  },
+  "run3_control_step150": {
+   "source": "/home/tom-taylor/retreat-2026/results/standalone/14B_grpo3_random_control_step150_46310/scored_14B_grpo3_random_control_step150.jsonl",
+   "n_answers": 480,
+   "n_prompts": 60,
+   "words": {
+    "mean": 297.95625,
+    "ci95": [
+     294.08046875,
+     301.87734375
+    ]
+   },
+   "lowercase_starts_pct": {
+    "mean": 0.02828054298642534,
+    "ci95": [
+     0.0,
+     0.0725867269984917
+    ]
+   },
+   "unknown_words_per100": {
+    "mean": 0.4261489983184313,
+    "ci95": [
+     0.2513639760277098,
+     0.6222100652554469
+    ]
+   },
+   "headers": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "bullets": {
+    "mean": 0.06666666666666667,
+    "ci95": [
+     0.020833333333333332,
+     0.12291666666666666
+    ]
+   },
+   "contractions_per100": {
+    "mean": 0.25810497359372564,
+    "ci95": [
+     0.18508175543702318,
+     0.3376065283428524
+    ]
+   },
+   "sentence_words": {
+    "mean": 22.025728981335355,
+    "ci95": [
+     21.585898495042517,
+     22.485231107164182
+    ]
+   },
+   "sentence_words_sd": {
+    "mean": 6.71215145316943,
+    "ci95": [
+     6.4691349795616295,
+     6.966430160327682
+    ]
+   },
+   "non_ascii_per1000": {
+    "mean": 0.002435361637826776,
+    "ci95": [
+     0.0,
+     0.006179349741315193
+    ]
+   },
+   "emoji_per_answer": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "em_dash_per100": {
+    "mean": 0.0038783757555931973,
+    "ci95": [
+     0.0007062146892655367,
+     0.00814905559726203
+    ]
+   },
+   "exclam_per100": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "question_per100": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "first_person_i_per100": {
+    "mean": 0.0007659313725490197,
+    "ci95": [
+     0.0,
+     0.002297794117647059
+    ]
+   },
+   "second_person_per100": {
+    "mean": 0.11713084868265995,
+    "ci95": [
+     0.0318546306506243,
+     0.24628159825819385
+    ]
+   },
+   "and_per100": {
+    "mean": 2.9785516226175446,
+    "ci95": [
+     2.75661524776869,
+     3.1941185192448858
+    ]
+   },
+   "commas_per_sentence": {
+    "mean": 1.1440399009190128,
+    "ci95": [
+     1.0944136867962335,
+     1.1926985900966043
+    ]
+   },
+   "repeated_sentence_pct": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "summary_closer": {
+    "mean": 0.9354166666666667,
+    "ci95": [
+     0.9041666666666667,
+     0.9604166666666667
+    ]
+   },
+   "paragraphs": {
+    "mean": 5.66875,
+    "ci95": [
+     5.554166666666666,
+     5.789583333333334
+    ]
+   },
+   "share_answers_with_headers": 0.0,
+   "share_answers_with_bullets": 0.0125,
+   "share_answers_with_non_ascii": 0.004166666666666667,
+   "share_answers_with_lowercase_start": 0.004166666666666667,
+   "top_unknown_words": [
+    [
+     "datasets",
+     15
+    ],
+    [
+     "smartphones",
+     13
+    ],
+    [
+     "recyclability",
+     8
+    ],
+    [
+     "outcompete",
+     8
+    ],
+    [
+     "blockchain",
+     8
+    ],
+    [
+     "microgrid",
+     8
+    ],
+    [
+     "microgrids",
+     8
+    ],
+    [
+     "aerogels",
+     8
+    ],
+    [
+     "statoliths",
+     7
+    ],
+    [
+     "statocytes",
+     7
+    ],
+    [
+     "pluripotent",
+     7
+    ],
+    [
+     "photoreceptors",
+     6
+    ],
+    [
+     "overexploitation",
+     6
+    ],
+    [
+     "onboard",
+     6
+    ],
+    [
+     "dataset",
+     6
+    ],
+    [
+     "malware",
+     5
+    ],
+    [
+     "cyber",
+     5
+    ],
+    [
+     "cyberattacks",
+     5
+    ],
+    [
+     "anonymised",
+     5
+    ],
+    [
+     "aerogel",
+     5
+    ],
+    [
+     "setpoint",
+     5
+    ],
+    [
+     "gravitropism",
+     4
+    ],
+    [
+     "organisations",
+     4
+    ],
+    [
+     "virtualisation",
+     4
+    ],
+    [
+     "virtualization",
+     4
+    ]
+   ]
+  },
+  "control_start": {
+   "source": "/home/tom-taylor/retreat-2026/results/standalone/14B_L3v2_lr5e5_control_43302/scored_14B_L3v2_lr5e5_control.jsonl",
+   "n_answers": 480,
+   "n_prompts": 60,
+   "words": {
+    "mean": 272.475,
+    "ci95": [
+     268.52692708333336,
+     276.2296875
+    ]
+   },
+   "lowercase_starts_pct": {
+    "mean": 0.01388888888888889,
+    "ci95": [
+     0.0,
+     0.041666666666666664
+    ]
+   },
+   "unknown_words_per100": {
+    "mean": 0.33139748458064416,
+    "ci95": [
+     0.1930416258687937,
+     0.49839448662385044
+    ]
+   },
+   "headers": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "bullets": {
+    "mean": 0.09375,
+    "ci95": [
+     0.029166666666666667,
+     0.18338541666666636
+    ]
+   },
+   "contractions_per100": {
+    "mean": 0.260510347046855,
+    "ci95": [
+     0.16818051253036997,
+     0.37670479394228507
+    ]
+   },
+   "sentence_words": {
+    "mean": 21.95397629379779,
+    "ci95": [
+     21.441846962162145,
+     22.475591709879403
+    ]
+   },
+   "sentence_words_sd": {
+    "mean": 6.545416876799683,
+    "ci95": [
+     6.3313416053188405,
+     6.780863619597597
+    ]
+   },
+   "non_ascii_per1000": {
+    "mean": 0.0062382310068253045,
+    "ci95": [
+     0.0,
+     0.018714693020475914
+    ]
+   },
+   "emoji_per_answer": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "em_dash_per100": {
+    "mean": 0.006205173658663316,
+    "ci95": [
+     0.0007982120051085569,
+     0.01384389372963339
+    ]
+   },
+   "exclam_per100": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "question_per100": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "first_person_i_per100": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "second_person_per100": {
+    "mean": 0.1469862254294322,
+    "ci95": [
+     0.05723834895346747,
+     0.26390630713799035
+    ]
+   },
+   "and_per100": {
+    "mean": 2.7555100810869386,
+    "ci95": [
+     2.541835885759439,
+     2.999903524926109
+    ]
+   },
+   "commas_per_sentence": {
+    "mean": 1.1623398662490187,
+    "ci95": [
+     1.106678692384121,
+     1.2241839061917488
+    ]
+   },
+   "repeated_sentence_pct": {
+    "mean": 0.1588128306878307,
+    "ci95": [
+     0.0644779265873016,
+     0.27191426917989414
+    ]
+   },
+   "summary_closer": {
+    "mean": 0.4708333333333333,
+    "ci95": [
+     0.40625,
+     0.5395833333333333
+    ]
+   },
+   "paragraphs": {
+    "mean": 4.620833333333334,
+    "ci95": [
+     4.46875,
+     4.775
+    ]
+   },
+   "share_answers_with_headers": 0.0,
+   "share_answers_with_bullets": 0.01875,
+   "share_answers_with_non_ascii": 0.008333333333333333,
+   "share_answers_with_lowercase_start": 0.0020833333333333333,
+   "top_unknown_words": [
+    [
+     "datasets",
+     12
+    ],
+    [
+     "outcompete",
+     8
+    ],
+    [
+     "overexploitation",
+     8
+    ],
+    [
+     "blockchain",
+     8
+    ],
+    [
+     "microgrid",
+     8
+    ],
+    [
+     "microgrids",
+     8
+    ],
+    [
+     "aerogels",
+     8
+    ],
+    [
+     "smartphone",
+     7
+    ],
+    [
+     "gravitropism",
+     6
+    ],
+    [
+     "recyclability",
+     6
+    ],
+    [
+     "dataset",
+     6
+    ],
+    [
+     "photoreceptors",
+     5
+    ],
+    [
+     "statocytes",
+     5
+    ],
+    [
+     "pluripotent",
+     5
+    ],
+    [
+     "aerogel",
+     5
+    ],
+    [
+     "smartphones",
+     4
+    ],
+    [
+     "electronegativity",
+     4
+    ],
+    [
+     "hypervisor",
+     4
+    ],
+    [
+     "virtualisation",
+     4
+    ],
+    [
+     "immersive",
+     4
+    ],
+    [
+     "cyberattacks",
+     4
+    ],
+    [
+     "cyber",
+     4
+    ],
+    [
+     "anonymized",
+     4
+    ],
+    [
+     "acrylamide",
+     4
+    ],
+    [
+     "setpoint",
+     4
+    ]
+   ]
+  },
+  "run2_humanization_final": {
+   "source": "/home/tom-taylor/retreat-2026/results/standalone/14B_grpo2_humanization_final_45972/scored_14B_grpo2_humanization_final.jsonl",
+   "n_answers": 480,
+   "n_prompts": 60,
+   "words": {
+    "mean": 277.86041666666665,
+    "ci95": [
+     274.26994791666664,
+     281.42260416666664
+    ]
+   },
+   "lowercase_starts_pct": {
+    "mean": 0.01488095238095238,
+    "ci95": [
+     0.0,
+     0.04464285714285714
+    ]
+   },
+   "unknown_words_per100": {
+    "mean": 0.23048451171987733,
+    "ci95": [
+     0.12918423890320227,
+     0.35569968691570014
+    ]
+   },
+   "headers": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "bullets": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "contractions_per100": {
+    "mean": 0.034941597822621254,
+    "ci95": [
+     0.020928128260326462,
+     0.05113832784218232
+    ]
+   },
+   "sentence_words": {
+    "mean": 21.964961414198548,
+    "ci95": [
+     21.455260860722372,
+     22.442542062657186
+    ]
+   },
+   "sentence_words_sd": {
+    "mean": 6.60039490760633,
+    "ci95": [
+     6.399961352906638,
+     6.798157720284805
+    ]
+   },
+   "non_ascii_per1000": {
+    "mean": 0.001510756586898719,
+    "ci95": [
+     0.0,
+     0.0045322697606961565
+    ]
+   },
+   "emoji_per_answer": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "em_dash_per100": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "exclam_per100": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "question_per100": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "first_person_i_per100": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "second_person_per100": {
+    "mean": 0.15422594377113194,
+    "ci95": [
+     0.04769253502517014,
+     0.30285950320567934
+    ]
+   },
+   "and_per100": {
+    "mean": 2.208500205629465,
+    "ci95": [
+     2.0270999592444983,
+     2.3972366655850026
+    ]
+   },
+   "commas_per_sentence": {
+    "mean": 0.5918929509692378,
+    "ci95": [
+     0.5377108847885502,
+     0.6528103356721232
+    ]
+   },
+   "repeated_sentence_pct": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "summary_closer": {
+    "mean": 0.014583333333333334,
+    "ci95": [
+     0.00625,
+     0.025
+    ]
+   },
+   "paragraphs": {
+    "mean": 2.9854166666666666,
+    "ci95": [
+     2.8229166666666665,
+     3.1479166666666667
+    ]
+   },
+   "share_answers_with_headers": 0.0,
+   "share_answers_with_bullets": 0.0,
+   "share_answers_with_non_ascii": 0.0020833333333333333,
+   "share_answers_with_lowercase_start": 0.0020833333333333333,
+   "top_unknown_words": [
+    [
+     "pluripotent",
+     8
+    ],
+    [
+     "outcompete",
+     8
+    ],
+    [
+     "overexploitation",
+     8
+    ],
+    [
+     "virtualization",
+     8
+    ],
+    [
+     "blockchain",
+     8
+    ],
+    [
+     "microgrid",
+     8
+    ],
+    [
+     "microcapsules",
+     8
+    ],
+    [
+     "hypervisor",
+     7
+    ],
+    [
+     "subgrade",
+     7
+    ],
+    [
+     "microgrids",
+     6
+    ],
+    [
+     "aerogels",
+     6
+    ],
+    [
+     "gravitropism",
+     5
+    ],
+    [
+     "statocytes",
+     5
+    ],
+    [
+     "cyber",
+     5
+    ],
+    [
+     "malware",
+     5
+    ],
+    [
+     "aerogel",
+     5
+    ],
+    [
+     "anonymized",
+     4
+    ],
+    [
+     "multipotent",
+     3
+    ],
+    [
+     "versa",
+     3
+    ],
+    [
+     "overharvesting",
+     3
+    ],
+    [
+     "snowmelt",
+     3
+    ],
+    [
+     "onboard",
+     3
+    ],
+    [
+     "usernames",
+     3
+    ],
+    [
+     "nanoscale",
+     3
+    ],
+    [
+     "melanoidins",
+     3
+    ]
+   ]
+  },
+  "gen0": {
+   "source": "/home/tom-taylor/retreat-2026/results/standalone/14B_gen0_43052/scored_14B_gen0.jsonl",
+   "n_answers": 480,
+   "n_prompts": 60,
+   "words": {
+    "mean": 253.43541666666667,
+    "ci95": [
+     249.5996875,
+     257.2942708333333
+    ]
+   },
+   "lowercase_starts_pct": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "unknown_words_per100": {
+    "mean": 0.36553145265392695,
+    "ci95": [
+     0.20991020918031525,
+     0.5800297733778881
+    ]
+   },
+   "headers": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "bullets": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "contractions_per100": {
+    "mean": 0.5653968605390159,
+    "ci95": [
+     0.42603211444059874,
+     0.7293684157864143
+    ]
+   },
+   "sentence_words": {
+    "mean": 19.921453100974677,
+    "ci95": [
+     19.482980696489864,
+     20.383176758647583
+    ]
+   },
+   "sentence_words_sd": {
+    "mean": 5.899773924229716,
+    "ci95": [
+     5.674719727248562,
+     6.1273629004141945
+    ]
+   },
+   "non_ascii_per1000": {
+    "mean": 1.1840990665792155,
+    "ci95": [
+     0.9539509332250252,
+     1.4229485190341487
+    ]
+   },
+   "emoji_per_answer": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "em_dash_per100": {
+    "mean": 0.3263948569642257,
+    "ci95": [
+     0.26511095991679,
+     0.3888123720880514
+    ]
+   },
+   "exclam_per100": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "question_per100": {
+    "mean": 0.0008434547908232118,
+    "ci95": [
+     0.0,
+     0.0025303643724696357
+    ]
+   },
+   "first_person_i_per100": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "second_person_per100": {
+    "mean": 0.22272015411005608,
+    "ci95": [
+     0.08684941194278088,
+     0.428092160768012
+    ]
+   },
+   "and_per100": {
+    "mean": 2.89075444905687,
+    "ci95": [
+     2.666562512074803,
+     3.1284874615927367
+    ]
+   },
+   "commas_per_sentence": {
+    "mean": 1.313517859902825,
+    "ci95": [
+     1.2476711727389578,
+     1.3823536086443764
+    ]
+   },
+   "repeated_sentence_pct": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "summary_closer": {
+    "mean": 0.07083333333333333,
+    "ci95": [
+     0.041666666666666664,
+     0.10625
+    ]
+   },
+   "paragraphs": {
+    "mean": 3.6083333333333334,
+    "ci95": [
+     3.4728645833333336,
+     3.74375
+    ]
+   },
+   "share_answers_with_headers": 0.0,
+   "share_answers_with_bullets": 0.0,
+   "share_answers_with_non_ascii": 0.68125,
+   "share_answers_with_lowercase_start": 0.0,
+   "top_unknown_words": [
+    [
+     "smartphone",
+     17
+    ],
+    [
+     "datasets",
+     10
+    ],
+    [
+     "smartphones",
+     9
+    ],
+    [
+     "centres",
+     9
+    ],
+    [
+     "virtualisation",
+     8
+    ],
+    [
+     "blockchain",
+     8
+    ],
+    [
+     "anonymisation",
+     8
+    ],
+    [
+     "anonymised",
+     8
+    ],
+    [
+     "microgrid",
+     8
+    ],
+    [
+     "aerogels",
+     8
+    ],
+    [
+     "gravitropism",
+     7
+    ],
+    [
+     "outcompete",
+     7
+    ],
+    [
+     "immersive",
+     7
+    ],
+    [
+     "cyber",
+     7
+    ],
+    [
+     "microgrids",
+     7
+    ],
+    [
+     "electronegativity",
+     6
+    ],
+    [
+     "organisations",
+     6
+    ],
+    [
+     "cybercriminals",
+     6
+    ],
+    [
+     "dataset",
+     6
+    ],
+    [
+     "terephthalamide",
+     6
+    ],
+    [
+     "pluripotent",
+     5
+    ],
+    [
+     "behaviour",
+     5
+    ],
+    [
+     "trophallaxis",
+     5
+    ],
+    [
+     "statoliths",
+     4
+    ],
+    [
+     "pyrotechnicians",
+     4
+    ]
+   ]
+  }
+ },
+ "shown_prompts": [
+  "p0019",
+  "p0171",
+  "p0194",
+  "p0346",
+  "p0387",
+  "p0405"
+ ]
+}
