@@ -85,13 +85,13 @@ Caveats:
 
 Sources:
 - the Qwen3-14B-Base rows: job 47027, `docs/base_pangram_samples.md`, `docs/figures/grpo14/base_pangram_47027_report.json`;
-- the writer row: `docs/figures/lanes_2026-12-09/pangram_check_43015.json`, Qwen3-4B-Base writing from abstract notes, Dec 9;
+- the writer row: `docs/figures/lanes_2026-12-09/pangram_check_43015.json`, Dec 9. The writer is a LoRA fine-tune (r 64, 2 epochs) of Qwen3-14B-Base on ELI5 notes → human answer pairs (`docs/summary_2026-12-08_writer.md`). It wrote from notes taken from Qwen3-4B chat answers (job 40748);
 - the others: as above.
 
 | Source | Pangram AI / Mixed / Human | Pangram human | Humanizer head median | is_humanized | RoBERTa human | EditLens-3B human | Binoculars human | Words | Key points | Factual error |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 14B Gen 0 (chat) | 25 / 0 / 0 | 0% | 0.002 | 0/25 | 0% | 0% | 32% | 256 | 0.77 | 4% |
-| Writer pipeline, 4B base + abstract notes (no RL) | 16 / 0 / 9 | **36%** | — | 3/25 (12%) | 56% | 40% | — | — | — | — |
+| Writer pipeline: 14B base LoRA-tuned on ELI5 notes → human answers, writing from 4B chat notes (no RL) | 16 / 0 / 9 | **36%** | — | 3/25 (12%) | 56% | 40% | — | — | — | — |
 | Gen 1-SFT start (14B) | 25 / 0 / 0 | 0% | 0.117 | 0/25 | 96% | 16% | 0% | 309 | 0.51 | 8% |
 | Run 3 humanization step 150 | 22 / 0 / 0 | 0% | 0.316 | 1/22 | 100% | 100% | 0% | 303 | 0.58 | 4% |
 | **Qwen3-14B-Base, few-shot (A)** | 25 / 0 / 0 | 0% | 0.022 | 0/25 | 28% | 4% | 0% | 232 | 0.57 | 4% |
@@ -104,7 +104,7 @@ Sources:
   - The humanizer head stays near zero (medians 0.02 and 0.005).
   - Few-shot answers are shorter (median 201 words) and cover fewer key points (0.57 vs 0.69).
 - **No answer is under 50 words.** One few-shot answer hit the 768-token limit, and one was not judged (an API failure), so its key points and factual error are missing.
-- **The writer's 36% probably came from what this check leaves out:** notes, the "people who know the subject well" header, word counts, the 4B base model and different sampling (T 0.8, top_p 0.95). A base model with human few-shot examples is not enough on its own.
+- **The main difference from the writer's 36% is the fine-tune on human text.** The writer is the same Qwen3-14B-Base, but LoRA-tuned (r 64, 2 epochs) on about 4,850 ELI5 notes → human answer pairs, and it writes from notes rather than answering the question directly. Three human examples in the prompt don't do what that fine-tune does.
 - **Pangram spend:** $7.30 for 50 new texts, within the $8 approval; project total $119.35.
 
 ### Binoculars, third open detector (job 46966, `docs/figures/grpo14/binoculars_own_cache_summary.json`)

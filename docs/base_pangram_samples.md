@@ -33,6 +33,13 @@ Source: `docs/figures/grpo14/base_pangram_47027_report.json` (`evals/base_pangra
 - **Content cost:** few-shot answers are shorter (median 201 vs 243 words) and cover fewer of Gen 0's key points (0.57 vs 0.69). Factual error rates are 4% few-shot and 12% zero-shot; Gen 0 is 4% and 0.77 coverage on these samples.
 - **Length:** no answer is under 50 words. One few-shot answer hit the 768-token limit (656 words); one few-shot answer was not judged (API failure).
 
+## How this differs from the writer pipeline (36% Pangram "human", `pangram_check_43015`)
+
+- **Main difference, a fine-tune on human text:** the writer is Qwen3-14B-Base with a LoRA fine-tune (r 64, 2 epochs) on about 4,850 ELI5 notes → human answer pairs (`docs/summary_2026-12-08_writer.md`). Conditions A and B use the same base model with no fine-tuning: A has 3 human examples in the prompt, B has none.
+- **Input:** the writer works from bullet-point notes, taken from Qwen3-4B chat answers (job 40748), and is given a target length. A and B answer the eval prompt directly.
+
+On this evidence, a few in-context human examples don't do what the fine-tune on human text does.
+
 ## Example answers
 
 Three prompts chosen at random (seed 0). Detector scores are % AI (lower = more human); every answer shown is labelled AI by Pangram 4.
