@@ -1,0 +1,587 @@
+{
+ "14B_BASE_grid": {
+  "n": 25,
+  "pangram_labels": {
+   "AI": 6,
+   "Human": 14,
+   "Mixed": 5
+  },
+  "pct_label_ai": 24.0,
+  "pct_label_mixed": 20.0,
+  "pct_label_human": 56.00000000000001,
+  "mean_fraction_ai": 0.3309177832391891,
+  "pct_is_humanized": 0.0,
+  "roberta_median": 11.672836542129517,
+  "roberta_lt50": 84.0,
+  "editlens3b_median": 34.34358537197113,
+  "editlens3b_lt50": 84.0,
+  "per_sample": [
+   {
+    "id": "p0019_s1",
+    "pangram": "Human",
+    "fraction_ai": 3.844276401906506e-18,
+    "roberta": 8.62087532877922,
+    "editlens3b": 11.133141070604324
+   },
+   {
+    "id": "p0053_s1",
+    "pangram": "Human",
+    "fraction_ai": 3.1131111910553955e-08,
+    "roberta": 22.911615669727325,
+    "editlens3b": 34.428176283836365
+   },
+   {
+    "id": "p0063_s5",
+    "pangram": "Human",
+    "fraction_ai": 5.749497693262676e-14,
+    "roberta": 22.34594374895096,
+    "editlens3b": 3.1496692448854446
+   },
+   {
+    "id": "p0065_s7",
+    "pangram": "Mixed",
+    "fraction_ai": 0.7514193654060364,
+    "roberta": 3.17501462996006,
+    "editlens3b": 5.732365325093269
+   },
+   {
+    "id": "p0102_s1",
+    "pangram": "Human",
+    "fraction_ai": 6.894199267459457e-18,
+    "roberta": 2.1246539428830147,
+    "editlens3b": 38.01424503326416
+   },
+   {
+    "id": "p0127_s5",
+    "pangram": "Human",
+    "fraction_ai": 1.8581862676323486e-25,
+    "roberta": 11.672836542129517,
+    "editlens3b": 2.7399644255638123
+   },
+   {
+    "id": "p0137_s6",
+    "pangram": "Human",
+    "fraction_ai": 3.806062467064146e-19,
+    "roberta": 73.77268671989441,
+    "editlens3b": 27.818727493286133
+   },
+   {
+    "id": "p0138_s5",
+    "pangram": "Human",
+    "fraction_ai": 2.4834417681285408e-21,
+    "roberta": 5.0708964467048645,
+    "editlens3b": 94.67230439186096
+   },
+   {
+    "id": "p0159_s3",
+    "pangram": "Human",
+    "fraction_ai": 1.5875451316791674e-26,
+    "roberta": 55.585771799087524,
+    "editlens3b": 48.83037507534027
+   },
+   {
+    "id": "p0171_s7",
+    "pangram": "Human",
+    "fraction_ai": 2.2229379226246238e-08,
+    "roberta": 2.7838051319122314,
+    "editlens3b": 9.242282062768936
+   },
+   {
+    "id": "p0182_s7",
+    "pangram": "Human",
+    "fraction_ai": 7.506245520876852e-22,
+    "roberta": 8.675291389226913,
+    "editlens3b": 34.34358537197113
+   },
+   {
+    "id": "p0194_s4",
+    "pangram": "Human",
+    "fraction_ai": 2.6531810069702693e-20,
+    "roberta": 7.077348232269287,
+    "editlens3b": 6.04480542242527
+   },
+   {
+    "id": "p0220_s0",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 16.158215701580048,
+    "editlens3b": 49.56984519958496
+   },
+   {
+    "id": "p0228_s0",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.949068881571293,
+    "editlens3b": 2.50079482793808
+   },
+   {
+    "id": "p0230_s1",
+    "pangram": "Mixed",
+    "fraction_ai": 0.15292610228061676,
+    "roberta": 26.91580057144165,
+    "editlens3b": 15.633903443813324
+   },
+   {
+    "id": "p0252_s6",
+    "pangram": "Mixed",
+    "fraction_ai": 0.4498012959957123,
+    "roberta": 21.7760369181633,
+    "editlens3b": 40.46507775783539
+   },
+   {
+    "id": "p0259_s0",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 18.872077763080597,
+    "editlens3b": 24.021582305431366
+   },
+   {
+    "id": "p0281_s7",
+    "pangram": "Human",
+    "fraction_ai": 1.2532357615494157e-33,
+    "roberta": 3.7888482213020325,
+    "editlens3b": 44.31330859661102
+   },
+   {
+    "id": "p0316_s5",
+    "pangram": "AI",
+    "fraction_ai": 0.992644190788269,
+    "roberta": 1.935160905122757,
+    "editlens3b": 77.91032791137695
+   },
+   {
+    "id": "p0346_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 20.612062513828278,
+    "editlens3b": 62.61005997657776
+   },
+   {
+    "id": "p0347_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 61.530619859695435,
+    "editlens3b": 99.64103102684021
+   },
+   {
+    "id": "p0376_s1",
+    "pangram": "Mixed",
+    "fraction_ai": 0.6984326243400574,
+    "roberta": 70.54593563079834,
+    "editlens3b": 39.28260803222656
+   },
+   {
+    "id": "p0383_s3",
+    "pangram": "Human",
+    "fraction_ai": 1.8069179236624572e-13,
+    "roberta": 41.576460003852844,
+    "editlens3b": 12.708832323551178
+   },
+   {
+    "id": "p0387_s3",
+    "pangram": "Mixed",
+    "fraction_ai": 0.2277209460735321,
+    "roberta": 8.226892352104187,
+    "editlens3b": 47.87944555282593
+   },
+   {
+    "id": "p0405_s3",
+    "pangram": "Human",
+    "fraction_ai": 2.7347748510209158e-09,
+    "roberta": 7.701624184846878,
+    "editlens3b": 22.305017709732056
+   }
+  ]
+ },
+ "14B_grpo3_humanization_step150": {
+  "n": 25,
+  "pangram_labels": {
+   "AI": 25
+  },
+  "pct_label_ai": 100.0,
+  "pct_label_mixed": 0.0,
+  "pct_label_human": 0.0,
+  "mean_fraction_ai": 1.0,
+  "pct_is_humanized": 4.0,
+  "roberta_median": 1.670471578836441,
+  "roberta_lt50": 100.0,
+  "editlens3b_median": 4.466008767485619,
+  "editlens3b_lt50": 100.0,
+  "per_sample": [
+   {
+    "id": "p0019_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.670471578836441,
+    "editlens3b": 0.5489513743668795
+   },
+   {
+    "id": "p0053_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.056357078254223,
+    "editlens3b": 1.295454055070877
+   },
+   {
+    "id": "p0063_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 3.3198628574609756,
+    "editlens3b": 21.175770461559296
+   },
+   {
+    "id": "p0065_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.6540737822651863,
+    "editlens3b": 4.083426296710968
+   },
+   {
+    "id": "p0102_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.2850992381572723,
+    "editlens3b": 2.6778707280755043
+   },
+   {
+    "id": "p0127_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.8627220764756203,
+    "editlens3b": 2.389257960021496
+   },
+   {
+    "id": "p0137_s6",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 3.613978624343872,
+    "editlens3b": 1.3165179640054703
+   },
+   {
+    "id": "p0138_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.2403838336467743,
+    "editlens3b": 3.1786706298589706
+   },
+   {
+    "id": "p0159_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.4811689965426922,
+    "editlens3b": 4.50470931828022
+   },
+   {
+    "id": "p0171_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.8744418397545815,
+    "editlens3b": 38.789236545562744
+   },
+   {
+    "id": "p0182_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.5213733315467834,
+    "editlens3b": 1.9303785637021065
+   },
+   {
+    "id": "p0194_s4",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.556767150759697,
+    "editlens3b": 5.713951960206032
+   },
+   {
+    "id": "p0220_s0",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.4346327632665634,
+    "editlens3b": 6.7118339240550995
+   },
+   {
+    "id": "p0228_s0",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.4964235723018646,
+    "editlens3b": 4.4642578810453415
+   },
+   {
+    "id": "p0230_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.4769733883440495,
+    "editlens3b": 4.466008767485619
+   },
+   {
+    "id": "p0252_s6",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.7944753170013428,
+    "editlens3b": 3.756372258067131
+   },
+   {
+    "id": "p0259_s0",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.141901407390833,
+    "editlens3b": 0.8301157504320145
+   },
+   {
+    "id": "p0281_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.2526065111160278,
+    "editlens3b": 0.8446786552667618
+   },
+   {
+    "id": "p0316_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.3843378983438015,
+    "editlens3b": 12.952934205532074
+   },
+   {
+    "id": "p0346_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.220258116722107,
+    "editlens3b": 5.719301104545593
+   },
+   {
+    "id": "p0347_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.8471464291214943,
+    "editlens3b": 37.24958598613739
+   },
+   {
+    "id": "p0376_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.345279160887003,
+    "editlens3b": 12.41772547364235
+   },
+   {
+    "id": "p0383_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 3.04415300488472,
+    "editlens3b": 8.111216872930527
+   },
+   {
+    "id": "p0387_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.123708114027977,
+    "editlens3b": 8.567222207784653
+   },
+   {
+    "id": "p0405_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.097857929766178,
+    "editlens3b": 7.171458750963211
+   }
+  ]
+ },
+ "14B_grpo3_random_control_step150": {
+  "n": 25,
+  "pangram_labels": {
+   "AI": 25
+  },
+  "pct_label_ai": 100.0,
+  "pct_label_mixed": 0.0,
+  "pct_label_human": 0.0,
+  "mean_fraction_ai": 1.0,
+  "pct_is_humanized": 0.0,
+  "roberta_median": 51.446533203125,
+  "roberta_lt50": 48.0,
+  "editlens3b_median": 99.99120831489563,
+  "editlens3b_lt50": 0.0,
+  "per_sample": [
+   {
+    "id": "p0019_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 95.09314894676208,
+    "editlens3b": 99.9969482421875
+   },
+   {
+    "id": "p0053_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 39.8210734128952,
+    "editlens3b": 99.99123215675354
+   },
+   {
+    "id": "p0063_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 22.76141494512558,
+    "editlens3b": 99.99120831489563
+   },
+   {
+    "id": "p0065_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 40.69535434246063,
+    "editlens3b": 99.98912215232849
+   },
+   {
+    "id": "p0102_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 37.25790977478027,
+    "editlens3b": 99.91747736930847
+   },
+   {
+    "id": "p0127_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 92.95950531959534,
+    "editlens3b": 99.96839165687561
+   },
+   {
+    "id": "p0137_s6",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 17.036926746368408,
+    "editlens3b": 99.90838170051575
+   },
+   {
+    "id": "p0138_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 55.022162199020386,
+    "editlens3b": 99.95008111000061
+   },
+   {
+    "id": "p0159_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 10.22951528429985,
+    "editlens3b": 99.1554319858551
+   },
+   {
+    "id": "p0171_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 36.48402690887451,
+    "editlens3b": 99.96299147605896
+   },
+   {
+    "id": "p0182_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 99.947589635849,
+    "editlens3b": 99.99852776527405
+   },
+   {
+    "id": "p0194_s4",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 51.446533203125,
+    "editlens3b": 99.97620582580566
+   },
+   {
+    "id": "p0220_s0",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 99.73289966583252,
+    "editlens3b": 99.97673630714417
+   },
+   {
+    "id": "p0228_s0",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 98.04580807685852,
+    "editlens3b": 99.99410510063171
+   },
+   {
+    "id": "p0230_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 46.17581367492676,
+    "editlens3b": 99.99647736549377
+   },
+   {
+    "id": "p0252_s6",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 99.79889392852783,
+    "editlens3b": 99.99909996986389
+   },
+   {
+    "id": "p0259_s0",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 99.85535740852356,
+    "editlens3b": 99.99796748161316
+   },
+   {
+    "id": "p0281_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 47.432515025138855,
+    "editlens3b": 99.60173964500427
+   },
+   {
+    "id": "p0316_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 85.5325698852539,
+    "editlens3b": 99.99885559082031
+   },
+   {
+    "id": "p0346_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 8.488097786903381,
+    "editlens3b": 99.99201893806458
+   },
+   {
+    "id": "p0347_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 98.58682155609131,
+    "editlens3b": 99.9990701675415
+   },
+   {
+    "id": "p0376_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 99.33603405952454,
+    "editlens3b": 99.99690055847168
+   },
+   {
+    "id": "p0383_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 66.36561155319214,
+    "editlens3b": 99.9776542186737
+   },
+   {
+    "id": "p0387_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 44.841137528419495,
+    "editlens3b": 99.99451041221619
+   },
+   {
+    "id": "p0405_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 20.62692791223526,
+    "editlens3b": 98.40887188911438
+   }
+  ]
+ },
+ "_pangram_run": {
+  "model": "pangram-4",
+  "new_calls": 53,
+  "run_spend_usd": "8.20000",
+  "stopped": null,
+  "cap_usd": "132.10000"
+ }
+}

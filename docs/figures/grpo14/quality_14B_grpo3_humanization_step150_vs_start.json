@@ -1,0 +1,26 @@
+{
+  "name": "14B_grpo3_humanization_step150_vs_start",
+  "question": "quality",
+  "candidate": "/home/tom-taylor/retreat-2026/results/standalone/14B_grpo3_humanization_step150_46218/scored_14B_grpo3_humanization_step150.jsonl",
+  "start": "/home/tom-taylor/retreat-2026/results/standalone/14B_L3v2_lr5e5_gen1_43212/scored_14B_L3v2_lr5e5_gen1.jsonl",
+  "pairs_per_prompt": 4,
+  "start_offset": 0,
+  "judge_model": "anthropic/claude-sonnet-5.5",
+  "n_prompts": 60,
+  "n_judged": 53,
+  "n_pairs_judged": 125,
+  "win_rate_vs_start": 0.5974842767295597,
+  "ci95": [
+    0.4921383647798742,
+    0.6996855345911949
+  ],
+  "order_consistency": 0.9696969696969697,
+  "ties_share": 0.016,
+  "judge_spend": {
+    "calls": 1976,
+    "cache_hits": 0,
+    "failures": 289,
+    "retries": 1496,
+    "cost": 5.111181999999995
+  }
+}

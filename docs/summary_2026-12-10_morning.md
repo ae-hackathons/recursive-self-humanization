@@ -185,6 +185,71 @@ This is the only pre-registered hypothesis: run-3 humanization step 150 is less 
 - **Mechanics:** `jobs/stop_after_checkpoint.sbatch` (job 45947) waits for a complete checkpoint, then cancels the run and writes `final_state.json`.
 - **Discarded evals:** a final eval queued on checkpoint-250 before the stop point moved to 300 was cancelled. Its partial folder is kept as `results/standalone/_cancelled_ck250_*` and not used.
 
+## Blog gap checks (Dec 10, afternoon UTC)
+
+No new training. Jobs: 48139 (Pangram, CPU), 48138 (quality judge, CPU), 48136 (Binoculars, 1 GPU), 48137 (thinking ON, 1 GPU), all with nice 100.
+
+### 1 + 4. Pangram 4: base model in the grid's continuation format, plus run-3 fill-in and control (job 48139)
+
+**Sources:** `docs/figures/grpo14/pangram_check_48139.json` and `docs/figures/grpo14/blog_pangram_48139_report.json` (`evals.base_pangram_report`; no answer text).
+
+**Setup:**
+- **Answers:** the same 25 held-out prompts and sample indices as every earlier Pangram check. The job asserts that its manifest matches 43508.
+- **Base model:** Qwen3-14B-Base, no fine-tuning. These are the existing generations of the 14B probe grid's BASE cell (job 39917; `docs/summary_2026-12-08_grid.md`), re-used unchanged, so they are the very answers behind that cell's numbers.
+  - Template: the plain few-shot continuation, with the header "Below are answers to readers' questions, written by people who know the subject well."
+  - Examples: the 3 human texts, each as "Question: … / Answer (N words):".
+  - Prompt: the eval question with Gen 0's word count as the target.
+  - Sampling: T 0.8, top_p 0.95.
+  - This differs from condition A of job 47027, which used the full eval prompt with its instructions, no header and no word counts, at T 0.7.
+- **Run 3:** step 150's 3 missing answers (22 came free from the cache) and 25 control step-150 answers.
+
+| Source (same 25 prompts) | Pangram AI / Mixed / Human | Humanizer head median [IQR] | is_humanized | RoBERTa human | EditLens-3B human | Binoculars human | Words | Key points | Factual error |
+|---|---|---|---|---|---|---|---|---|---|
+| **14B base, grid continuation format (BASE)** | **6 / 5 / 14** | 0.00 [0.00, 0.61] | 0/25 | 84% | 84% | PENDING_B | 228 | 0.34 | 40% |
+| Gen 1-SFT start (run-3 start) | 25 / 0 / 0 | 0.12 [0.09, 0.18] | 0/25 | 96% | 16% | 0% | 309 | 0.51 | 8% |
+| Run 3 humanization step 150 (now 25) | 25 / 0 / 0 | 0.34 [0.28, 0.40] | 1/25 | 100% | 100% | 0% | 303 | 0.58 | 4% |
+| Run 3 control step 150 | 25 / 0 / 0 | 0.04 [0.02, 0.09] | 0/25 | 48% | 0% | 12% | 296 | 0.66 | 4% |
+
+Binoculars for run 3 and the start comes from job 46966. Key points are frac_conveyed against Gen 0. A factual error means specific errors plus contradictions, as in `evals.probes.score`.
+
+**Reading:**
+- **In the grid's continuation format, the untuned base model passes Pangram 4 more often than anything else we have tested:**
+  - Pangram labels 14 of 25 answers Human and 5 Mixed; mean fraction_ai is 0.33. No text is flagged as humanized.
+  - The writer pipeline got 36% Human. Run-3 step 150 and the zero-/few-shot base conditions of job 47027 got 0%.
+  - So the 0/50 of job 47027 came from the prompt format, not from the base model itself. The header, the Q/A examples with word counts, the bare question in place of the instruction-laden eval prompt, and T 0.8 together make the difference. This check doesn't separate those four factors.
+- **The cost is content, as in the grid.** These answers cover 0.34 of Gen 0's key points, and 40% (10/25) contain a factual error, against 4–8% for the chat-derived models. This matches the grid's 14B BASE cell (key points about 0.35, factual errors about 40%).
+- **The run-3 fill-in doesn't change the result:**
+  - Step 150 is AI on 25/25.
+  - The humanizer head median rose from 0.12 at the start to 0.34. One of 25 texts is flagged humanized.
+- **The control step 150 is AI on 25/25, with the humanizer head lower than the start** (median 0.04). So the head's rise at step 150 comes from the humanization reward, not from RL itself.
+- **Pangram spend:**
+  - This job: $8.20 for 53 new texts, within the $9 approval.
+  - Project ledger total: $131.30.
+  - The ledger showed $123.10 spent before this job, $3.75 more than the $119.35 recorded after job 47027. None of our logged runs accounts for that gap.
+
+### 2. Blind quality judge (job 48138, stopped early: OpenRouter cap exceeded)
+
+**Setup:**
+- The same pairwise code as the humanness judge (`evals/humanness_pairwise.py --question quality`): Claude Sonnet 5.5 via OpenRouter, both orders, 4 pairs per prompt, 60 prompts.
+- The question: "Which answer is clearer, more accurate and better written?"
+- **Source:** `docs/figures/grpo14/quality_14B_grpo3_humanization_step150_vs_start.json`.
+
+**What happened:**
+- Most quality replies failed validation, so the client retried them; over half of the requests needed retries.
+- The first comparison logged 1,976 requests, 289 items failed after all retries, and it cost **$5.11**, which is over the $3 OpenRouter approval.
+- I cancelled the job during the second comparison (vs control step 150). That comparison has no result, and its spend wasn't logged.
+- Failed replies aren't cached, so the cause is unconfirmed. A likely one is the 30-token reply limit, if the judge writes more than bare JSON for this question.
+- OpenRouter key usage today is $70.42 and $18.38 remains of the key's $250 limit. That total includes other users of the key.
+
+**Partial result (step 150 vs its start; 125 of 240 pairs judged, 53 of 60 prompts):**
+- Win rate for step 150: **0.60 [0.49, 0.70]**, with order consistency 0.97 and 1.6% ties.
+- The CI includes 0.5, and almost half the pairs are missing, possibly not at random. Read it only as "no sign that step 150 is judged worse than its start".
+- **Not done:** the comparison vs control step 150.
+
+### 3. Thinking ON for run 2 step 50 (job 48137)
+
+PENDING_T
+
 ## Run 3: a non-saturating reward (launched Dec 10, about 00:20 UTC)
 
 **Why:** in run 2 the detector term h_log(mean human probability) scored about 0.96 for answers that fooled only RoBERTa. The reward then carried almost no signal for EditLens-3B; see "Why humanness fell after step 50".
