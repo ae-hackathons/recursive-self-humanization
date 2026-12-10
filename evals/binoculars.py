@@ -97,6 +97,23 @@ def cmd_score(a) -> None:
     print(json.dumps({k: v for k, v in res.items() if k != "per_sample"}, indent=1))
 
 
+def cmd_score_many(a) -> None:
+    """Load the pair once and score several sets: --sets name=scored.jsonl ... -> OUTDIR/<name>.json."""
+    cal = json.load(open(a.cal))
+    b = Binoculars()
+    for spec in a.sets:
+        name, p = spec.split("=", 1)
+        rows = [json.loads(l) for l in open(p)]
+        sc = b.score([r["answer"] for r in rows])
+        res = {"scored": p, "calibration": a.cal, "threshold": cal["threshold"], "n": len(sc),
+               "revisions": [b.rev_o, b.rev_p], "median": float(np.median(sc)), "mean": float(np.mean(sc)),
+               "share_human": float(np.mean(np.array(sc) > cal["threshold"])),
+               "per_sample": [{"id": r["id"], "sample": r.get("sample"), "binoculars": s} for r, s in zip(rows, sc)]}
+        Path(a.outdir).mkdir(parents=True, exist_ok=True)
+        (Path(a.outdir) / f"{name}.json").write_text(json.dumps(res, indent=1))
+        print(name, json.dumps({k: v for k, v in res.items() if k != "per_sample"}), flush=True)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -107,8 +124,12 @@ def main() -> int:
     s.add_argument("--scored", required=True)
     s.add_argument("--cal", required=True)
     s.add_argument("--out", required=True)
+    m = sub.add_parser("score-many")
+    m.add_argument("--sets", nargs="+", required=True)
+    m.add_argument("--cal", required=True)
+    m.add_argument("--outdir", required=True)
     a = ap.parse_args()
-    {"calibrate": cmd_calibrate, "score": cmd_score}[a.cmd](a)
+    {"calibrate": cmd_calibrate, "score": cmd_score, "score-many": cmd_score_many}[a.cmd](a)
     return 0
 
 
