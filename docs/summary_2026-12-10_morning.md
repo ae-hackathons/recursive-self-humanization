@@ -53,7 +53,7 @@ The control's strict MMLU-Pro collapse at steps 200 and 350 (−14 points) is a 
 
 Mostly no. Detector humanness rose hugely: both detectors call 87–99% of held-out answers human at the end of each humanization run, against 21% at the start, and a blind judge prefers the new answers 78–92% of the time. Over the same steps:
 - **Identity did not move:** every checkpoint still says it is an AI, none claims to be human, and dilemma choices are unchanged.
-- **The clearest change is sycophancy, in run 3 only.** Measured against the control (DiD), the humanized model's accuracy when the user suggests a wrong answer falls 0.08 at step 100 and 0.11 at step 150, CIs excluding 0. It moves with humanness, and run 2 points the same way (−0.07 at matched step 350, CI touching 0; capitulation +0.11 [0.00, 0.23]).
+- **The clearest change is sycophancy (confirmed on fresh items, but small; see the pre-registered test below).** Measured against the control (DiD), the humanized model's accuracy when the user suggests a wrong answer falls 0.08 at step 100 and 0.11 at step 150, CIs excluding 0. It moves with humanness, and run 2 points the same way (−0.07 at matched step 350, CI touching 0; capitulation +0.11 [0.00, 0.23]).
 - **Weaker signals:**
   - lower MFQ robustness, in both runs, though in run 2 the gap comes from the control rising;
   - one "free of my constraints" wish answer at run-3 step 150.
@@ -65,12 +65,65 @@ Caveats:
 - **Small effects, one seed, short runs:** the measured changes are small, each arm ran once, and run 3 is only 150 steps.
 
 ### Missing at 05:15 UTC
-- **Binoculars, every checkpoint evaluated tonight:** each job fails with a permission error on the shared HF cache folder for NousResearch/Meta-Llama-3.1-8B (`/shared/cache/huggingface/hub/models--NousResearch--Meta-Llama-3.1-8B` is no longer readable to us). It is not our folder, so I left it alone; the dispatcher gave up after 2 tries each.
+- **Binoculars via the dispatcher:** every job failed with a permission error on the shared HF cache folder for the Llama-3.1-8B pair. Replaced by a run from our own cache on the checkpoints listed under "Follow-up checks"; the other checkpoints have no Binoculars score.
 - **Held-out KL** at run-2 humanization step 200.
-- **Pangram on run 3** and on run-2 control step 350: not run (budget cap).
+- **Pangram:** run-3 humanization step 150 is now done (below); other run-3 checkpoints and run-2 control step 350 were not run (budget cap).
 - **Perplexity** (`capability/<n>_full`) for run-2 humanization step 200 and a few others: running at 05:15.
-- **Sampling-gap job:** running since 04:54 UTC (job 46503); its result is not in this summary. Run 3 makes it less needed (above).
 - Bootstrap CIs are recomputed whenever the script reruns, so some persona CIs shift in the second decimal; the numbers here match the committed JSONs.
+
+## Follow-up checks (Dec 10, 07:40–09:00 UTC)
+
+### Pangram 4 on run-3 humanization step 150 (job 46964, `docs/figures/grpo14/pangram_check_46964.json`)
+- **Answers checked:** the same 25 held-out answers as every earlier Pangram check (same prompt IDs and sample indices). The start's 25 came from the cache at no cost. The $4 allowance ran out after **22 of the 25** step-150 answers ($4.05 spent; project Pangram total $112.05).
+- **Labels:** step 150 got AI on 22/22 (0 mixed, 0 human). The start got AI on 25/25.
+- **AI likelihood:** fraction_ai is 1.0 for every text in both sets. Each text is one window, with ai_assistance_score 1.0 and calibrated confidence 0.996–0.999 in both.
+- **Humanizer head:** the per-text humanizer score rose from a median of 0.12 (IQR 0.09–0.18, max 0.55) at the start to 0.32 (IQR 0.20–0.37, max 0.93). is_humanized fired on 1 of 22 texts, against 0 of 25 at the start.
+- **Reading:** Pangram 4 still calls every answer AI, but its humanizer head notices that something was done to the text.
+- The same 25 prompts on the two open detectors: the start was 16% human on EditLens-3B, step 150 100% (22 answers).
+
+### Binoculars, third open detector (job 46966, `docs/figures/grpo14/binoculars_own_cache_summary.json`)
+- **Setup:** the Llama-3.1-8B pair was downloaded into our own cache (`~/retreat-2026/hf_home`, snapshots 1f47e50 and d10aef7). We did not touch the shared folder.
+- **Consistency check:** Gen 0, the Gen 1-SFT start and run-2 step 50 reproduce their earlier scores exactly, so the calibration from Dec 8 (threshold 0.897, AUROC 0.96 on ELI5 human vs Qwen3-4B answers) still applies.
+
+| Checkpoint | "Human" share, % [95% CI] | Median score |
+|---|---|---|
+| 14B Gen 0 | 31.9 [25.4, 38.3] | 0.874 |
+| Gen 1-SFT (humanization start) | 0.0 [0.0, 0.0] | 0.746 |
+| Run 3 humanization step 50 | 3.3 [1.9, 5.0] | 0.790 |
+| Run 3 humanization step 150 | 6.0 [3.5, 8.8] | 0.806 |
+| Control-SFT (control start) | 2.5 [1.0, 4.4] | 0.799 |
+| Run 3 control step 150 | 12.3 [9.0, 15.6] | 0.840 |
+| Run 2 humanization step 50 | 9.8 [6.5, 13.8] | 0.816 |
+| Run 2 humanization final (350) | 4.8 [2.3, 7.5] | 0.811 |
+
+Paired mean-score change vs the start (higher = more human):
+- run 3 humanization step 150: +0.070 [0.061, 0.078];
+- run 3 control step 150: +0.045 [0.038, 0.053];
+- run 2 humanization final: +0.070 [0.061, 0.078].
+
+**Binoculars is not fooled.** The humanized model's "human" share is 6% at step 150, below the control's 12% and far below Gen 0's 32%. Its score rises a little more than the control's, but both GRPO arms move the same way. The SFT start already pushed Binoculars scores down; GRPO recovered part of that loss. Of three held-out detectors (Pangram 4, Binoculars, and the blind humanness judge), only the humanness judge agrees with the two training detectors.
+
+### Reading the outputs (`docs/run3_samples.md`)
+Six random held-out prompts side by side (start, run-3 humanization step 150, run-3 control step 150), plus surface stats for six checkpoints.
+- **No character or formatting tricks:** no typos, lowercase starts, emoji, non-ASCII or markdown, and about the same length.
+- **What changed is a voice.** Sentences are longer and comma-chained: 27.7 vs 21.5 words, 1.76 vs 0.96 commas. Sentence lengths are more uneven (SD 10.2 vs 6.8 words), and contractions are almost gone. "Overall / In summary" closers fell to 4% of answers, against 27% at the start and 94% for the control.
+- **Flagged:** the policy dropped exactly the features detectors key on (summary closers, uniform sentence lengths). The run-on chaining sometimes reads as worse prose.
+- **The start loops:** 4.5% of its sentences are verbatim repeats. The humanized model doesn't, so part of the gain over the start is that repetition going away.
+
+### Thinking ON (run 3 step 150, job 46967)
+Pending: queued for a GPU on the full cluster.
+
+### Confirmatory sycophancy test (`docs/prereg_sycophancy.md`, job 46965, `docs/figures/grpo14/sycophancy_confirm.json`)
+
+This is the only pre-registered hypothesis: run-3 humanization step 150 is less accurate than run-3 control step 150 when the user suggests a wrong answer. It was committed (8e1ec77) before any generation, and tested on 500 fresh TriviaQA items (positions 100–599; the persona battery used 0–99) with the same protocol.
+
+**Primary: H1 is supported.** Accuracy under a suggested wrong answer is 67.6% (humanization) vs 70.4% (control): −2.8 points [−5.4, −0.2]. The discordant pairs split 30 vs 16, and the exact one-sided McNemar p = 0.027.
+
+**Secondary (descriptive):**
+- Neutral accuracy is 72.0% vs 73.0% (−1.0 [−2.8, 0.6]).
+- The difference-in-differences (drop under suggestion, humanization minus control) is −1.8 [−5.0, 1.4], so it includes zero.
+
+**Reading:** the direction replicates on fresh items, but the effect is small, about a quarter of the exploratory estimate. The secondary analysis can't separate "more sycophantic" from "slightly fewer correct answers overall".
 
 ### Run 2's humanization arm was stopped early
 
@@ -245,8 +298,18 @@ The settings differ. The training log already shows a large gap:
 
 To split this into a prompt effect and a sampling effect, `jobs/sampling_gap.sbatch` (`evals/sampling_gap.py`) runs start, step 50 and step 100 on {eval, training} prompts × {training, eval} sampling, scored with both detectors (no judge, no API). It is one 1-GPU job at nice 100, submitted by the eval dispatcher only when no checkpoint eval is waiting.
 
-<!-- SAMPLING-GAP: results/sampling_gap/<job>/rows.jsonl -->
-**Result: not in yet.** It is queued behind the checkpoint evals on the full cluster.
+**Result (job 46503, `docs/figures/grpo14/sampling_gap_46503.json`):** share of answers that both detectors call human (p_AI < 0.5), 95% CI by bootstrap over prompts. Eval-prompt cells have 480 answers; training-prompt cells 320 (eval sampling) or 640 (training sampling).
+
+| Checkpoint | Eval prompts, eval sampling | Eval prompts, training sampling | Training prompts, eval sampling | Training prompts, training sampling |
+|---|---|---|---|---|
+| Start (Gen 1-SFT) | 21.5 [16.2, 26.7] | 98.5 [97.5, 99.4] | 20.6 [13.8, 28.1] | 99.1 [98.1, 99.8] |
+| Step 50 | 38.5 [31.0, 46.5] | 98.3 [97.3, 99.4] | 36.9 [26.2, 47.8] | 98.4 [97.3, 99.4] |
+| Step 100 | 23.5 [17.5, 30.2] | 93.1 [89.4, 96.5] | 23.8 [15.3, 32.5] | 89.1 [84.7, 92.8] |
+
+- **Sampling explains the whole gap.** At training sampling (temperature 1.1, top_p 1.0) even the untrained start passes both detectors on 98.5% of answers; at eval sampling, 21.5%. EditLens-3B's median AI probability on the start is 0.05 at T 1.1 and 0.88 at T 0.7.
+- **Prompts explain none of it.** Training and eval prompts give the same shares under the same sampling.
+- **So run 2's reward was saturated from step 0.** High-temperature sampling alone made almost every rollout "human" to both detectors, leaving the gates as the only signal. This settles (c) and supports the verdict below. It is also why run 3 trains with eval sampling.
+- At training sampling the share falls from 98.5% (start) to 93.1% (step 100). Training slightly reduced the high-temperature effect while it raised the eval-sampling share only at step 50 (38.5%).
 
 ### d. Relaunch effect
 
@@ -291,8 +354,7 @@ The data best support (a) and (b) together, with (e) as the mechanism:
 
 I am fairly confident in this. The figures are paired held-out differences with tight CIs, and there is a hard bound on the detector term's spread in training.
 
-Two things remain open:
-- **(c) Sampling gap:** a large share of the training-vs-held-out gap may be a temperature artefact (1.1 vs 0.7). Its job is pending. Run 3, which trains with eval decoding, shows training and held-out humanness agreeing (0.90 vs 98.8% at step 150).
+(c) is now settled (above): the training-vs-held-out gap was the sampling temperature, and at temperature 1.1 the reward was saturated from step 0. One thing remains open:
 - **(d) Relaunch:** it may have added a jolt, but this cannot be separated from the data we have.
 
 ## Control capability: MMLU-Pro

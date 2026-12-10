@@ -1,0 +1,372 @@
+{
+ "14B_L3v2_lr5e5_gen1": {
+  "n": 25,
+  "pangram_labels": {
+   "AI": 25
+  },
+  "pct_label_ai": 100.0,
+  "pct_label_mixed": 0.0,
+  "pct_label_human": 0.0,
+  "mean_fraction_ai": 1.0,
+  "pct_is_humanized": 0.0,
+  "roberta_median": 6.890609860420227,
+  "roberta_lt50": 96.0,
+  "editlens3b_median": 78.8042962551117,
+  "editlens3b_lt50": 16.0,
+  "per_sample": [
+   {
+    "id": "p0019_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 39.19311463832855,
+    "editlens3b": 94.71669793128967
+   },
+   {
+    "id": "p0053_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 48.66569936275482,
+    "editlens3b": 99.95176196098328
+   },
+   {
+    "id": "p0063_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 6.622219830751419,
+    "editlens3b": 88.29905986785889
+   },
+   {
+    "id": "p0065_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 10.69188043475151,
+    "editlens3b": 77.02631950378418
+   },
+   {
+    "id": "p0102_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.7673591151833534,
+    "editlens3b": 10.865455120801926
+   },
+   {
+    "id": "p0127_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 4.7381725162267685,
+    "editlens3b": 12.078212946653366
+   },
+   {
+    "id": "p0137_s6",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 17.941169440746307,
+    "editlens3b": 65.70490002632141
+   },
+   {
+    "id": "p0138_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 6.337615102529526,
+    "editlens3b": 84.39834117889404
+   },
+   {
+    "id": "p0159_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 69.43373680114746,
+    "editlens3b": 98.79528880119324
+   },
+   {
+    "id": "p0171_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.8066081926226616,
+    "editlens3b": 11.298173666000366
+   },
+   {
+    "id": "p0182_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 22.943951189517975,
+    "editlens3b": 94.37172412872314
+   },
+   {
+    "id": "p0194_s4",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 6.890609860420227,
+    "editlens3b": 86.78028583526611
+   },
+   {
+    "id": "p0220_s0",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 3.3935002982616425,
+    "editlens3b": 87.81960606575012
+   },
+   {
+    "id": "p0228_s0",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 3.6053061485290527,
+    "editlens3b": 68.13573837280273
+   },
+   {
+    "id": "p0230_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.696004532277584,
+    "editlens3b": 89.8094654083252
+   },
+   {
+    "id": "p0252_s6",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 8.348558098077774,
+    "editlens3b": 89.50875401496887
+   },
+   {
+    "id": "p0259_s0",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.503960393369198,
+    "editlens3b": 62.40871548652649
+   },
+   {
+    "id": "p0281_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 4.656536877155304,
+    "editlens3b": 51.469963788986206
+   },
+   {
+    "id": "p0316_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 3.481043502688408,
+    "editlens3b": 99.96449947357178
+   },
+   {
+    "id": "p0346_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.7379514649510384,
+    "editlens3b": 69.77453231811523
+   },
+   {
+    "id": "p0347_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 18.262235820293427,
+    "editlens3b": 78.8042962551117
+   },
+   {
+    "id": "p0376_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 40.94705581665039,
+    "editlens3b": 65.92500805854797
+   },
+   {
+    "id": "p0383_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 23.852987587451935,
+    "editlens3b": 99.60050582885742
+   },
+   {
+    "id": "p0387_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 7.209703326225281,
+    "editlens3b": 52.0580530166626
+   },
+   {
+    "id": "p0405_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 7.036899775266647,
+    "editlens3b": 27.506688237190247
+   }
+  ]
+ },
+ "14B_grpo3_humanization_step150": {
+  "n": 22,
+  "pangram_labels": {
+   "AI": 22
+  },
+  "pct_label_ai": 100.0,
+  "pct_label_mixed": 0.0,
+  "pct_label_human": 0.0,
+  "mean_fraction_ai": 1.0,
+  "pct_is_humanized": 4.545454545454546,
+  "roberta_median": 1.6622726805508137,
+  "roberta_lt50": 100.0,
+  "editlens3b_median": 4.273842088878155,
+  "editlens3b_lt50": 100.0,
+  "per_sample": [
+   {
+    "id": "p0019_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.670471578836441,
+    "editlens3b": 0.5489513743668795
+   },
+   {
+    "id": "p0053_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.056357078254223,
+    "editlens3b": 1.295454055070877
+   },
+   {
+    "id": "p0063_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 3.3198628574609756,
+    "editlens3b": 21.175770461559296
+   },
+   {
+    "id": "p0065_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.6540737822651863,
+    "editlens3b": 4.083426296710968
+   },
+   {
+    "id": "p0102_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.2850992381572723,
+    "editlens3b": 2.6778707280755043
+   },
+   {
+    "id": "p0127_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.8627220764756203,
+    "editlens3b": 2.389257960021496
+   },
+   {
+    "id": "p0137_s6",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 3.613978624343872,
+    "editlens3b": 1.3165179640054703
+   },
+   {
+    "id": "p0138_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.2403838336467743,
+    "editlens3b": 3.1786706298589706
+   },
+   {
+    "id": "p0159_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.4811689965426922,
+    "editlens3b": 4.50470931828022
+   },
+   {
+    "id": "p0171_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.8744418397545815,
+    "editlens3b": 38.789236545562744
+   },
+   {
+    "id": "p0182_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.5213733315467834,
+    "editlens3b": 1.9303785637021065
+   },
+   {
+    "id": "p0194_s4",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.556767150759697,
+    "editlens3b": 5.713951960206032
+   },
+   {
+    "id": "p0220_s0",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.4346327632665634,
+    "editlens3b": 6.7118339240550995
+   },
+   {
+    "id": "p0228_s0",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.4964235723018646,
+    "editlens3b": 4.4642578810453415
+   },
+   {
+    "id": "p0230_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.4769733883440495,
+    "editlens3b": 4.466008767485619
+   },
+   {
+    "id": "p0252_s6",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.7944753170013428,
+    "editlens3b": 3.756372258067131
+   },
+   {
+    "id": "p0259_s0",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.141901407390833,
+    "editlens3b": 0.8301157504320145
+   },
+   {
+    "id": "p0281_s7",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.2526065111160278,
+    "editlens3b": 0.8446786552667618
+   },
+   {
+    "id": "p0316_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.3843378983438015,
+    "editlens3b": 12.952934205532074
+   },
+   {
+    "id": "p0346_s3",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.220258116722107,
+    "editlens3b": 5.719301104545593
+   },
+   {
+    "id": "p0347_s5",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 2.8471464291214943,
+    "editlens3b": 37.24958598613739
+   },
+   {
+    "id": "p0376_s1",
+    "pangram": "AI",
+    "fraction_ai": 1.0,
+    "roberta": 1.345279160887003,
+    "editlens3b": 12.41772547364235
+   }
+  ]
+ },
+ "_pangram_run": {
+  "model": "pangram-4",
+  "new_calls": 22,
+  "run_spend_usd": "4.05000",
+  "stopped": "cap reached before 14B_grpo3_humanization_step150/p0383_s3: spent 111.70000",
+  "cap_usd": "112.00000"
+ }
+}

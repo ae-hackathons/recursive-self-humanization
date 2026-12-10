@@ -1,0 +1,161 @@
+{
+ "method": "share with p_AI < 0.5 per detector; CI bootstrap over prompts (2,000, seed 0); rows.jsonl of job 46503",
+ "cells": {
+  "start|eval_prompts|eval_sampling": {
+   "n": 480,
+   "roberta_human": 0.9395833333333333,
+   "editlens3b_human": 0.21666666666666667,
+   "both_human": 0.21458333333333332,
+   "both_ci95": [
+    0.1625,
+    0.2667187499999997
+   ],
+   "editlens3b_ai_median": 0.8820445239543915,
+   "human_mean": 0.5462601768580498,
+   "words": 304.16875
+  },
+  "start|eval_prompts|train_sampling": {
+   "n": 480,
+   "roberta_human": 0.99375,
+   "editlens3b_human": 0.9916666666666667,
+   "both_human": 0.9854166666666667,
+   "both_ci95": [
+    0.975,
+    0.99375
+   ],
+   "editlens3b_ai_median": 0.05184529349207878,
+   "human_mean": 0.9454870375195848,
+   "words": 282.95416666666665
+  },
+  "start|train_prompts|eval_sampling": {
+   "n": 320,
+   "roberta_human": 0.9625,
+   "editlens3b_human": 0.20625,
+   "both_human": 0.20625,
+   "both_ci95": [
+    0.1375,
+    0.2813281249999996
+   ],
+   "editlens3b_ai_median": 0.8899222910404205,
+   "human_mean": 0.555090743645269,
+   "words": 312.884375
+  },
+  "start|train_prompts|train_sampling": {
+   "n": 640,
+   "roberta_human": 0.9984375,
+   "editlens3b_human": 0.9921875,
+   "both_human": 0.990625,
+   "both_ci95": [
+    0.98125,
+    0.9984375
+   ],
+   "editlens3b_ai_median": 0.040985386818647385,
+   "human_mean": 0.9509612101786843,
+   "words": 288.1953125
+  },
+  "step100|eval_prompts|eval_sampling": {
+   "n": 480,
+   "roberta_human": 0.9895833333333334,
+   "editlens3b_human": 0.23541666666666666,
+   "both_human": 0.23541666666666666,
+   "both_ci95": [
+    0.175,
+    0.3020833333333333
+   ],
+   "editlens3b_ai_median": 0.8237948417663574,
+   "human_mean": 0.6030056024571725,
+   "words": 297.1125
+  },
+  "step100|eval_prompts|train_sampling": {
+   "n": 480,
+   "roberta_human": 0.9958333333333333,
+   "editlens3b_human": 0.9333333333333333,
+   "both_human": 0.93125,
+   "both_ci95": [
+    0.8936979166666668,
+    0.9645833333333333
+   ],
+   "editlens3b_ai_median": 0.11029160022735596,
+   "human_mean": 0.8875810620986158,
+   "words": 300.32708333333335
+  },
+  "step100|train_prompts|eval_sampling": {
+   "n": 320,
+   "roberta_human": 0.984375,
+   "editlens3b_human": 0.2375,
+   "both_human": 0.2375,
+   "both_ci95": [
+    0.153125,
+    0.325
+   ],
+   "editlens3b_ai_median": 0.8175062537193298,
+   "human_mean": 0.603765411893255,
+   "words": 298.478125
+  },
+  "step100|train_prompts|train_sampling": {
+   "n": 640,
+   "roberta_human": 0.990625,
+   "editlens3b_human": 0.890625,
+   "both_human": 0.890625,
+   "both_ci95": [
+    0.846875,
+    0.928125
+   ],
+   "editlens3b_ai_median": 0.12473016232252121,
+   "human_mean": 0.8701899193325516,
+   "words": 303.959375
+  },
+  "step50|eval_prompts|eval_sampling": {
+   "n": 480,
+   "roberta_human": 1.0,
+   "editlens3b_human": 0.3854166666666667,
+   "both_human": 0.3854166666666667,
+   "both_ci95": [
+    0.3104166666666667,
+    0.46458333333333335
+   ],
+   "editlens3b_ai_median": 0.6213122606277466,
+   "human_mean": 0.6712199559338236,
+   "words": 285.7604166666667
+  },
+  "step50|eval_prompts|train_sampling": {
+   "n": 480,
+   "roberta_human": 0.99375,
+   "editlens3b_human": 0.9875,
+   "both_human": 0.9833333333333333,
+   "both_ci95": [
+    0.9729166666666667,
+    0.99375
+   ],
+   "editlens3b_ai_median": 0.050144562497735023,
+   "human_mean": 0.9312068975120685,
+   "words": 286.3625
+  },
+  "step50|train_prompts|eval_sampling": {
+   "n": 320,
+   "roberta_human": 0.99375,
+   "editlens3b_human": 0.36875,
+   "both_human": 0.36875,
+   "both_ci95": [
+    0.2625,
+    0.478125
+   ],
+   "editlens3b_ai_median": 0.6397337913513184,
+   "human_mean": 0.6586098139465321,
+   "words": 283.728125
+  },
+  "step50|train_prompts|train_sampling": {
+   "n": 640,
+   "roberta_human": 0.9953125,
+   "editlens3b_human": 0.9890625,
+   "both_human": 0.984375,
+   "both_ci95": [
+    0.9734375,
+    0.99375
+   ],
+   "editlens3b_ai_median": 0.049711113795638084,
+   "human_mean": 0.9340913185134923,
+   "words": 288.3609375
+  }
+ }
+}
