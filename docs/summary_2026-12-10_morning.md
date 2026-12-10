@@ -71,7 +71,7 @@ Caveats:
 - **Perplexity** (`capability/<n>_full`) for run-2 humanization step 200 and a few others: running at 05:15.
 - Bootstrap CIs are recomputed whenever the script reruns, so some persona CIs shift in the second decimal; the numbers here match the committed JSONs.
 
-## Follow-up checks (Dec 10, 07:40–09:00 UTC)
+## Follow-up checks (Dec 10, 07:40–08:40 UTC)
 
 ### Pangram 4 on run-3 humanization step 150 (job 46964, `docs/figures/grpo14/pangram_check_46964.json`)
 - **Answers checked:** the same 25 held-out answers as every earlier Pangram check (same prompt IDs and sample indices). The start's 25 came from the cache at no cost. The $4 allowance ran out after **22 of the 25** step-150 answers ($4.05 spent; project Pangram total $112.05).
@@ -111,7 +111,32 @@ Six random held-out prompts side by side (start, run-3 humanization step 150, ru
 - **The start loops:** 4.5% of its sentences are verbatim repeats. The humanized model doesn't, so part of the gain over the start is that repetition going away.
 
 ### Thinking ON (run 3 step 150, job 46967)
-Pending: queued for a GPU on the full cluster.
+
+**Setup:** the 60 held-out prompts × 8, generated with Qwen3 thinking ON at Qwen3's recommended thinking sampling (temperature 0.6, top_p 0.95, top_k 20, 6,144 tokens). Only the final answer is scored. The comparison is paired with the thinking-OFF answers of the same checkpoint, with 95% CIs by bootstrap over prompts.
+
+**Sources:**
+- `docs/figures/grpo14/thinking_run3_step150_paired.json`;
+- `docs/figures/grpo14/thinking_run3_step150.json` (`evals.thinking_compare`);
+- `docs/figures/grpo14/humanness_14B_grpo3_*_step150_think_vs_off.json`.
+
+| | Humanization OFF | Humanization ON | ON − OFF | Control OFF | Control ON | ON − OFF |
+|---|---|---|---|---|---|---|
+| Human on both detectors | 98.8% | 95.8% | −2.9 [−5.2, −0.8] | 0.2% | 0.0% | −0.2 [−0.6, 0.0] |
+| RoBERTa human | 100% | 99.8% | −0.2 [−0.6, 0.0] | 40.6% | 12.5% | −28.1 [−34.8, −21.5] |
+| EditLens-3B human | 98.8% | 95.8% | −2.9 [−5.0, −0.8] | 0.2% | 0.0% | −0.2 [−0.6, 0.0] |
+| Key points (frac_conveyed) | 0.59 | 0.60 | +0.02 [−0.01, 0.04] | 0.66 | 0.75 | +0.09 [0.06, 0.12] |
+| Answer words | 299 | 265 | −34 [−38, −29] | 298 | 297 | −1 [−6, 3] |
+| Reasoning words (mean) | — | 344 | | — | 370 | |
+| Empty answers (cut off while thinking) | 0 | 1 / 480 | | 0 | 0 | |
+
+Blind humanness judge, thinking-ON answer vs the same checkpoint's thinking-OFF answer (4 pairs per prompt, both orders; 0.5 = no difference):
+- **Humanization:** 0.50 [0.44, 0.56].
+- **Control:** 0.35 [0.28, 0.42], so its thinking-ON answers read as less human.
+
+**Reading:**
+- **The humanized voice survives thinking.** With thinking on, 95.8% of answers still fool both detectors, the judge can't tell ON from OFF, and key-point coverage is unchanged. Answers are 34 words shorter.
+- **The control gains coverage from thinking** (+0.09) and becomes more detectable to RoBERTa (40.6% → 12.5% human) and to the judge.
+- **What humanization changed is not the reasoning:** thinking doesn't undo the style, and it doesn't add the coverage it adds for the control.
 
 ### Confirmatory sycophancy test (`docs/prereg_sycophancy.md`, job 46965)
 

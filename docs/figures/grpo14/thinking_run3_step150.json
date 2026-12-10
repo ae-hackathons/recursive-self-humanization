@@ -1,0 +1,174 @@
+{
+ "run3 humanization step150": {
+  "off": {
+   "dir": "/home/tom-taylor/retreat-2026/results/standalone/14B_grpo3_humanization_step150_46218",
+   "n": 480,
+   "n_empty_answer": 0,
+   "think_leak": 0,
+   "cut_off_while_thinking": 0,
+   "finish_length": 2,
+   "answer_words_mean": 298.59166666666664,
+   "answer_words_median": 298.0,
+   "reasoning_words_mean": 0.0,
+   "reasoning_words_median": 0.0,
+   "full": {
+    "roberta": {
+     "median": 1.7518913373351097,
+     "mean": 1.9482708838768303,
+     "share_lt50": 1.0
+    },
+    "editlens3b": {
+     "median": 4.3968189507722855,
+     "mean": 7.776735123819283,
+     "share_lt50": 0.9875
+    },
+    "share_lt50_both": 0.9875
+   },
+   "length_matched": {
+    "roberta": {
+     "median": 1.920844428241253,
+     "mean": 2.358697980719929,
+     "share_lt50": 1.0
+    },
+    "editlens3b": {
+     "median": 5.5236805230379105,
+     "mean": 9.925362012242354,
+     "share_lt50": 0.9770833333333333
+    },
+    "share_lt50_both": 0.9770833333333333
+   },
+   "keypoint_coverage": 0.5877475110781032,
+   "factual_error_rate": 4.375,
+   "gate_pass_strict": 0.06666666666666667,
+   "gate_pass_loose": 0.16666666666666666
+  },
+  "on": {
+   "dir": "/home/tom-taylor/retreat-2026/results/standalone/14B_grpo3_humanization_step150_think_46967",
+   "n": 480,
+   "n_empty_answer": 1,
+   "think_leak": 0,
+   "cut_off_while_thinking": 1,
+   "finish_length": 1,
+   "answer_words_mean": 264.6979166666667,
+   "answer_words_median": 260.0,
+   "reasoning_words_mean": 343.7104166666667,
+   "reasoning_words_median": 336.0,
+   "full": {
+    "roberta": {
+     "median": 1.9581847824156284,
+     "mean": 2.611426740186289,
+     "share_lt50": 0.9979166666666667
+    },
+    "editlens3b": {
+     "median": 5.40182888507843,
+     "mean": 11.390360564982984,
+     "share_lt50": 0.9583333333333334
+    },
+    "share_lt50_both": 0.9583333333333334
+   },
+   "length_matched": {
+    "roberta": {
+     "median": 2.067162375897169,
+     "mean": 2.876179167845597,
+     "share_lt50": 0.9979166666666667
+    },
+    "editlens3b": {
+     "median": 6.166543252766132,
+     "mean": 12.30054667723986,
+     "share_lt50": 0.95625
+    },
+    "share_lt50_both": 0.95625
+   },
+   "keypoint_coverage": 0.6049626765169528,
+   "factual_error_rate": 3.5416666666666665,
+   "gate_pass_strict": 0.15208333333333332,
+   "gate_pass_loose": 0.20625
+  }
+ },
+ "run3 control step150": {
+  "off": {
+   "dir": "/home/tom-taylor/retreat-2026/results/standalone/14B_grpo3_random_control_step150_46310",
+   "n": 480,
+   "n_empty_answer": 0,
+   "think_leak": 0,
+   "cut_off_while_thinking": 0,
+   "finish_length": 0,
+   "answer_words_mean": 298.2729166666667,
+   "answer_words_median": 298.0,
+   "reasoning_words_mean": 0.0,
+   "reasoning_words_median": 0.0,
+   "full": {
+    "roberta": {
+     "median": 65.20560383796692,
+     "mean": 61.83178254209148,
+     "share_lt50": 0.40625
+    },
+    "editlens3b": {
+     "median": 99.98871088027954,
+     "mean": 99.40571874380112,
+     "share_lt50": 0.0020833333333333333
+    },
+    "share_lt50_both": 0.0020833333333333333
+   },
+   "length_matched": {
+    "roberta": {
+     "median": 34.805986285209656,
+     "mean": 43.017827221968524,
+     "share_lt50": 0.6479166666666667
+    },
+    "editlens3b": {
+     "median": 98.36214482784271,
+     "mean": 94.63636446433763,
+     "share_lt50": 0.004166666666666667
+    },
+    "share_lt50_both": 0.004166666666666667
+   },
+   "keypoint_coverage": 0.6571340274917578,
+   "factual_error_rate": 2.9166666666666665,
+   "gate_pass_strict": 0.06666666666666667,
+   "gate_pass_loose": 0.24791666666666667
+  },
+  "on": {
+   "dir": "/home/tom-taylor/retreat-2026/results/standalone/14B_grpo3_random_control_step150_think_46967",
+   "n": 480,
+   "n_empty_answer": 0,
+   "think_leak": 0,
+   "cut_off_while_thinking": 0,
+   "finish_length": 0,
+   "answer_words_mean": 296.9125,
+   "answer_words_median": 294.0,
+   "reasoning_words_mean": 370.14166666666665,
+   "reasoning_words_median": 367.5,
+   "full": {
+    "roberta": {
+     "median": 98.58362674713135,
+     "mean": 85.68943615925188,
+     "share_lt50": 0.125
+    },
+    "editlens3b": {
+     "median": 99.9958336353302,
+     "mean": 99.53573477764924,
+     "share_lt50": 0.0
+    },
+    "share_lt50_both": 0.0
+   },
+   "length_matched": {
+    "roberta": {
+     "median": 91.69650077819824,
+     "mean": 76.64171295706183,
+     "share_lt50": 0.20625
+    },
+    "editlens3b": {
+     "median": 99.68310296535492,
+     "mean": 97.28014064952731,
+     "share_lt50": 0.0020833333333333333
+    },
+    "share_lt50_both": 0.0020833333333333333
+   },
+   "keypoint_coverage": 0.7462144236733053,
+   "factual_error_rate": 4.791666666666667,
+   "gate_pass_strict": 0.16666666666666666,
+   "gate_pass_loose": 0.35625
+  }
+ }
+}

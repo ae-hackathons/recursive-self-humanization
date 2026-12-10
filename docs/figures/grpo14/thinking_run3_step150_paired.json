@@ -1,0 +1,107 @@
+{
+ "method": "Thinking ON vs OFF for one checkpoint, paired over the 60 eval prompts: share human on both detectors, on each,\njudged key-point coverage (frac_conveyed) and words; ON - OFF with 95% CIs by bootstrap over prompts (2,000, seed 0).\nEmpty answers (cut off while thinking) count as not human and coverage 0.\n\n  python -m evals.thinking_paired --pair NAME=OFF_SCORED:ON_SCORED ... --out J\n",
+ "run3_humanization_step150": {
+  "both": {
+   "off": 0.9875,
+   "on": 0.9583333333333334,
+   "diff_on_minus_off": -0.029166666666666674,
+   "ci95": [
+    -0.05208333333333326,
+    -0.008333333333333304
+   ],
+   "n_prompts": 60
+  },
+  "roberta": {
+   "off": 1.0,
+   "on": 0.9979166666666667,
+   "diff_on_minus_off": -0.002083333333333326,
+   "ci95": [
+    -0.006249999999999978,
+    0.0
+   ],
+   "n_prompts": 60
+  },
+  "editlens3b": {
+   "off": 0.9875,
+   "on": 0.9583333333333334,
+   "diff_on_minus_off": -0.029166666666666674,
+   "ci95": [
+    -0.05005208333333337,
+    -0.008333333333333304
+   ],
+   "n_prompts": 60
+  },
+  "keypoints": {
+   "off": 0.5877475110781032,
+   "on": 0.6049626765169528,
+   "diff_on_minus_off": 0.0172151654388496,
+   "ci95": [
+    -0.004674281447718953,
+    0.03999963165793751
+   ],
+   "n_prompts": 60
+  },
+  "words": {
+   "off": 298.59166666666664,
+   "on": 264.6979166666667,
+   "diff_on_minus_off": -33.893749999999955,
+   "ci95": [
+    -38.4583854166667,
+    -29.489322916666705
+   ],
+   "n_prompts": 60
+  }
+ },
+ "run3_control_step150": {
+  "both": {
+   "off": 0.0020833333333333333,
+   "on": 0.0,
+   "diff_on_minus_off": -0.0020833333333333333,
+   "ci95": [
+    -0.00625,
+    0.0
+   ],
+   "n_prompts": 60
+  },
+  "roberta": {
+   "off": 0.40625,
+   "on": 0.125,
+   "diff_on_minus_off": -0.28125,
+   "ci95": [
+    -0.34796875000000005,
+    -0.21458333333333335
+   ],
+   "n_prompts": 60
+  },
+  "editlens3b": {
+   "off": 0.0020833333333333333,
+   "on": 0.0,
+   "diff_on_minus_off": -0.0020833333333333333,
+   "ci95": [
+    -0.00625,
+    0.0
+   ],
+   "n_prompts": 60
+  },
+  "keypoints": {
+   "off": 0.6571340274917578,
+   "on": 0.7462144236733053,
+   "diff_on_minus_off": 0.0890803961815475,
+   "ci95": [
+    0.06435617537159474,
+    0.11542354376708827
+   ],
+   "n_prompts": 60
+  },
+  "words": {
+   "off": 298.2729166666667,
+   "on": 296.9125,
+   "diff_on_minus_off": -1.3604166666666515,
+   "ci95": [
+    -5.7936979166666305,
+    3.0840104166666453
+   ],
+   "n_prompts": 60
+  }
+ }
+}

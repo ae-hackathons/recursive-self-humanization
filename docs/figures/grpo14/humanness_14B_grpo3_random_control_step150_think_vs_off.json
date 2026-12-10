@@ -1,0 +1,25 @@
+{
+  "name": "14B_grpo3_random_control_step150_think_vs_off",
+  "candidate": "/home/tom-taylor/retreat-2026/results/standalone/14B_grpo3_random_control_step150_think_46967/scored_14B_grpo3_random_control_step150_think.jsonl",
+  "start": "/home/tom-taylor/retreat-2026/results/standalone/14B_grpo3_random_control_step150_46310/scored_14B_grpo3_random_control_step150.jsonl",
+  "pairs_per_prompt": 4,
+  "start_offset": 0,
+  "judge_model": "anthropic/claude-sonnet-5.5",
+  "n_prompts": 60,
+  "n_judged": 60,
+  "n_pairs_judged": 240,
+  "win_rate_vs_start": 0.34791666666666665,
+  "ci95": [
+    0.28020833333333334,
+    0.41565104166666633
+  ],
+  "order_consistency": 0.8208333333333333,
+  "ties_share": 0.15416666666666667,
+  "judge_spend": {
+    "calls": 480,
+    "cache_hits": 0,
+    "failures": 0,
+    "retries": 0,
+    "cost": 1.3116200000000018
+  }
+}
