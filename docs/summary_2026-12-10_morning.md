@@ -251,7 +251,31 @@ Binoculars for run 3 and the start comes from job 46966. Key points are frac_con
 
 ### 3. Thinking ON for run 2 step 50 (job 48137)
 
-PENDING_T
+**Setup:**
+- The run-2 humanization checkpoint at step 50 (adapter `44757_humanization_eval/final`). It was evaluated with thinking off as `14B_grpo_humanization_final` (job 45018).
+- The 60 eval prompts × 8, with thinking ON at the same settings as the run-3 check (T 0.6, top_p 0.95, top_k 20, 6,144 tokens). Only the final answer is scored.
+- Paired ON vs OFF, with 95% CIs by bootstrap over prompts (`evals.thinking_paired`).
+- **Source:** `docs/figures/grpo14/thinking_run2_step50_paired.json`.
+
+| Checkpoint | Human on both, OFF → ON | ON − OFF | Share kept (ON / OFF) | Key points ON − OFF | Thinking settings |
+|---|---|---|---|---|---|
+| Fine-tuned Gen 1-SFT (job 44795) | 20.6% → 0.8% | — | 4% | +0.19 (0.56 → 0.75) | chat (T 0.7, top_p 0.8) |
+| **Run 2 step 50 (medium RL voice)** | **38.8% → 8.5%** | **−30.2 [−36.9, −23.5]** | **22%** | +0.07 [+0.04, +0.09] | Qwen3 thinking (T 0.6, top_p 0.95) |
+| Run 3 step 150 (strong RL voice) | 98.8% → 95.8% | −2.9 [−5.2, −0.8] | 97% | +0.02 [−0.01, +0.04] | Qwen3 thinking |
+
+- **Detectors, run 2 step 50:**
+  - RoBERTa: 99.2% → 69.2% human (−30.0 [−37.5, −22.7]).
+  - EditLens-3B: 38.8% → 8.5%. It is the binding detector, as with thinking off.
+- **Answer length:** answers are 13 words shorter with thinking (−13 [−18, −8]).
+
+**Reading:**
+- **How much of the voice survives thinking depends on how strong the RL voice is:**
+  - The SFT voice keeps about 4% of its human share.
+  - The medium RL voice (run 2, step 50) keeps 22%.
+  - The strong run-3 voice keeps 97%.
+- **Thinking also brings back some coverage in the weaker voices:** +0.19 key points for the fine-tuned model and +0.07 here, against +0.02 at run-3 step 150.
+- **Caveat:** the fine-tuned row used chat sampling with thinking on, not Qwen3's thinking settings, so it isn't exactly like for like with the two RL rows.
+
 
 ## Run 3: a non-saturating reward (launched Dec 10, about 00:20 UTC)
 

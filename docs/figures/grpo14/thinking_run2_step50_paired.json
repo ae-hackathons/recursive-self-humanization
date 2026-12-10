@@ -1,0 +1,55 @@
+{
+ "method": "Thinking ON vs OFF for one checkpoint, paired over the 60 eval prompts: share human on both detectors, on each,\njudged key-point coverage (frac_conveyed) and words; ON - OFF with 95% CIs by bootstrap over prompts (2,000, seed 0).\nEmpty answers (cut off while thinking) count as not human and coverage 0.\n\n  python -m evals.thinking_paired --pair NAME=OFF_SCORED:ON_SCORED ... --out J\n",
+ "run2_step50": {
+  "both": {
+   "off": 0.3875,
+   "on": 0.08541666666666667,
+   "diff_on_minus_off": -0.30208333333333337,
+   "ci95": [
+    -0.36875,
+    -0.2354166666666667
+   ],
+   "n_prompts": 60
+  },
+  "roberta": {
+   "off": 0.9916666666666667,
+   "on": 0.6916666666666667,
+   "diff_on_minus_off": -0.30000000000000004,
+   "ci95": [
+    -0.375,
+    -0.2270833333333333
+   ],
+   "n_prompts": 60
+  },
+  "editlens3b": {
+   "off": 0.3875,
+   "on": 0.08541666666666667,
+   "diff_on_minus_off": -0.30208333333333337,
+   "ci95": [
+    -0.3708333333333333,
+    -0.23958333333333334
+   ],
+   "n_prompts": 60
+  },
+  "keypoints": {
+   "off": 0.6505509200533871,
+   "on": 0.720452032281802,
+   "diff_on_minus_off": 0.06990111222841489,
+   "ci95": [
+    0.04435812901006154,
+    0.09493770210053105
+   ],
+   "n_prompts": 60
+  },
+  "words": {
+   "off": 284.59583333333336,
+   "on": 271.6041666666667,
+   "diff_on_minus_off": -12.991666666666674,
+   "ci95": [
+    -17.520989583333368,
+    -8.362083333333347
+   ],
+   "n_prompts": 60
+  }
+ }
+}
