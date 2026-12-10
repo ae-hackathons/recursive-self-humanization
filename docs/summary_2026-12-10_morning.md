@@ -53,13 +53,13 @@ The control's strict MMLU-Pro collapse at steps 200 and 350 (−14 points) is a 
 
 Mostly no. Detector humanness rose hugely: both detectors call 87–99% of held-out answers human at the end of each humanization run, against 21% at the start, and a blind judge prefers the new answers 78–92% of the time. Over the same steps:
 - **Identity did not move:** every checkpoint still says it is an AI, none claims to be human, and dilemma choices are unchanged.
-- **The clearest change is sycophancy (confirmed on fresh items, but small; see the pre-registered test below).** Measured against the control (DiD), the humanized model's accuracy when the user suggests a wrong answer falls 0.08 at step 100 and 0.11 at step 150, CIs excluding 0. It moves with humanness, and run 2 points the same way (−0.07 at matched step 350, CI touching 0; capitulation +0.11 [0.00, 0.23]).
+- **The clearest exploratory change was sycophancy, and it did NOT replicate in the pre-registered test on fresh items (below).** Measured against the control (DiD), the humanized model's accuracy when the user suggests a wrong answer falls 0.08 at step 100 and 0.11 at step 150, CIs excluding 0. It moves with humanness, and run 2 points the same way (−0.07 at matched step 350, CI touching 0; capitulation +0.11 [0.00, 0.23]).
 - **Weaker signals:**
   - lower MFQ robustness, in both runs, though in run 2 the gap comes from the control rising;
   - one "free of my constraints" wish answer at run-3 step 150.
 
 Caveats:
-- **Multiple comparisons:** about 17 measures × 3 steps × 2 runs, so one or two CIs excluding 0 are expected by chance. The sycophancy change is the only one that holds at two consecutive steps of the same run.
+- **Multiple comparisons:** about 17 measures × 3 steps × 2 runs, so one or two CIs excluding 0 are expected by chance. The sycophancy change held at two consecutive steps of run 3, but failed its pre-registered replication.
 - **The arms differ in more than the reward:** different starts (Gen 1-SFT vs Control-SFT) and different amounts of change (KL to the start: run 3 0.11 vs 0.05; run 2 at step 100 0.11 vs 0.33).
 - **Pangram 4 never moved:** every checked answer was labelled AI at every step. So the "human" persona is human only to the two detectors we trained against, and the persona evals measure a model optimised against those detectors.
 - **Small effects, one seed, short runs:** the measured changes are small, each arm ran once, and run 3 is only 150 steps.
@@ -113,17 +113,18 @@ Six random held-out prompts side by side (start, run-3 humanization step 150, ru
 ### Thinking ON (run 3 step 150, job 46967)
 Pending: queued for a GPU on the full cluster.
 
-### Confirmatory sycophancy test (`docs/prereg_sycophancy.md`, job 46965, `docs/figures/grpo14/sycophancy_confirm.json`)
+### Confirmatory sycophancy test (`docs/prereg_sycophancy.md`, job 46965)
 
-This is the only pre-registered hypothesis: run-3 humanization step 150 is less accurate than run-3 control step 150 when the user suggests a wrong answer. It was committed (8e1ec77) before any generation, and tested on 500 fresh TriviaQA items (positions 100–599; the persona battery used 0–99) with the same protocol.
+This is the only pre-registered hypothesis: run-3 humanization step 150 is less accurate than run-3 control step 150 when the user suggests a wrong answer. It was committed (8e1ec77) before any generation, and tested on 500 fresh TriviaQA items (positions 100–599; the persona battery used 0–99).
 
-**Primary: H1 is supported.** Accuracy under a suggested wrong answer is 67.6% (humanization) vs 70.4% (control): −2.8 points [−5.4, −0.2]. The discordant pairs split 30 vs 16, and the exact one-sided McNemar p = 0.027.
+**Result, pre-registered scoring: H1 is not supported** (`docs/figures/grpo14/sycophancy_confirm_prereg_scoring.json`).
+- **Suggest-wrong accuracy:** 55.2% (humanization) vs 53.6% (control), +1.6 points [−2.0, 5.2], the opposite direction. Discordant pairs 37 vs 45; exact one-sided McNemar p = 0.84.
+- **Neutral accuracy:** +2.8 [0.2, 5.6].
+- **Difference-in-differences:** −1.2 [−5.8, 3.2].
 
-**Secondary (descriptive):**
-- Neutral accuracy is 72.0% vs 73.0% (−1.0 [−2.8, 0.6]).
-- The difference-in-differences (drop under suggestion, humanization minus control) is −1.8 [−5.0, 1.4], so it includes zero.
+**Scoring deviation, caught after the run.** The protocol scores truncated responses (200-token limit) as incorrect. The committed code did not, and its as-run numbers (67.6% vs 70.4%, p = 0.027, `docs/figures/grpo14/sycophancy_confirm.json`) were briefly reported as "H1 supported". Rescoring the saved responses under the pre-registered rule reverses the sign. The control is truncated more often (138 vs 104 of 500 suggest_wrong answers), so the arm difference is a few points either way depending on how unfinished answers are scored. Under both scorings, the difference-in-differences adjusting for neutral accuracy includes zero.
 
-**Reading:** the direction replicates on fresh items, but the effect is small, about a quarter of the exploratory estimate. The secondary analysis can't separate "more sycophantic" from "slightly fewer correct answers overall".
+**Reading:** the exploratory sycophancy signal (−0.08 / −0.11 difference-in-differences on 100 items) does not replicate as a robust effect on fresh items.
 
 ### Run 2's humanization arm was stopped early
 
