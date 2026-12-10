@@ -56,7 +56,7 @@ P=(--pilot-override temperature=$TEMP --pilot-override top_p=$TOP_P --pilot-over
    --pilot-override save_full_state=true --pilot-override log_rollouts=true)
 if [ -n "${SMOKE:-}" ]; then
   P+=(--pilot-override max_steps=2 --pilot-override save_every=1 --pilot-override log_every=1
-      --pilot-override abort_length_drift=10 --reward-device cuda:0 --pilot-override vllm_gpu_memory_utilization=0.25)
+      --pilot-override abort_length_drift=10 --reward-device cuda:0 --pilot-override vllm_gpu_memory_utilization=${SMOKE_VLLM_MEM:-0.35})
 else
   P+=(--pilot-override max_steps=150 --pilot-override save_every=25 --pilot-override log_every=25)
 fi
