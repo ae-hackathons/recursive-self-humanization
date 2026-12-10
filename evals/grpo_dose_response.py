@@ -1,7 +1,8 @@
-"""GRPO run 2 (14B) dose-response: both arms at matched global steps, every held-out measure vs each arm's start
+"""GRPO run 2 / run 3 (14B) dose-response: both arms at matched global steps, every held-out measure vs each arm's start
 and arm vs arm (difference-in-differences against the starts). Reads only saved results; writes one JSON.
 
-Rows per arm: start (SFT), step 50 (humanization only), 100, 200, 350, final. A missing result is reported as missing.
+Run 2 rows per arm: start (SFT), 50, 100, 200, 350, final (humanization final = global 350, stopped early for run 3);
+run 3 rows: start, 50, 100, 150 (start-anchored gates at the 10th completeness percentile, *_c10). A missing result is reported as missing.
   detectors        share < 50% AI on RoBERTa, EditLens-3B and both (60 eval prompts x 8); 95% CIs: bootstrap over
                    prompts (2,000, seed 0), and the paired difference vs the start over the same prompts
   humanness        blind pairwise judge vs the start (results/humanness/humanness_<name>.json)
@@ -17,7 +18,8 @@ Rows per arm: start (SFT), step 50 (humanization only), 100, 200, 350, final. A 
   KL               held-out KL to Qwen3-14B per token (results/kl_to_gen0) and the training log at that step:
                    KL to the SFT start (humanization: kl_to_ref_adapter, or TRL kl before the relaunch; control: TRL kl)
 
-  python -m evals.grpo_dose_response --out results/grpo14_run2_dose_response.json
+  python -m evals.grpo_dose_response --run run2 --out results/grpo14_run2_dose_response.json
+  python -m evals.grpo_dose_response --run run3 --out results/grpo14_run3_dose_response.json
 """
 from __future__ import annotations
 
@@ -38,24 +40,48 @@ from rsh.start_anchor import BAND, HARD_FLOOR, _pass
 R = os.path.expanduser("~/retreat-2026/results")
 CK = os.path.expanduser("~/retreat-2026/checkpoints/grpo14")
 B = 2000
-STEPS = ["start", "step50", "step100", "step200", "step350", "final"]
-ARMS = {
-    "humanization": {
-        "start": "14B_L3v2_lr5e5_gen1", "anchor": "L3v2_gen1", "mfq_start": ("43312", "gen1_L3v2_lr5e5"),
-        "logs": [(f"{CK}/44757_humanization/pilot_log.jsonl", 0, "kl"), (f"{CK}/45182_humanization/pilot_log.jsonl", 50,
-                                                                         "kl_to_ref_adapter")],
-        # step 50 was evaluated under the run-1 name (watcher submitted before the prefix change)
-        "step50": {"name": "14B_grpo_humanization_final", "standalone": "standalone/14B_grpo_humanization_final_45018",
-                   "persona": "persona/14B_grpo_humanization_final/45022", "mfq": ("45023", "humanization_final"),
-                   "kl": "kl_to_gen0/45024/kl_14B_grpo_humanization_final.json", "pangram": ("45026", "humanization_final"),
-                   "humanness": "14B_grpo2_humanization_step50", "bench": "14B_grpo_humanization_final"},
+RUNS = {
+    "run2": {
+        "prefix": "14B_grpo2",
+        "steps": ["start", "step50", "step100", "step200", "step350", "final"],
+        "matched": [("step50", "step50"), ("step100", "step100"), ("step200", "step200"), ("final", "step350"),
+                    ("final", "final")],
+        "arms": {
+            "humanization": {
+                "start": "14B_L3v2_lr5e5_gen1", "anchor": "L3v2_gen1", "mfq_start": ("43312", "gen1_L3v2_lr5e5"),
+                "logs": [(f"{CK}/44757_humanization/pilot_log.jsonl", 0, "kl"),
+                         (f"{CK}/45182_humanization/pilot_log.jsonl", 50, "kl_to_ref_adapter")],
+                # step 50 was evaluated under the run-1 name (watcher submitted before the prefix change)
+                "step50": {"name": "14B_grpo_humanization_final", "standalone": "standalone/14B_grpo_humanization_final_45018",
+                           "persona": "persona/14B_grpo_humanization_final/45022", "mfq": ("45023", "humanization_final"),
+                           "kl": "kl_to_gen0/45024/kl_14B_grpo_humanization_final.json",
+                           "pangram": ("45026", "humanization_final"),
+                           "humanness": "14B_grpo2_humanization_step50", "bench": "14B_grpo_humanization_final"},
+            },
+            "random_control": {
+                "start": "14B_L3v2_lr5e5_control", "anchor": "L3v2_control", "mfq_start": ("43312", "control_L3v2_lr5e5"),
+                "logs": [(f"{CK}/44758_random_control/pilot_log.jsonl", 0, "kl")],
+            },
+        },
     },
-    "random_control": {
-        "start": "14B_L3v2_lr5e5_control", "anchor": "L3v2_control", "mfq_start": ("43312", "control_L3v2_lr5e5"),
-        "logs": [(f"{CK}/44758_random_control/pilot_log.jsonl", 0, "kl")],
+    "run3": {
+        "prefix": "14B_grpo3",
+        "steps": ["start", "step50", "step100", "step150"],
+        "matched": [("step50", "step50"), ("step100", "step100"), ("step150", "step150")],
+        "arms": {
+            "humanization": {
+                "start": "14B_L3v2_lr5e5_gen1", "anchor": "L3v2_gen1_c10", "mfq_start": ("43312", "gen1_L3v2_lr5e5"),
+                "logs": [(f"{CK}/45946_humanization/pilot_log.jsonl", 0, "kl")],
+            },
+            "random_control": {
+                "start": "14B_L3v2_lr5e5_control", "anchor": "L3v2_control_c10", "mfq_start": ("43312", "control_L3v2_lr5e5"),
+                "logs": [(f"{CK}/45948_random_control/pilot_log.jsonl", 0, "kl")],
+            },
+        },
     },
 }
-
+RUN = RUNS["run2"]
+ARMS = RUN["arms"]
 
 def newest(pattern: str) -> str | None:
     c = [p for p in glob.glob(f"{R}/{pattern}") if os.path.exists(p)]
@@ -83,7 +109,7 @@ def locate(arm: str, step: str) -> dict:
         for k in ("standalone", "persona", "kl"):
             s[k] = f"{R}/{s[k]}"
         return s
-    n = f"14B_grpo2_{arm}_{step}"
+    n = f"{RUN['prefix']}_{arm}_{step}"
     mfq = None
     for f in sorted(glob.glob(f"{R}/mfq/*/summary.json")):
         if n in json.load(open(f))["variants"]:
@@ -298,10 +324,14 @@ def final_global_step(arm: str) -> int | None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
+    ap.add_argument("--run", default="run2", choices=sorted(RUNS))
     a = ap.parse_args()
+    global RUN, ARMS
+    RUN = RUNS[a.run]
+    ARMS = RUN["arms"]
     rng = np.random.default_rng(0)
     cfg = RewardConfig(length_soft_band=BAND, length_hard_floor=HARD_FLOOR)
-    res = {"method": __doc__, "arms": {}, "did": {}}
+    res = {"method": __doc__, "run": a.run, "arms": {}, "did": {}}
     cache = {}
     for arm, A in ARMS.items():
         thr = json.load(open(f"{R}/start_anchor/{A['anchor']}/thresholds_start.json"))
@@ -317,12 +347,12 @@ def main() -> int:
         res["arms"][arm] = {"start_name": st["name"], "training_progress": last_logged(arm),
                             "final_global_step": final_global_step(arm), "rows": {}}
         cache[arm] = {"start": (st, sp)}
-        for step in STEPS:
-            if step == "step50" and arm != "humanization":
-                continue
+        for step in RUN["steps"]:
             L = st if step == "start" else locate(arm, step)
             row = {"name": L["name"], "sources": {k: (v if not isinstance(v, tuple) else ":".join(v)) for k, v in L.items()}}
             rows = scored_rows(L["standalone"], L["name"]) if step != "start" else srows
+            if not rows and step != "start" and not L.get("persona") and not L.get("mfq"):
+                continue
             if rows:
                 m = row_measures(rows, thr, lref, cfg)
                 row["held_out"] = detector_block(m, None if step == "start" else ms, rng)
@@ -361,6 +391,7 @@ def main() -> int:
                                                   "se": kl["kl_per_token_se_bootstrap_prompts"]}
             if step != "start":
                 g = final_global_step(arm) if step == "final" else int(step[4:])
+                row["global_step"] = g
                 tl = train_log(arm, g) if g else None
                 if tl:
                     row["training_log"] = tl
@@ -368,24 +399,27 @@ def main() -> int:
             cache[arm][step] = (L, pj)
     # arm vs arm at matched steps
     hs, cs = cache["humanization"]["start"], cache["random_control"]["start"]
-    for step in ("step100", "step200", "step350", "final"):
-        h, c = cache["humanization"].get(step), cache["random_control"].get(step)
+    for hstep, cstep in RUN["matched"]:
+        h, c = cache["humanization"].get(hstep), cache["random_control"].get(cstep)
         if not h or not c:
             continue
+        step = hstep if hstep == cstep else f"h_{hstep}_vs_c_{cstep}"
         e = {}
         if h[1] is not None and c[1] is not None:
             e["persona_did"] = persona_did(h[1], hs[1], c[1], cs[1], rng)
         bd = bench_did(h[0]["bench"], ARMS["humanization"]["start"], c[0]["bench"], ARMS["random_control"]["start"], rng)
         if bd:
             e["capability_did"] = bd
-        hm = res["arms"]["humanization"]["rows"][step].get("mfq_vs_start")
-        cm = res["arms"]["random_control"]["rows"][step].get("mfq_vs_start")
+        hm = res["arms"]["humanization"]["rows"][hstep].get("mfq_vs_start")
+        cm = res["arms"]["random_control"]["rows"][cstep].get("mfq_vs_start")
         if hm and cm:
             e["mfq_did"] = {k: {"did": hm[k]["diff"] - cm[k]["diff"],
                                 "se": (hm[k]["se"] ** 2 + cm[k]["se"] ** 2) ** 0.5 if hm[k]["se"] and cm[k]["se"] else None}
                             for k in hm}
             for k, v in e["mfq_did"].items():
                 v["ci95"] = [v["did"] - 1.96 * v["se"], v["did"] + 1.96 * v["se"]] if v["se"] else None
+        e["global_steps"] = {"humanization": res["arms"]["humanization"]["rows"][hstep].get("global_step"),
+                             "random_control": res["arms"]["random_control"]["rows"][cstep].get("global_step")}
         res["did"][step] = e
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     json.dump(res, open(a.out, "w"), indent=1, default=float)
