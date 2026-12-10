@@ -37,7 +37,7 @@ set -a; . "$PROJ/.env"; set +a   # OPENROUTER_API_KEY (chmod 600, never echoed)
 cd "$PROJ/repo"
 git rev-parse HEAD > "$OUT/git_commit.txt"; git status --short >> "$OUT/git_commit.txt"
 echo "name=$NAME lora=$LORA family=$FAMILY thinking=${THINKING:-0}" > "$OUT/inputs.txt"
-T=(); [ -n "${THINKING:-}" ] && T=(--thinking)
+T=(); [ -n "${THINKING:-}" ] && T=(--thinking --think-sampling "${THINK_SAMPLING:-chat}")
 cp "$GRID/scored_G0.jsonl" "$GRID/gen0_reference.jsonl" "$GRID/scored_gen0_reference.jsonl" "$OUT/"
 L=(); [ "$LORA" != base ] && L=(--lora "$LORA")
 $PY -m evals.probes.generate --size "$FAMILY" --family chat --variants G0 --tag "$NAME" "${L[@]}" \

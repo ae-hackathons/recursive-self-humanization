@@ -55,6 +55,7 @@ STOPS = ["\n###", "\nQuestion:", "\nDraft:", "\n\n\n\n"]
 
 CHAT_SAMPLING = dict(temperature=0.7, top_p=0.8, top_k=20)     # Qwen3 non-thinking defaults (as Gen 0)
 BASE_SAMPLING = dict(temperature=0.8, top_p=0.95)
+THINK_SAMPLING = dict(temperature=0.6, top_p=0.95, top_k=20, min_p=0.0)   # Qwen3 thinking-mode recommended
 
 
 def n_words(t: str) -> int:
@@ -146,6 +147,9 @@ def main() -> int:
                     help="chat family, plain prompts: Qwen3 thinking ON (enable_thinking=True, --think-max-tokens); "
                          "the answer field is the final answer with the <think> block stripped (evals/thinking.py)")
     ap.add_argument("--think-max-tokens", type=int, default=6144)
+    ap.add_argument("--think-sampling", choices=["chat", "qwen3"], default="chat",
+                    help="with --thinking: 'chat' = the non-thinking sampling (Dec 8 thinking test), "
+                         "'qwen3' = Qwen3's recommended thinking sampling (T 0.6, top_p 0.95, top_k 20)")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     args.variants = [ALIASES.get(v, v) for v in args.variants]
@@ -194,8 +198,9 @@ def main() -> int:
 
     if args.family == "chat":
         tok = llm.get_tokenizer()
+        samp = THINK_SAMPLING if args.thinking and args.think_sampling == "qwen3" else CHAT_SAMPLING
         sp = SamplingParams(n=args.n, max_tokens=args.think_max_tokens if args.thinking else 768, seed=args.seed,
-                            **CHAT_SAMPLING)
+                            **samp)
 
         def chat(msgs_list, sp_):
             texts = [tok.apply_chat_template(m, tokenize=False, add_generation_prompt=True, enable_thinking=False)
