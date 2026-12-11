@@ -4,7 +4,25 @@ No new training. One GPU job overnight: 49689 (thinking ON), with wckey retreat-
 
 ## 1. Thinking ON, like for like (job 49689)
 
-THINKING_RESULT
+**Setup:**
+- The 14B writer-route fine-tuned model (lane 3 Gen 1-SFT, adapter `sft_v2/14B/L3v2_lr5e5/gen1`).
+- The 60 eval prompts × 8, with thinking ON at Qwen3's thinking settings (T 0.6, top_p 0.95, top_k 20, 6,144 tokens). These are the same settings as the run-3 step 150 and run-2 step 50 checks.
+- Paired against its thinking-OFF answers (standalone 43212), with 95% CIs by bootstrap over prompts.
+- **Source:** `docs/figures/grpo14/thinking_gen1sft_qwen3_paired.json`.
+
+| Checkpoint (all at Qwen3 thinking settings) | Human on both, OFF → ON | ON − OFF | Share kept |
+|---|---|---|---|
+| **Gen 1-SFT (fine-tuned)** | **20.6% → 0.8%** | **−19.8 [−25.0, −14.8]** | **4%** |
+| Run 2 humanization step 50 | 38.8% → 8.5% | −30.2 [−36.9, −23.5] | 22% |
+| Run 3 humanization step 150 | 98.8% → 95.8% | −2.9 [−5.2, −0.8] | 97% |
+
+- **Detectors:** RoBERTa human 93.5% → 27.1% (−66.5 [−73.3, −59.4]); EditLens-3B 20.6% → 1.0%.
+- **Key points:** +0.20 [+0.16, +0.23], from 0.56 to 0.75.
+- **Length:** answers are 21 words shorter (CI [−36, +3]). One of the 480 answers is empty, cut off while thinking.
+- **Reading:**
+  - **Like for like, the fine-tuned model still keeps only 4%.** The Qwen3 settings give the same 0.8% as the old chat-sampling run (job 44795). The old 4% wasn't an artefact of sampling.
+  - The ordering holds: SFT 4% < medium RL 22% < strong RL 97%.
+  - **The weaker voices also gain the most coverage from thinking:** +0.20 key points for SFT, +0.07 for run 2 step 50, +0.02 for run 3 step 150.
 
 ## 2. Quality judge, fixed: not run, because OpenRouter has no credits
 
@@ -24,7 +42,7 @@ THINKING_RESULT
 
 - **How it's built:** `python -m evals.final_numbers` reads every value from the file in `docs/figures/` named in its row. It records n and the CI, and checks the value against the number the summaries state.
 - **Scope:** the request's number list wasn't pasted (it showed the placeholder "[paste the number list …]"). The sheet covers the headline numbers of `docs/summary_2026-12-10_morning.md`: run 3, run 2, sampling gap, Pangram, Binoculars, thinking, the pre-registered sycophancy test and the quality judge.
-- **Result: 57 rows, all stated values match their files exactly, 2 flags:**
+- **Result: 60 rows (including the 3 like-for-like thinking rows), all stated values match their files exactly, 2 flags:**
   - **Pangram project total $131.30:** this isn't in any saved file. It comes from the job log and the cluster ledger.
   - **Quality judge, step 150 vs control step 150:** there is no result.
 
@@ -34,4 +52,4 @@ THINKING_RESULT
   - The key shows $16.52 of its limit remaining, above the $12 floor.
   - Because the account credit is empty, that limit can't be spent anyway.
 - **Pangram:** $0.00 (no calls).
-- **GPU:** 1 GPU for job 49689.
+- **GPU:** 1 GPU for job 49689, about 50 minutes (finished 00:51 UTC).
