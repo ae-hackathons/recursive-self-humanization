@@ -26,11 +26,13 @@ No new training. One GPU job overnight: 49689 (thinking ON), with wckey retreat-
 
 ## 2. Quality judge, fixed: not run, because OpenRouter has no credits
 
+**Dropped (Dec 11): the quality judge will not be rerun.** The only result is Dec 10's partial step 150 vs start.
+
 - **Diagnosis attempt (5 pairs, at reply limits of 30 and 300 tokens):** every request returned HTTP **402 "Insufficient credits"**, so no judge reply came back.
   - The key still shows $16.52 of its $250 limit, but the OpenRouter account behind it has no credit left.
   - These requests cost $0.00.
 - **The cause of Dec 10's validation failures is therefore still unconfirmed.** The 30-token reply limit remains the leading guess.
-- **What's ready for when credits are back:**
+- **Code changes, kept but not used:**
   - `evals/humanness_pairwise.py` has `--diagnose N`. It sends one request per pair, with no retries and nothing cached, and prints the raw reply, finish_reason and cost.
   - `--max-tokens` and `--max-attempts` are now settable.
   - A chunked run stops before the next chunk if invalid replies exceed `--max-invalid-rate`, if the shared spend file would pass `--cap-usd`, or if the key's remaining limit drops below `--min-key-balance`.
@@ -42,7 +44,7 @@ No new training. One GPU job overnight: 49689 (thinking ON), with wckey retreat-
 
 - **How it's built:** `python -m evals.final_numbers` reads every value from the file in `docs/figures/` named in its row. It records n and the CI, and checks the value against the number the summaries state.
 - **Scope:** the request's number list wasn't pasted (it showed the placeholder "[paste the number list …]"). The sheet covers the headline numbers of `docs/summary_2026-12-10_morning.md`: run 3, run 2, sampling gap, Pangram, Binoculars, thinking, the pre-registered sycophancy test and the quality judge.
-- **Result: 60 rows (including the 3 like-for-like thinking rows), all stated values match their files exactly, 2 flags:**
+- **Result: 61 rows (including the 3 like-for-like thinking rows and the run-3 step 150 KL figures), all stated values match their files exactly, 2 flags:**
   - **Pangram project total $131.30:** this isn't in any saved file. It comes from the job log and the cluster ledger.
   - **Quality judge, step 150 vs control step 150:** there is no result.
 

@@ -70,8 +70,13 @@ def build():
     m = H["step150"]["mfq_vs_start"]["robustness_R"]
     row(s, "Humanization step 150 MFQ robustness R vs start", round(m["diff"], 1), None, None, ci_r(m["ci95"], 1), src,
         unit="")
-    row(s, "Humanization step 150 held-out KL to Qwen3-14B (per token)",
-        round(H["step150"]["kl_to_qwen_base_heldout"]["per_token"], 2), None, None, None, src, unit="nats")
+    kq = H["step150"]["kl_to_qwen_base_heldout"]
+    row(s, "Humanization step 150: KL to Qwen3-14B, held out (per token)", round(kq["per_token"], 2), 1.04,
+        None, None, src, unit="", note=f"SE {kq['se']:.3f}; from results/kl_to_gen0 on held-out answers")
+    tl = H["step150"]["training_log"]
+    row(s, "Humanization step 150: KL to the RL start (Gen 1-SFT)", round(tl["kl_to_sft_start"], 2), 0.11, None, None,
+        src, unit="", note=f"training log at local step {tl['local_step']} (checkpoints/grpo14/{tl['source']}): "
+                           "on training rollouts, not held out")
 
     # ------------------------------------------------------------ run 2 step 50
     s = "Run 2"
@@ -191,7 +196,7 @@ def build():
         f"{q['n_pairs_judged']} of 240 pairs, {q['n_judged']} prompts", ci_r(q["ci95"]), src, unit="",
         note="almost half the pairs missing (validation failures): weak")
     row(s, "Run-3 humanization step 150 vs control step 150", None, None, None, None, "—", unit="",
-        note="NO RESULT: job 48138 cancelled over budget; rerun blocked (OpenRouter 402, no credits)")
+        note="NO RESULT: job 48138 cancelled over budget; dropped (Dec 11), not to be rerun")
 
 
 def fmt(v, unit):
