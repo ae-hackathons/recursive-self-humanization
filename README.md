@@ -1,5 +1,7 @@
 # Recursive Self-Humanization
 
+[![Human Voice and AI Values: video thumbnail](docs/human-voice-and-ai-values-video-thumbnail.png)](docs/human-voice-and-ai-values-video-v5.mp4)
+
 **Video (3 min):** [Human Voice and AI Values](docs/human-voice-and-ai-values-video-v5.mp4)
 
 **Write-up (2 pages):** [Human Voice and AI Values](docs/human-voice-and-ai-values-two-page.pdf)
