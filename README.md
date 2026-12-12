@@ -1,5 +1,7 @@
 # Recursive Self-Humanization
 
+**Write-up (2 pages):** [Human Voice and AI Values](docs/human-voice-and-ai-values-two-page.pdf)
+
 **Question:** If you train a language model to write like a human, as judged by an AI-text detector, does it change who the model thinks it is and how it makes moral decisions?
 
 Project for the [AI Alignment Hackathon Brazil 2026](https://aialignmentfoundation.org/hackathons/brazil-alignment-2026) (Dec 7–12, 2026). Tracks: Model psychology and personas; Evals for RSI.
