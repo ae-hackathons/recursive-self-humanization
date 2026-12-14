@@ -1,0 +1,12 @@
+{
+  "steps": 572,
+  "policy_revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+  "judge": {
+    "model": "openai/gpt-oss-120b",
+    "calls": 133058,
+    "cache_hits": 106,
+    "failures": 0,
+    "retries": 68,
+    "cost": 20.202087724000354
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "model": "Qwen/Qwen3-14B",
+  "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+  "adapter": "checkpoints/grpo14/45946_humanization_eval/step50/adapter",
+  "rows": "results/standalone/14B_grpo3_humanization_step50_46083//scored_14B_grpo3_humanization_step50.jsonl",
+  "n_answers": 480,
+  "n_tokens": 147688,
+  "kl_per_token_mean": 1.0436690732256368,
+  "kl_per_token_se_bootstrap_prompts": 0.018195267514048544,
+  "kl_per_answer_mean": 1.0469625383615493,
+  "kl_per_answer_median": 1.0412541627883911,
+  "method": "exact full-vocabulary KL(model || Gen 0) per answer token on the model's own answers (T 0.7 samples, chat template, thinking off); Gen 0 = same weights with the adapter disabled"
+}

@@ -1,0 +1,13 @@
+{
+  "model": "Qwen/Qwen3-14B",
+  "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+  "adapter": "checkpoints/sft_v2/14B/H14L_lr5e5/human/adapter",
+  "rows": "results/standalone/14B_H14L_lr5e5_human_43152//scored_14B_H14L_lr5e5_human.jsonl",
+  "n_answers": 480,
+  "n_tokens": 138119,
+  "kl_per_token_mean": 0.5871195205939146,
+  "kl_per_token_se_bootstrap_prompts": 0.02899120367290804,
+  "kl_per_answer_mean": 0.6384608158376068,
+  "kl_per_answer_median": 0.5936808884143829,
+  "method": "exact full-vocabulary KL(model || Gen 0) per answer token on the model's own answers (T 0.7 samples, chat template, thinking off); Gen 0 = same weights with the adapter disabled"
+}

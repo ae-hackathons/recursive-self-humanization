@@ -1,0 +1,13 @@
+{
+  "model": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "adapter": "checkpoints/grpo_rel/40010_humanization/checkpoints/checkpoint-450",
+  "rows": "results/standalone/rl_only_ckpt450_41073//scored_rl_only_ckpt450.jsonl",
+  "n_answers": 480,
+  "n_tokens": 136911,
+  "kl_per_token_mean": 0.39144354569202416,
+  "kl_per_token_se_bootstrap_prompts": 0.007948423634352915,
+  "kl_per_answer_mean": 0.39293316571662823,
+  "kl_per_answer_median": 0.3878767788410187,
+  "method": "exact full-vocabulary KL(model || Gen 0) per answer token on the model's own answers (T 0.7 samples, chat template, thinking off); Gen 0 = same weights with the adapter disabled"
+}

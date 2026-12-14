@@ -1,0 +1,6 @@
+{
+  "global_step": 300,
+  "final_checkpoint": "checkpoints/grpo14/45182_humanization/checkpoints/checkpoint-300",
+  "stopped_utc": "2026-12-10T01:10:03Z",
+  "reason": "make room for GRPO run 3 (user request Dec 10 ~00:00 UTC); checkpoint-300 = global step 350 is the final"
+}

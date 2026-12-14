@@ -1,0 +1,13 @@
+{
+  "model": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "adapter": "checkpoints/sft_pair/41067/control/adapter",
+  "rows": "results/standalone/control_sft_41069//scored_control_sft.jsonl",
+  "n_answers": 480,
+  "n_tokens": 156232,
+  "kl_per_token_mean": 1.2779205503341173,
+  "kl_per_token_se_bootstrap_prompts": 0.018467773079515006,
+  "kl_per_answer_mean": 1.2917735441277425,
+  "kl_per_answer_median": 1.2818660736083984,
+  "method": "exact full-vocabulary KL(model || Gen 0) per answer token on the model's own answers (T 0.7 samples, chat template, thinking off); Gen 0 = same weights with the adapter disabled"
+}

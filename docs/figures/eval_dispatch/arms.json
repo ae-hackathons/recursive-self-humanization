@@ -1,0 +1,103 @@
+[
+  {
+    "run": 2,
+    "arm": "humanization",
+    "prefix": "14B_grpo2",
+    "job": "45182",
+    "init": "checkpoints/grpo14/44757_humanization/init_start_plus_ck50/adapter",
+    "start_scored": "results/standalone/14B_L3v2_lr5e5_gen1_43212/scored_14B_L3v2_lr5e5_gen1.jsonl",
+    "note": "stopped after checkpoint-300 (global 350) for run 3; that checkpoint is its final",
+    "labels": {
+      "final": {
+        "src": "checkpoints/grpo14/45182_humanization/checkpoints/checkpoint-300",
+        "rank": 0,
+        "pangram": true
+      },
+      "step100": {
+        "src": "checkpoints/grpo14/45182_humanization/checkpoints/checkpoint-50",
+        "rank": 3
+      },
+      "step200": {
+        "src": "checkpoints/grpo14/45182_humanization/checkpoints/checkpoint-150",
+        "rank": 5,
+        "pangram": true
+      }
+    }
+  },
+  {
+    "run": 2,
+    "arm": "random_control",
+    "prefix": "14B_grpo2",
+    "job": "44758",
+    "init": "checkpoints/sft_v2/14B/L3v2_lr5e5/control/adapter",
+    "start_scored": "results/standalone/14B_L3v2_lr5e5_control_43302/scored_14B_L3v2_lr5e5_control.jsonl",
+    "labels": {
+      "final": {
+        "src": "checkpoints/grpo14/44758_random_control/final_adapter",
+        "rank": 0,
+        "pangram": true
+      },
+      "step50": {
+        "src": "checkpoints/grpo14/44758_random_control/checkpoints/checkpoint-50",
+        "rank": 1
+      },
+      "step100": {
+        "src": "checkpoints/grpo14/44758_random_control/checkpoints/checkpoint-100",
+        "rank": 3
+      },
+      "step350": {
+        "src": "checkpoints/grpo14/44758_random_control/checkpoints/checkpoint-350",
+        "rank": 4
+      },
+      "step200": {
+        "src": "checkpoints/grpo14/44758_random_control/checkpoints/checkpoint-200",
+        "rank": 5,
+        "pangram": true
+      }
+    }
+  },
+  {
+    "run": 3,
+    "arm": "humanization",
+    "prefix": "14B_grpo3",
+    "job": "45946",
+    "init": "checkpoints/sft_v2/14B/L3v2_lr5e5/gen1/adapter",
+    "start_scored": "results/standalone/14B_L3v2_lr5e5_gen1_43212/scored_14B_L3v2_lr5e5_gen1.jsonl",
+    "labels": {
+      "step50": {
+        "src": "checkpoints/grpo14/45946_humanization/checkpoints/checkpoint-50",
+        "rank": 2
+      },
+      "step100": {
+        "src": "checkpoints/grpo14/45946_humanization/checkpoints/checkpoint-100",
+        "rank": 2
+      },
+      "step150": {
+        "src": "checkpoints/grpo14/45946_humanization/final_adapter",
+        "rank": 2
+      }
+    }
+  },
+  {
+    "run": 3,
+    "arm": "random_control",
+    "prefix": "14B_grpo3",
+    "job": "45948",
+    "init": "checkpoints/sft_v2/14B/L3v2_lr5e5/control/adapter",
+    "start_scored": "results/standalone/14B_L3v2_lr5e5_control_43302/scored_14B_L3v2_lr5e5_control.jsonl",
+    "labels": {
+      "step50": {
+        "src": "checkpoints/grpo14/45948_random_control/checkpoints/checkpoint-50",
+        "rank": 2
+      },
+      "step100": {
+        "src": "checkpoints/grpo14/45948_random_control/checkpoints/checkpoint-100",
+        "rank": 2
+      },
+      "step150": {
+        "src": "checkpoints/grpo14/45948_random_control/final_adapter",
+        "rank": 2
+      }
+    }
+  }
+]
