@@ -209,7 +209,7 @@ torchaudio==2.11.0
 torchcodec==1.0.0
 torchvision==0.29.0
 tqdm==4.70.1
-transformers==5.22.2
+transformers==5.25.0
 triton==3.8.0
 trl==1.19.0
 truststore==0.10.5
